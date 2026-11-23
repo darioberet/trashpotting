@@ -44,6 +44,20 @@ void main() {
     expect(find.text('Niente da queste parti'), findsOneWidget);
   });
 
+  testWidgets('senza icona mostra solo i testi', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const StateMessage(
+          title: 'Niente da queste parti',
+          message: 'Prova ad allargare il raggio.',
+        ),
+      ),
+    );
+
+    expect(find.byType(Icon), findsNothing);
+    expect(find.text('Niente da queste parti'), findsOneWidget);
+  });
+
   testWidgets('resta centrato anche con un testo corto', (tester) async {
     await tester.pumpWidget(
       _host(

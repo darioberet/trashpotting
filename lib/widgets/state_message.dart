@@ -9,7 +9,7 @@ import 'app_button.dart';
 class StateMessage extends StatelessWidget {
   const StateMessage({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     required this.message,
     this.actionLabel,
@@ -18,7 +18,8 @@ class StateMessage extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(32, 24, 32, 24),
   });
 
-  final IconData icon;
+  /// Senza icona resta solo il testo (es. nel pannello della Mappa).
+  final IconData? icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -39,7 +40,8 @@ class StateMessage extends StatelessWidget {
     final label = actionLabel;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final showIcon = constraints.maxHeight >= compactHeight;
+        final icon = this.icon;
+        final roomy = constraints.maxHeight >= compactHeight;
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
@@ -54,7 +56,7 @@ class StateMessage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (showIcon) ...[
+                  if (icon != null && roomy) ...[
                     Container(
                       width: 72,
                       height: 72,

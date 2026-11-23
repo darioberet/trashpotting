@@ -480,29 +480,6 @@ class _MappaScreenState extends State<MappaScreen> {
             : '$countLabel entro $_radiusKm km';
         final allStatuses =
             _statusGroups.length == ReportStatusGroup.values.length;
-        // Il passo più utile quando non c'è niente: allargare il raggio,
-        // poi mostrare tutti gli stati, infine segnalare.
-        final widerRadius = reportRadiusOptionsKm
-            .where((km) => km > _radiusKm)
-            .firstOrNull;
-        final ({String label, IconData icon, VoidCallback onTap}) emptyAction =
-            userPos != null && widerRadius != null
-            ? (
-                label: 'Cerca entro $widerRadius km',
-                icon: AppIcons.place,
-                onTap: () => _setRadius(widerRadius),
-              )
-            : !allStatuses
-            ? (
-                label: 'Mostra tutti gli stati',
-                icon: AppIcons.filter,
-                onTap: () => _setStatusGroups(ReportStatusGroup.values.toSet()),
-              )
-            : (
-                label: 'Segnala un rifiuto',
-                icon: AppIcons.addPlace,
-                onTap: () => context.push(AppRoutes.segnala),
-              );
         final emptyMessage = userPos == null
             ? 'Nessuna segnalazione con questi filtri.'
             : allStatuses
@@ -687,7 +664,6 @@ class _MappaScreenState extends State<MappaScreen> {
                         : 'Vicino a te',
                     subtitle: subtitle,
                     emptyMessage: emptyMessage,
-                    emptyAction: emptyAction,
                     filters: _ReportFiltersBar(
                       radiusKm: _radiusKm,
                       radiusEnabled: userPos != null,
@@ -721,7 +697,6 @@ class _ReportListPanel extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.emptyMessage,
-    required this.emptyAction,
     required this.filters,
     required this.toClean,
     required this.onReportTap,
@@ -733,7 +708,6 @@ class _ReportListPanel extends StatelessWidget {
   final String title;
   final String subtitle;
   final String emptyMessage;
-  final ({String label, IconData icon, VoidCallback onTap}) emptyAction;
   final Widget filters;
 
   /// Segnalazioni "da pulire" nella lista: se ce ne sono, in cima compare
@@ -880,13 +854,10 @@ class _ReportListPanel extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(16, 10, 16, 96),
                   )
                 : reports.isEmpty
+                // Solo testo: il pannello è basso e i filtri sono appena sopra.
                 ? StateMessage(
-                    icon: AppIcons.place,
                     title: 'Niente da queste parti',
                     message: emptyMessage,
-                    actionLabel: emptyAction.label,
-                    actionIcon: emptyAction.icon,
-                    onAction: emptyAction.onTap,
                     // Spazio per il pulsante "Segnala" sopra il pannello.
                     padding: const EdgeInsets.fromLTRB(32, 12, 32, 96),
                   )
