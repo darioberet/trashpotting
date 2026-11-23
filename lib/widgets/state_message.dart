@@ -29,76 +29,86 @@ class StateMessage extends StatelessWidget {
   /// fluttuanti sopra la pagina.
   final EdgeInsets padding;
 
+  /// Sotto questa altezza (es. il pannello della Mappa, con la striscia
+  /// "Installa" o il testo grande) l'icona si toglie: altrimenti il pulsante
+  /// finisce sotto quelli fluttuanti.
+  static const compactHeight = 400.0;
+
   @override
   Widget build(BuildContext context) {
     final label = actionLabel;
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Padding(
-            padding: padding,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.mintBorder,
-                        offset: Offset(0, 2),
+      builder: (context, constraints) {
+        final showIcon = constraints.maxHeight >= compactHeight;
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: padding,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (showIcon) ...[
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.mintBorder,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    ],
+                      child: Icon(icon, size: 34, color: AppColors.greenBrand),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        height: 24 / 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ),
-                  child: Icon(icon, size: 34, color: AppColors.greenBrand),
-                ),
-                const SizedBox(height: 16),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
+                  const SizedBox(height: 6),
+                  Text(
+                    message,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 18,
-                      height: 24 / 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 20 / 14,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                if (label != null && onAction != null) ...[
-                  const SizedBox(height: 18),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: AppButton(
-                      label: label,
-                      icon: actionIcon,
-                      variant: AppButtonVariant.secondary,
-                      onPressed: onAction,
+                  if (label != null && onAction != null) ...[
+                    const SizedBox(height: 18),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: AppButton(
+                        label: label,
+                        icon: actionIcon,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: onAction,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

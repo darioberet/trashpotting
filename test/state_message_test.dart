@@ -21,6 +21,29 @@ void main() {
     expect(find.text('Riprova'), findsNothing);
   });
 
+  testWidgets('in poco spazio toglie l\'icona', (tester) async {
+    Widget sized(double height) => _host(
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: height,
+          child: const StateMessage(
+            icon: AppIcons.place,
+            title: 'Niente da queste parti',
+            message: 'Prova ad allargare il raggio.',
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(sized(600));
+    expect(find.byIcon(AppIcons.place), findsOneWidget);
+
+    await tester.pumpWidget(sized(300));
+    expect(find.byIcon(AppIcons.place), findsNothing);
+    expect(find.text('Niente da queste parti'), findsOneWidget);
+  });
+
   testWidgets('il pulsante chiama l\'azione', (tester) async {
     var retried = 0;
     await tester.pumpWidget(
