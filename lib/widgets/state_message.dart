@@ -43,7 +43,12 @@ class StateMessage extends StatelessWidget {
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight,
+              // Tutta la larghezza: altrimenti la colonna è larga quanto il
+              // testo più lungo e resta appoggiata a sinistra.
+              minWidth: constraints.maxWidth,
+            ),
             child: Padding(
               padding: padding,
               child: Column(

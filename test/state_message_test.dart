@@ -44,6 +44,24 @@ void main() {
     expect(find.text('Niente da queste parti'), findsOneWidget);
   });
 
+  testWidgets('resta centrato anche con un testo corto', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const StateMessage(
+          icon: AppIcons.leaderboard,
+          title: 'Sii il primo a segnalare!',
+          message: 'Corto.',
+        ),
+      ),
+    );
+
+    final screen = tester.getRect(find.byType(Scaffold));
+    final icon = tester.getCenter(find.byIcon(AppIcons.leaderboard));
+    final title = tester.getCenter(find.text('Sii il primo a segnalare!'));
+    expect(icon.dx, closeTo(screen.center.dx, 0.5));
+    expect(title.dx, closeTo(screen.center.dx, 0.5));
+  });
+
   testWidgets('il pulsante chiama l\'azione', (tester) async {
     var retried = 0;
     await tester.pumpWidget(
