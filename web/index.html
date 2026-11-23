@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html><html lang="it"><head>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
@@ -16,18 +16,19 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Segnala i cumuli di rifiuti, organizza la pulizia e guadagna punti.">
+  <meta name="theme-color" content="#FAF7F0">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="trashpotting_v3">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Trashpotting">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>trashpotting_v3</title>
+  <title>Trashpotting</title>
   <link rel="manifest" href="manifest.json">
 
   <!-- Google Maps JS API: sostituisci con una chiave Maps (restrizione HTTP referrers). -->
@@ -93,6 +94,58 @@
       right: 0;
     }
   </style>
+  <!-- Invito a installare l'app (PWA): il browser manda "beforeinstallprompt"
+       anche prima che Flutter parta, quindi lo si tiene da parte qui.
+       Letto da lib/services/install_prompt_web.dart. -->
+  <script>
+    (function () {
+      var deferred = null;
+      var installed = false;
+      var listeners = [];
+      function notify() {
+        listeners.forEach(function (f) { f(); });
+      }
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferred = e;
+        notify();
+      });
+      window.addEventListener('appinstalled', function () {
+        deferred = null;
+        installed = true;
+        notify();
+      });
+      function isIos() {
+        var ua = navigator.userAgent;
+        return /iphone|ipad|ipod/i.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      }
+      window.trashpottingInstall = {
+        // installed | prompt | ios | manual | none
+        mode: function () {
+          if (installed || navigator.standalone === true ||
+              matchMedia('(display-mode: standalone)').matches) {
+            return 'installed';
+          }
+          if (deferred) return 'prompt';
+          if (isIos()) return 'ios';
+          if (/android|mobi/i.test(navigator.userAgent)) return 'manual';
+          return 'none';
+        },
+        prompt: function () {
+          if (!deferred) return Promise.resolve(false);
+          var e = deferred;
+          deferred = null;
+          e.prompt();
+          return e.userChoice.then(function (choice) {
+            notify();
+            return choice.outcome === 'accepted';
+          });
+        },
+        onChange: function (f) { listeners.push(f); }
+      };
+    })();
+  </script>
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
       document.getElementById("splash")?.remove();

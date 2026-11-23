@@ -9,6 +9,7 @@ import '../repositories/report_repository.dart';
 import '../repositories/user_profile_repository.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
+import '../services/install_prompt.dart';
 import '../services/media_picker_service.dart';
 import '../services/photo_upload_service.dart';
 import '../services/push_service.dart';
@@ -17,6 +18,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../widgets/app_button.dart';
 import '../widgets/image_source_bottom_sheet.dart';
+import '../widgets/install_banner.dart';
 import '../widgets/menu_card.dart';
 import '../widgets/tab_header.dart';
 import '../widgets/user_avatar.dart';
@@ -334,6 +336,20 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                           fg: AppColors.blueText,
                           onTap: () => context.push(AppRoutes.moderazione),
                         ),
+                      // Solo nel browser del telefono, finché non è installata.
+                      ValueListenableBuilder(
+                        valueListenable: InstallPrompt.instance.mode,
+                        builder: (context, mode, _) => mode.canInstall
+                            ? MenuTile(
+                                icon: AppIcons.install,
+                                label: 'Installa l\'app',
+                                subtitle: 'Sulla schermata Home del telefono',
+                                bg: AppColors.greenLight,
+                                fg: AppColors.greenDark,
+                                onTap: () => installApp(context),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       MenuTile(
                         icon: AppIcons.help,
                         label: 'Aiuto e feedback',

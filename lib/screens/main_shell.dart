@@ -9,6 +9,7 @@ import 'mappa_screen.dart';
 import 'profilo_screen.dart';
 import '../theme/app_icons.dart';
 import '../widgets/app_button.dart';
+import '../widgets/install_banner.dart';
 
 /// Contenitore principale: tab Mappa, Classifica, Profilo. Segnala si apre a
 /// tutto schermo dal pulsante giallo della Mappa.
@@ -100,7 +101,10 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SizedBox.expand(child: _bodyForTab(_index)),
-      bottomNavigationBar: _bottomNavBar(context),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [const InstallBanner(), _bottomNavBar(context)],
+      ),
       // Segnala è l'azione principale dell'app: pulsante giallo sulla Mappa.
       floatingActionButton: _index == 0
           ? Padding(

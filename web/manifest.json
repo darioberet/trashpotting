@@ -1,12 +1,16 @@
 {
-    "name": "trashpotting_v3",
-    "short_name": "trashpotting_v3",
-    "start_url": ".",
+    "id": "/app/",
+    "name": "Trashpotting",
+    "short_name": "Trashpotting",
+    "description": "Segnala i cumuli di rifiuti, organizza la pulizia e guadagna punti.",
+    "lang": "it",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1BD17D",
+    "theme_color": "#FAF7F0",
     "orientation": "portrait-primary",
+    "categories": ["lifestyle", "social"],
     "prefer_related_applications": false,
     "icons": [
         {

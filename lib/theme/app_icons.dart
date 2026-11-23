@@ -145,6 +145,8 @@ abstract final class AppIcons {
   static const IconData themeDark = PhosphorIconsRegular.moon;
   static const IconData themeAuto = PhosphorIconsRegular.circleHalf;
   static const IconData tune = PhosphorIconsRegular.faders;
+  static const IconData install = PhosphorIconsRegular.downloadSimple;
+  static const IconData addToHome = PhosphorIconsRegular.plusSquare;
 
   // ── Errori ───────────────────────────────────────────────────────────────
   static const IconData offline = PhosphorIconsRegular.cloudSlash;

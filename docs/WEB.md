@@ -10,6 +10,13 @@ Stesso codice dell'app Android (`flutter build web`, output in `build/web`).
 - Posizione: sul web non c'è il blocco "posizione obbligatoria"; la mappa la
   chiede al browser (serve HTTPS) e, se rifiutata, parte dal centro Italia.
 - Crashlytics è già escluso sul web (`main.dart`).
+- Installabile (PWA): `web/manifest.json` e icone in `web/icons` (generate da
+  `assets/icon/icon.png`). L'invito a installare è uno script in
+  `web/index.html` (`window.trashpottingInstall`), letto da
+  `services/install_prompt.dart`: su Chrome Android apre la finestra del
+  browser, su iPhone e altri browser mostra i passi a mano. Compare come
+  striscia sopra la barra in basso (`widgets/install_banner.dart`, la X la
+  nasconde per sempre) e come voce nel Profilo.
 
 ## Da configurare (una volta, dalle console)
 1. **Foto visibili nel browser (CORS di Storage).** Flutter web scarica le
