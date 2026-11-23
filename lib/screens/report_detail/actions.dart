@@ -51,6 +51,8 @@ class _MiniMap extends StatelessWidget {
                   style: mapStyleJson,
                   liteModeEnabled: true,
                   zoomControlsEnabled: false,
+                  // Sul web Google aggiunge le frecce per spostare la mappa.
+                  webCameraControlEnabled: false,
                   zoomGesturesEnabled: false,
                   scrollGesturesEnabled: false,
                   rotateGesturesEnabled: false,

@@ -570,6 +570,8 @@ class _MappaScreenState extends State<MappaScreen> {
                               : null,
                           zoomControlsEnabled: false,
                           mapToolbarEnabled: false,
+                          // Sul web Google aggiunge le frecce per spostare la mappa.
+                          webCameraControlEnabled: false,
                           myLocationEnabled: true,
                           myLocationButtonEnabled: false,
                           compassEnabled: false,

@@ -24,9 +24,11 @@ Stesso codice dell'app Android (`flutter build web`, output in `build/web`).
    `gcloud storage buckets update gs://trashpotting-app.firebasestorage.app --cors-file=storage-cors.json`
    (oppure `gsutil cors set storage-cors.json gs://trashpotting-app.firebasestorage.app`).
    Se il sito avrà un dominio diverso, aggiungerlo in `storage-cors.json`.
-2. **Google Maps.** La chiave in `web/index.html` deve avere abilitata la
-   "Maps JavaScript API" e, in Google Cloud Console → Credenziali, essere
-   limitata ai referrer del sito (`https://trashpotting-app.web.app/*`, …).
+2. **Google Maps.** La mappa usa la "Browser key" di Firebase (progetto
+   `trashpotting-app`, la stessa di `firebase_options.dart`): in Google Cloud
+   Console → Credenziali ha la "Maps JavaScript API" tra le API consentite e i
+   referrer `trashpotting-app.web.app`, `trashpotting-app.firebaseapp.com`,
+   `localhost:5000` (prove in locale).
 3. **Firebase Auth.** Il dominio del sito va in Authentication →
    Impostazioni → Domini autorizzati (quelli `web.app`/`firebaseapp.com` ci
    sono già).
