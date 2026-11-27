@@ -477,6 +477,8 @@ class _MappaScreenState extends State<MappaScreen> {
           for (final g in _statusGroups) g: 0,
         };
         for (final r in reports) {
+          // In approvazione: si vede, ma non si può ancora pulire.
+          if (r.pendingApproval) continue;
           final g = ReportStatusGroup.of(r.status);
           if (g != null) counts[g] = (counts[g] ?? 0) + 1;
         }

@@ -446,6 +446,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                             const SizedBox(height: 14),
                             _NearbyNotice(
                               meters: nearby.meters,
+                              pending: nearby.report.pendingApproval,
                               onOpen: () => context.push(
                                 '${AppRoutes.reportDetail}/${nearby.report.id}',
                               ),
@@ -836,12 +837,17 @@ class _GpsCard extends StatelessWidget {
 }
 
 /// "C'è già una segnalazione a 40 m": invito a confermare quella invece di
-/// crearne un doppione.
+/// crearne un doppione. Se è ancora in approvazione non si può confermare.
 class _NearbyNotice extends StatelessWidget {
-  const _NearbyNotice({required this.meters, required this.onOpen});
+  const _NearbyNotice({
+    required this.meters,
+    required this.onOpen,
+    this.pending = false,
+  });
 
   final int meters;
   final VoidCallback onOpen;
+  final bool pending;
 
   @override
   Widget build(BuildContext context) {
@@ -875,10 +881,13 @@ class _NearbyNotice extends StatelessWidget {
                         text: 'C\'è già una segnalazione a $meters m. ',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      const TextSpan(
-                        text:
-                            'Se sono gli stessi rifiuti, confermala: vale '
-                            'comunque $pointsPerVote punto.',
+                      TextSpan(
+                        text: pending
+                            ? 'È in attesa di approvazione: se sono gli '
+                                  'stessi rifiuti, non serve inviarne '
+                                  'un\'altra.'
+                            : 'Se sono gli stessi rifiuti, confermala: vale '
+                                  'comunque $pointsPerVote punto.',
                       ),
                     ],
                   ),
