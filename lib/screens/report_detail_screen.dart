@@ -137,19 +137,32 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
         .catchError((_) {});
   }
 
+  // Evita due richieste con un doppio tocco su Approva/Rifiuta.
+  bool _reviewing = false;
+
   Future<void> _review(String reportId, {required bool approve}) async {
-    if (approve) {
-      await approveReport(context, moderation: _moderation, reportId: reportId);
-      return;
-    }
-    final rejected = await confirmRejectReport(
-      context,
-      moderation: _moderation,
-      reportId: reportId,
-    );
-    // Rifiutata: la segnalazione non esiste più.
-    if (rejected && mounted) {
-      context.canPop() ? context.pop() : context.go(AppRoutes.mappa);
+    if (_reviewing) return;
+    _reviewing = true;
+    try {
+      if (approve) {
+        await approveReport(
+          context,
+          moderation: _moderation,
+          reportId: reportId,
+        );
+        return;
+      }
+      final rejected = await confirmRejectReport(
+        context,
+        moderation: _moderation,
+        reportId: reportId,
+      );
+      // Rifiutata: la segnalazione non esiste più.
+      if (rejected && mounted) {
+        context.canPop() ? context.pop() : context.go(AppRoutes.mappa);
+      }
+    } finally {
+      _reviewing = false;
     }
   }
 

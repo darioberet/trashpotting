@@ -79,6 +79,8 @@ async function awardPoints(uid, key, amount) {
 
 // Nuove segnalazioni (`approval: 'pending'`) finché un admin non le approva.
 const isPending = (report) => report?.approval === 'pending';
+// Blocco di reviewReport durante l'approvazione; scaduto, si può riprovare.
+const REVIEW_LOCK_MS = 2 * 60 * 1000;
 
 // Il punto della segnalazione arriva all'approvazione (onReportApproved);
 // qui solo per quelle create senza approvazione (prima di questa funzione).
@@ -318,41 +320,63 @@ exports.reviewReport = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'reportId e approve sono obbligatori.');
   }
   const ref = db.doc(`reports/${reportId}`);
-  const snap = await ref.get();
-  if (!snap.exists) throw new HttpsError('not-found', 'Segnalazione non trovata.');
-  const report = snap.data();
-  if (!isPending(report)) {
-    throw new HttpsError('failed-precondition', 'La segnalazione è già stata valutata.');
-  }
+  const note = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+
+  // Una sola richiesta per segnalazione: due chiamate quasi insieme (doppio
+  // tocco, due admin) leggevano entrambe "pending" e mandavano due notifiche.
+  // La transazione prende in carico la segnalazione: approvando mette un
+  // blocco (la foto si copia fuori dalla transazione), rifiutando la sposta
+  // subito in removedReports.
+  const report = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError('not-found', 'Segnalazione non trovata.');
+    const data = snap.data();
+    const lockedAt = data.reviewLock?.toMillis?.() ?? 0;
+    if (!isPending(data) || Date.now() - lockedAt < REVIEW_LOCK_MS) {
+      throw new HttpsError('failed-precondition', 'La segnalazione è già stata valutata.');
+    }
+    if (approve) {
+      tx.update(ref, { reviewLock: Timestamp.now() });
+    } else {
+      // Rifiutata: resta traccia in removedReports (come le rimozioni dalla
+      // moderazione), la foto si cancella dopo.
+      const { reviewLock: _lock, ...rest } = data;
+      tx.set(db.doc(`removedReports/${reportId}`), {
+        ...rest,
+        rejected: true,
+        reason: note || null,
+        removedAt: FieldValue.serverTimestamp(),
+        removedBy: request.auth.uid,
+      });
+      tx.delete(ref);
+    }
+    return data;
+  });
 
   if (approve) {
-    const photoUrl = report.photoPath
-      ? await publishPendingPhoto(report.photoPath, report.uid)
-      : null;
-    await ref.update({
-      approval: 'approved',
-      photoUrl,
-      photoPath: FieldValue.delete(),
-      approvedAt: FieldValue.serverTimestamp(),
-      approvedBy: request.auth.uid,
-    });
+    try {
+      const photoUrl = report.photoPath
+        ? await publishPendingPhoto(report.photoPath, report.uid)
+        : null;
+      await ref.update({
+        approval: 'approved',
+        photoUrl,
+        photoPath: FieldValue.delete(),
+        reviewLock: FieldValue.delete(),
+        approvedAt: FieldValue.serverTimestamp(),
+        approvedBy: request.auth.uid,
+      });
+    } catch (e) {
+      // Si può riprovare subito.
+      await ref.update({ reviewLock: FieldValue.delete() }).catch(() => {});
+      throw e;
+    }
     return { approved: true };
   }
 
-  // Rifiutata: resta traccia in removedReports (come le rimozioni dalla
-  // moderazione), la foto si cancella.
-  const note = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
-  await db.doc(`removedReports/${reportId}`).set({
-    ...report,
-    rejected: true,
-    reason: note || null,
-    removedAt: FieldValue.serverTimestamp(),
-    removedBy: request.auth.uid,
-  });
   if (report.photoPath) {
     await getStorage().bucket().file(report.photoPath).delete({ ignoreNotFound: true });
   }
-  await ref.delete();
   if (report.uid) {
     await notify(report.uid, {
       type: 'report_rejected',
