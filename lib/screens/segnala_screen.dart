@@ -209,7 +209,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
     if (_viewModel.infoToken > _seenInfoToken && _viewModel.lastInfo != null) {
       _seenInfoToken = _viewModel.infoToken;
       session.publishInfo(_viewModel.lastInfo!);
-      if (_viewModel.lastInfo == 'Segnalazione inviata correttamente.') {
+      if (_viewModel.lastInfo == SegnalaViewModel.submittedMessage) {
         unawaited(HapticFeedback.mediumImpact());
         _note.clear();
         _showNote = false;

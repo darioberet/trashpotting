@@ -134,6 +134,11 @@ abstract final class AppIcons {
   static const IconData shield = PhosphorIconsRegular.shield;
   static const IconData shieldOk = PhosphorIconsRegular.shieldCheck;
   static const IconData restore = PhosphorIconsRegular.arrowCounterClockwise;
+  static const IconData pending = PhosphorIconsRegular.hourglass;
+  static const IconData markerPending = PhosphorIconsFill.hourglass;
+  static const IconData approve = PhosphorIconsBold.check;
+  static const IconData reject = PhosphorIconsBold.x;
+  static const IconData admin = PhosphorIconsRegular.shieldStar;
   static const IconData refresh = PhosphorIconsRegular.arrowClockwise;
 
   // ── Impostazioni e aiuto ─────────────────────────────────────────────────

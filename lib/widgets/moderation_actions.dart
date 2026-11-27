@@ -96,7 +96,7 @@ Future<bool> confirmBlockUser(
     message:
         'Non potrà più pubblicare segnalazioni, partecipare alle pulizie né '
         'guadagnare punti. Puoi sbloccarlo in qualsiasi momento da '
-        'Moderazione → Utenti bloccati.',
+        'Amministrazione → Moderazione → Bloccati.',
     action: 'Blocca',
   );
   if (!ok || !context.mounted) return false;
@@ -203,6 +203,111 @@ class _FlagDialogState extends State<_FlagDialog> {
             ).pop(details.isEmpty ? _reason : '$_reason: $details');
           },
           child: const Text('Invia'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Motivi proposti quando l'admin rifiuta una nuova segnalazione: arrivano
+/// all'autore nella notifica.
+const rejectReasons = [
+  'La foto non mostra rifiuti',
+  'Foto inadatta',
+  'Persone o targhe riconoscibili',
+  'Segnalazione doppia',
+];
+
+/// Admin: approva una segnalazione in attesa. Restituisce true se riuscita.
+Future<bool> approveReport(
+  BuildContext context, {
+  required ModerationRepository moderation,
+  required String reportId,
+}) {
+  return runModerationAction(
+    context,
+    () => moderation.reviewReport(reportId: reportId, approve: true),
+    success: 'Segnalazione approvata: ora la vedono tutti.',
+  );
+}
+
+/// Admin: rifiuta una segnalazione in attesa scegliendo il motivo. La
+/// segnalazione e la foto vengono eliminate, l'autore riceve una notifica.
+Future<bool> confirmRejectReport(
+  BuildContext context, {
+  required ModerationRepository moderation,
+  required String reportId,
+}) async {
+  final reason = await showDialog<String>(
+    context: context,
+    builder: (ctx) => const _RejectDialog(),
+  );
+  if (reason == null || !context.mounted) return false;
+  return runModerationAction(
+    context,
+    () => moderation.reviewReport(
+      reportId: reportId,
+      approve: false,
+      reason: reason,
+    ),
+    success: 'Segnalazione rifiutata.',
+  );
+}
+
+class _RejectDialog extends StatefulWidget {
+  const _RejectDialog();
+
+  @override
+  State<_RejectDialog> createState() => _RejectDialogState();
+}
+
+class _RejectDialogState extends State<_RejectDialog> {
+  String _reason = rejectReasons.first;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('Rifiutare la segnalazione?'),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Verrà eliminata con la foto. L\'autore riceverà una notifica '
+            'con il motivo.',
+          ),
+          const SizedBox(height: 8),
+          RadioGroup<String>(
+            groupValue: _reason,
+            onChanged: (v) => setState(() => _reason = v ?? _reason),
+            child: Column(
+              children: [
+                for (final r in rejectReasons)
+                  RadioListTile<String>(
+                    value: r,
+                    title: Text(r),
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annulla'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: cs.error,
+            foregroundColor: cs.onError,
+          ),
+          onPressed: () => Navigator.of(context).pop(_reason),
+          child: const Text('Rifiuta'),
         ),
       ],
     );

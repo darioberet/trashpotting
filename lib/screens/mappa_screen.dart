@@ -199,8 +199,13 @@ class _MappaScreenState extends State<MappaScreen> {
 
   /// Il colore del marker dice lo stato; l'icona dice il tipo di rifiuto
   /// finché c'è da pulire, poi l'avanzamento (evento, pulizia, ripulita).
-  IconData _markerIcon(TrashpotReport r) =>
-      AppIcons.marker(r.status, r.typeLabel);
+  IconData _markerIcon(TrashpotReport r) => r.pendingApproval
+      ? AppIcons.markerPending
+      : AppIcons.marker(r.status, r.typeLabel);
+
+  // In approvazione: grigio, come le segnalazioni non attive.
+  Color _markerColor(TrashpotReport r) =>
+      r.pendingApproval ? AppColors.greyPin : AppColors.statusColor(r.status);
 
   void _openReportDetails(String reportId) =>
       context.push('${AppRoutes.reportDetail}/$reportId');
@@ -266,7 +271,7 @@ class _MappaScreenState extends State<MappaScreen> {
       if (group.isCluster) {
         final counts = <Color, int>{};
         for (final r in group.items) {
-          final color = AppColors.statusColor(r.status);
+          final color = _markerColor(r);
           counts[color] = (counts[color] ?? 0) + 1;
         }
         final icon = await MarkerIconFactory.cluster(countsByColor: counts);
@@ -284,7 +289,7 @@ class _MappaScreenState extends State<MappaScreen> {
         );
       } else {
         final r = group.items.first;
-        final color = AppColors.statusColor(r.status);
+        final color = _markerColor(r);
         final icon = await MarkerIconFactory.pin(
           color: color,
           icon: _markerIcon(r),
@@ -301,7 +306,10 @@ class _MappaScreenState extends State<MappaScreen> {
             icon: icon,
             anchor: MarkerIconFactory.pinAnchor,
             onTap: () => _openReportDetails(r.id),
-            infoWindow: InfoWindow(title: r.title, snippet: r.status.label),
+            infoWindow: InfoWindow(
+              title: r.title,
+              snippet: r.pendingApproval ? 'In approvazione' : r.status.label,
+            ),
           ),
         );
       }

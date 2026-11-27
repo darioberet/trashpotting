@@ -207,7 +207,7 @@ void main() {
     expect(service.lastLongitude, 13.5189);
     expect(vm.sending, isFalse);
     expect(vm.infoToken, 1);
-    expect(vm.lastInfo, 'Segnalazione inviata correttamente.');
+    expect(vm.lastInfo, SegnalaViewModel.submittedMessage);
     expect(vm.errorToken, 0);
   });
 

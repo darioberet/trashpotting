@@ -6,12 +6,16 @@ class _MiniMap extends StatelessWidget {
   final TrashpotReport report;
   final VoidCallback onOpenMap;
 
-  IconData get _icon => AppIcons.marker(report.status, report.typeLabel);
+  IconData get _icon => report.pendingApproval
+      ? AppIcons.markerPending
+      : AppIcons.marker(report.status, report.typeLabel);
 
   @override
   Widget build(BuildContext context) {
     final position = LatLng(report.lat, report.lng);
-    final color = AppColors.statusColor(report.status);
+    final color = report.pendingApproval
+        ? AppColors.greyPin
+        : AppColors.statusColor(report.status);
     return Container(
       height: 120,
       clipBehavior: Clip.antiAlias,
@@ -231,6 +235,67 @@ class _BottomActions extends StatelessWidget {
             if (i > 0) const SizedBox(width: 10),
             b,
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Admin, segnalazione in attesa: al posto delle azioni normali.
+class _ApprovalActions extends StatefulWidget {
+  const _ApprovalActions({required this.onApprove, required this.onReject});
+
+  final Future<void> Function() onApprove;
+  final Future<void> Function() onReject;
+
+  @override
+  State<_ApprovalActions> createState() => _ApprovalActionsState();
+}
+
+class _ApprovalActionsState extends State<_ApprovalActions> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, 14, 16, 18 + bottomInset),
+      decoration: const BoxDecoration(
+        color: AppColors.purpleLight,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Row(
+        children: [
+          AppButton(
+            label: 'Rifiuta',
+            icon: AppIcons.reject,
+            variant: AppButtonVariant.secondary,
+            height: 56,
+            expand: false,
+            // Senza _run: mentre si sceglie il motivo "Approva" non gira.
+            onPressed: _busy ? null : widget.onReject,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: AppButton(
+              label: 'Approva',
+              icon: AppIcons.approve,
+              variant: AppButtonVariant.green,
+              height: 56,
+              loading: _busy,
+              onPressed: () => _run(widget.onApprove),
+            ),
+          ),
         ],
       ),
     );

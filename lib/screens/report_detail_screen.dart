@@ -119,6 +119,40 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
 
   void _maybeLoadReporter(String? uid) => _vm.loadReporter(uid);
 
+  // Foto in attesa di approvazione: il link lo concede Storage solo
+  // all'autore e agli admin, quindi si chiede a parte.
+  String? _pendingPhotoPath;
+  String? _pendingPhotoUrl;
+
+  void _maybeLoadPendingPhoto(String? path) {
+    if (path == null || path == _pendingPhotoPath) return;
+    _pendingPhotoPath = path;
+    widget._photoUploadService
+        .pendingPhotoUrl(path)
+        .then((url) {
+          if (mounted && path == _pendingPhotoPath) {
+            setState(() => _pendingPhotoUrl = url);
+          }
+        })
+        .catchError((_) {});
+  }
+
+  Future<void> _review(String reportId, {required bool approve}) async {
+    if (approve) {
+      await approveReport(context, moderation: _moderation, reportId: reportId);
+      return;
+    }
+    final rejected = await confirmRejectReport(
+      context,
+      moderation: _moderation,
+      reportId: reportId,
+    );
+    // Rifiutata: la segnalazione non esiste più.
+    if (rejected && mounted) {
+      context.canPop() ? context.pop() : context.go(AppRoutes.mappa);
+    }
+  }
+
   Future<void> _vote(CommunityVote vote, AppSession session) async {
     final profile = session.currentProfile;
     final pos = _userPosition;
@@ -255,6 +289,20 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
           );
         }
 
+        // In approvazione la vedono per intero solo l'autore e gli admin.
+        final isOwn =
+            currentUser != null && report.reporterUid == currentUser.uid;
+        final pending = report.pendingApproval;
+        if (pending && !isOwn && !session.isAdmin) {
+          return const _DetailMessage(
+            icon: AppIcons.pending,
+            message:
+                'Segnalazione in fase di approvazione.\n'
+                'Sarà visibile a tutti appena verrà controllata.',
+          );
+        }
+        if (pending) _maybeLoadPendingPhoto(report.pendingPhotoPath);
+
         _maybeLoadReporter(report.reporterUid);
         _maybeLoadMyVote(currentUser?.uid);
         final distanceKm = _userPosition == null
@@ -297,7 +345,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       child: SingleChildScrollView(
                         child: Stack(
                           children: [
-                            _PhotoHeader(report: report, topInset: topInset),
+                            _PhotoHeader(
+                              report: report,
+                              topInset: topInset,
+                              photoUrl: pending ? _pendingPhotoUrl : null,
+                            ),
                             // Il foglio dei contenuti sale sulla foto con
                             // gli angoli arrotondati.
                             Container(
@@ -344,6 +396,23 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                         report.typeLabel,
                                       ),
                                       text: report.typeLabel!,
+                                    ),
+                                  ],
+                                  if (pending) ...[
+                                    const SizedBox(height: 16),
+                                    _NoteCard(
+                                      icon: AppIcons.pending,
+                                      bg: AppColors.purpleLight,
+                                      fg: AppColors.purpleDark,
+                                      text: session.isAdmin && !isOwn
+                                          ? 'In attesa di approvazione. '
+                                                'Controlla la foto: se è '
+                                                'adatta approvala, altrimenti '
+                                                'rifiutala.'
+                                          : 'In attesa di approvazione: la '
+                                                'vedranno tutti appena un '
+                                                'admin l\'avrà controllata. Il '
+                                                'punto arriva allora.',
                                     ),
                                   ],
                                   if (isCleaned &&
@@ -424,19 +493,29 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                         ),
                       ),
                     ),
-                    _BottomActions(
-                      report: report,
-                      busy: _busy,
-                      isEventCreator: isEventCreator,
-                      isCleaningOwner: isCleaningOwner,
-                      joinedEvent: joinedEvent,
-                      signedIn: currentUid != null,
-                      onStartCleaning: _startCleaning,
-                      onScheduleEvent: _scheduleEvent,
-                      onJoinEvent: _joinEvent,
-                      onCompleteCleaning: _completeCleaning,
-                      onOpenMap: () => context.go(AppRoutes.mappa),
-                    ),
+                    if (pending)
+                      session.isAdmin
+                          ? _ApprovalActions(
+                              onApprove: () =>
+                                  _review(report.id, approve: true),
+                              onReject: () =>
+                                  _review(report.id, approve: false),
+                            )
+                          : const SizedBox.shrink()
+                    else
+                      _BottomActions(
+                        report: report,
+                        busy: _busy,
+                        isEventCreator: isEventCreator,
+                        isCleaningOwner: isCleaningOwner,
+                        joinedEvent: joinedEvent,
+                        signedIn: currentUid != null,
+                        onStartCleaning: _startCleaning,
+                        onScheduleEvent: _scheduleEvent,
+                        onJoinEvent: _joinEvent,
+                        onCompleteCleaning: _completeCleaning,
+                        onOpenMap: () => context.go(AppRoutes.mappa),
+                      ),
                   ],
                 ),
 

@@ -22,17 +22,20 @@ class ReportCard extends StatelessWidget {
   /// Distanza già formattata, es. "120 m" o "2,4 km".
   final String? distance;
 
-  IconData get _statusIcon => switch (report.status) {
-    TrashpotStatus.segnalata ||
-    TrashpotStatus.aperta => AppIcons.forWasteType(report.typeLabel),
-    TrashpotStatus.inLavorazione ||
-    TrashpotStatus.puliziaInCorso => AppIcons.clean,
-    TrashpotStatus.eventoCreato => AppIcons.calendar,
-    TrashpotStatus.pulita || TrashpotStatus.ripulita => AppIcons.check,
-    TrashpotStatus.sparita => AppIcons.hidden,
-  };
+  IconData get _statusIcon => report.pendingApproval
+      ? AppIcons.pending
+      : switch (report.status) {
+          TrashpotStatus.segnalata ||
+          TrashpotStatus.aperta => AppIcons.forWasteType(report.typeLabel),
+          TrashpotStatus.inLavorazione ||
+          TrashpotStatus.puliziaInCorso => AppIcons.clean,
+          TrashpotStatus.eventoCreato => AppIcons.calendar,
+          TrashpotStatus.pulita || TrashpotStatus.ripulita => AppIcons.check,
+          TrashpotStatus.sparita => AppIcons.hidden,
+        };
 
   String get _statusText {
+    if (report.pendingApproval) return 'In approvazione';
     final event = report.event;
     return switch (report.status) {
       TrashpotStatus.segnalata || TrashpotStatus.aperta => 'Da pulire',
@@ -56,7 +59,9 @@ class ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:bg, :fg) = AppColors.statusChip(report.status);
+    final (:bg, :fg) = report.pendingApproval
+        ? (bg: AppColors.greyLight, fg: AppColors.textSecondary)
+        : AppColors.statusChip(report.status);
     final participants = report.event?.participants.length ?? 0;
     final meta = _meta;
     final (distValue, distUnit) = _splitDistance(distance);

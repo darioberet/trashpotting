@@ -14,6 +14,8 @@ import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/mie_segnalazioni_screen.dart';
 import 'screens/segnala_screen.dart';
+import 'screens/amministrazione_screen.dart';
+import 'screens/approvazioni_screen.dart';
 import 'screens/moderazione_screen.dart';
 import 'screens/notifiche_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -166,6 +168,20 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
         GoRoute(
           path: AppRoutes.aiutoFeedback,
           builder: (context, state) => const AiutoFeedbackScreen(),
+        ),
+        // Solo admin: chi non lo è torna al Profilo (le regole Firestore e la
+        // Cloud Function reviewReport rifiuterebbero comunque).
+        GoRoute(
+          path: AppRoutes.amministrazione,
+          redirect: (context, state) =>
+              _session.isAdmin ? null : AppRoutes.profilo,
+          builder: (context, state) => AmministrazioneScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.approvazioni,
+          redirect: (context, state) =>
+              _session.isAdmin ? null : AppRoutes.profilo,
+          builder: (context, state) => ApprovazioniScreen(),
         ),
         GoRoute(
           path: AppRoutes.moderazione,

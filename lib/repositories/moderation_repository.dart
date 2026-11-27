@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
@@ -56,15 +57,24 @@ class BlockedUser {
 /// Azioni di moderazione. Le operazioni "admin" sono consentite dalle regole
 /// Firestore/Storage solo a chi ha la custom claim `admin`.
 class ModerationRepository {
-  ModerationRepository({FirebaseFirestore? firestore, FirebaseStorage? storage})
-    : _firestoreOverride = firestore,
-      _storageOverride = storage;
+  ModerationRepository({
+    FirebaseFirestore? firestore,
+    FirebaseStorage? storage,
+    FirebaseFunctions? functions,
+  }) : _firestoreOverride = firestore,
+       _storageOverride = storage,
+       _functionsOverride = functions;
 
   final FirebaseFirestore? _firestoreOverride;
   final FirebaseStorage? _storageOverride;
+  final FirebaseFunctions? _functionsOverride;
   FirebaseFirestore get _firestore =>
       _firestoreOverride ?? FirebaseFirestore.instance;
   FirebaseStorage get _storage => _storageOverride ?? FirebaseStorage.instance;
+  // Stessa regione delle Cloud Functions (functions/index.js).
+  FirebaseFunctions get _functions =>
+      _functionsOverride ??
+      FirebaseFunctions.instanceFor(region: 'europe-west1');
 
   // ── Utenti ────────────────────────────────────────────────────────────────
 
@@ -101,6 +111,44 @@ class ModerationRepository {
 
   // ── Admin ─────────────────────────────────────────────────────────────────
 
+  /// Nuove segnalazioni in attesa di approvazione, le più vecchie prima.
+  Stream<List<TrashpotReport>> watchPendingReports() {
+    return _firestore
+        .collection('reports')
+        .where('approval', isEqualTo: 'pending')
+        .orderBy('createdAt')
+        .limit(100)
+        .snapshots()
+        .map(_parseReports);
+  }
+
+  /// Approva o rifiuta una segnalazione in attesa (Cloud Function
+  /// `reviewReport`: sposta la foto, assegna il punto, avvisa l'autore).
+  Future<void> reviewReport({
+    required String reportId,
+    required bool approve,
+    String? reason,
+  }) async {
+    await _functions.httpsCallable('reviewReport').call<Object?>({
+      'reportId': reportId,
+      'approve': approve,
+      if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+    });
+  }
+
+  static List<TrashpotReport> _parseReports(
+    QuerySnapshot<Map<String, dynamic>> snap,
+  ) => snap.docs
+      .map((doc) {
+        try {
+          return TrashpotReport.fromDoc(doc);
+        } catch (_) {
+          return null;
+        }
+      })
+      .whereType<TrashpotReport>()
+      .toList();
+
   Stream<List<ContentFlag>> watchOpenFlags() {
     return _firestore
         .collection('flags')
@@ -134,11 +182,15 @@ class ModerationRepository {
     await _resolveFlags(reportId, status: 'removed', batch: batch);
     await batch.commit();
 
-    for (final key in ['photoUrl', 'cleanupPhotoUrl']) {
-      final url = data[key];
-      if (url is! String || url.isEmpty) continue;
+    for (final key in ['photoUrl', 'cleanupPhotoUrl', 'photoPath']) {
+      final value = data[key];
+      if (value is! String || value.isEmpty) continue;
       try {
-        await _storage.refFromURL(url).delete();
+        // photoPath (foto in attesa) è un percorso, le altre sono link.
+        final ref = key == 'photoPath'
+            ? _storage.ref(value)
+            : _storage.refFromURL(value);
+        await ref.delete();
       } catch (e) {
         // La foto può essere già stata rimossa: il report è comunque tolto.
         debugPrint('Eliminazione foto $key non riuscita: $e');
@@ -175,18 +227,7 @@ class ModerationRepository {
         .where('status', isEqualTo: 'sparita')
         .limit(200)
         .snapshots()
-        .map(
-          (snap) => snap.docs
-              .map((doc) {
-                try {
-                  return TrashpotReport.fromDoc(doc);
-                } catch (_) {
-                  return null;
-                }
-              })
-              .whereType<TrashpotReport>()
-              .toList(),
-        );
+        .map(_parseReports);
   }
 
   /// Rimette sulla mappa una segnalazione "sparita" per errore. I voti già

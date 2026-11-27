@@ -4,6 +4,10 @@ import '../services/report_service.dart';
 import 'notifier_message_mixin.dart';
 
 class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
+  /// Esito dell'invio: la segnalazione aspetta l'approvazione di un admin.
+  static const submittedMessage =
+      'Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.';
+
   SegnalaViewModel({required ReportService reportService})
     : _reportService = reportService;
 
@@ -102,7 +106,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
         type: _reportType,
         address: _address,
       );
-      setInfo('Segnalazione inviata correttamente.');
+      setInfo(submittedMessage);
     } catch (e) {
       setError(e);
     } finally {

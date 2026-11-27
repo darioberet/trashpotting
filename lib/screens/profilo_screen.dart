@@ -330,11 +330,11 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                         ),
                       if (firebaseReady && userId != null && session.isAdmin)
                         MenuTile(
-                          icon: AppIcons.shield,
-                          label: 'Moderazione',
-                          bg: AppColors.blueLight,
-                          fg: AppColors.blueText,
-                          onTap: () => context.push(AppRoutes.moderazione),
+                          icon: AppIcons.admin,
+                          label: 'Amministrazione',
+                          bg: AppColors.purpleLight,
+                          fg: AppColors.purpleDark,
+                          onTap: () => context.push(AppRoutes.amministrazione),
                         ),
                       // Solo nel browser del telefono, finché non è installata.
                       ValueListenableBuilder(

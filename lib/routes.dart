@@ -13,6 +13,8 @@ abstract final class AppRoutes {
   static const mieSegnalazioni = '/app/mie-segnalazioni';
   static const aiutoFeedback = '/app/aiuto-feedback';
   static const reportDetail = '/app/report';
+  static const amministrazione = '/app/amministrazione';
+  static const approvazioni = '/app/amministrazione/approvazioni';
   static const moderazione = '/app/moderazione';
   static const debugFirebase = '/debug/firebase';
 }

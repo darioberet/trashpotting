@@ -3,12 +3,20 @@ part of '../report_detail_screen.dart';
 /// Foto in testa al dettaglio, a tutta larghezza sotto la status bar. Se la
 /// zona è stata ripulita si scorre tra "Prima" e "Dopo" con il selettore.
 class _PhotoHeader extends StatefulWidget {
-  const _PhotoHeader({required this.report, required this.topInset});
+  const _PhotoHeader({
+    required this.report,
+    required this.topInset,
+    this.photoUrl,
+  });
 
   static const height = 330.0;
 
   final TrashpotReport report;
   final double topInset;
+
+  /// Al posto di [TrashpotReport.photoUrl]: la foto in attesa di
+  /// approvazione, visibile solo all'autore e agli admin.
+  final String? photoUrl;
 
   @override
   State<_PhotoHeader> createState() => _PhotoHeaderState();
@@ -19,12 +27,8 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
   int _page = 0;
 
   List<({String label, String url, DateTime? date})> get _photos => [
-    if (widget.report.photoUrl != null)
-      (
-        label: 'Prima',
-        url: widget.report.photoUrl!,
-        date: widget.report.createdAt,
-      ),
+    if ((widget.photoUrl ?? widget.report.photoUrl) case final url?)
+      (label: 'Prima', url: url, date: widget.report.createdAt),
     if (widget.report.cleanupPhotoUrl != null)
       (
         label: 'Dopo',

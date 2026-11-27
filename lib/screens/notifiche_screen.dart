@@ -132,6 +132,21 @@ class _NotificheScreenState extends State<NotificheScreen> {
     bg: AppColors.blueLight,
     fg: AppColors.blueText,
   ),
+  'report_pending' => (
+    icon: AppIcons.pending,
+    bg: AppColors.purpleLight,
+    fg: AppColors.purpleDark,
+  ),
+  'report_approved' => (
+    icon: AppIcons.statusCleaned,
+    bg: AppColors.greenStatusLight,
+    fg: AppColors.greenStatusText,
+  ),
+  'report_rejected' => (
+    icon: AppIcons.block,
+    bg: AppColors.redLight,
+    fg: AppColors.redText,
+  ),
   'nearby_report' => (
     icon: AppIcons.place,
     bg: AppColors.redLight,
