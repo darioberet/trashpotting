@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// Pagine legali pubblicate su Firebase Hosting (cartella `hosting/`).
 /// Gli stessi link vanno nella scheda dello store (Google Play).
 abstract final class LegalLinks {
-  static const _base = 'https://trashpotting-app.web.app';
+  static const _base = 'https://trashpotting.com';
   static final privacy = Uri.parse('$_base/privacy');
   static final terms = Uri.parse('$_base/termini');
   static final accountDeletion = Uri.parse('$_base/eliminazione-account');

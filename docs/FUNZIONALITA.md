@@ -454,7 +454,7 @@ Stima con 100 utenti e 2-4 segnalazioni a settimana ciascuno: **0-1 € al mese*
 
 ## 18bis. Pagine legali
 
-In `hosting/` (Firebase Hosting, `https://trashpotting-app.web.app`): `privacy`, `termini`, `eliminazione-account`. Sono i link da inserire nella scheda di Google Play. Pubblicazione: `firebase deploy --only hosting`. Gli URL usati dall'app sono in `lib/core/legal.dart`; aumentare `LegalLinks.version` quando i testi cambiano in modo rilevante.
+In `hosting/` (Firebase Hosting, `https://trashpotting.com`, DNS su Cloudflare; resta valido `https://trashpotting-app.web.app`): `privacy`, `termini`, `eliminazione-account`. Sono i link da inserire nella scheda di Google Play. Pubblicazione: `firebase deploy --only hosting`. Gli URL usati dall'app sono in `lib/core/legal.dart`; aumentare `LegalLinks.version` quando i testi cambiano in modo rilevante.
 
 ---
 

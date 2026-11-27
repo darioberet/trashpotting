@@ -27,15 +27,15 @@ Stesso codice dell'app Android (`flutter build web`, output in `build/web`).
 2. **Google Maps.** La mappa usa la "Browser key" di Firebase (progetto
    `trashpotting-app`, la stessa di `firebase_options.dart`): in Google Cloud
    Console → Credenziali ha la "Maps JavaScript API" tra le API consentite e i
-   referrer `trashpotting-app.web.app`, `trashpotting-app.firebaseapp.com`,
+   referrer `trashpotting.com`, `www.trashpotting.com`, `trashpotting-app.web.app`, `trashpotting-app.firebaseapp.com`,
    `localhost:5000` (prove in locale).
 3. **Firebase Auth.** Il dominio del sito va in Authentication →
-   Impostazioni → Domini autorizzati (quelli `web.app`/`firebaseapp.com` ci
+   Impostazioni → Domini autorizzati (`trashpotting.com` e quelli `web.app`/`firebaseapp.com` ci
    sono già).
 
 ## Pubblicazione
 L'app web sta nella sottocartella `/app` dello stesso sito delle pagine
-legali (`https://trashpotting-app.web.app/app/`).
+legali (`https://trashpotting.com/app/`, anche `https://trashpotting-app.web.app/app/`).
 1. `node tool/build_web.js` (con le notifiche:
    `WEB_PUSH_VAPID_KEY=... node tool/build_web.js`): compila con base
    `/app/`, copia in `hosting/app/` e mette `firebase-messaging-sw.js` nella
