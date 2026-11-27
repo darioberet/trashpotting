@@ -186,9 +186,11 @@ C'è sempre anche "Esci dall'account". Il blocco sparisce da solo appena GPS e p
 5. **Controllo doppioni:** appena acquisita la posizione, se entro 30 m c'è già una segnalazione ancora da pulire, in corso o con un evento, compare l'avviso viola "C'è già una segnalazione a N m" con "Vedi segnalazione". Se il controllo non è riuscito prima, all'invio l'app chiede "Forse è già stato segnalato" e propone di aprire quella esistente ("Apri quella") o di inviare comunque ("È un altro, invia").
 6. **Limite giornaliero:** massimo **10 segnalazioni al giorno** per utente. Il limite è garantito dalle regole di Firestore: ogni segnalazione incrementa, nella stessa transazione, il contatore `users/{uid}.reportQuota`, che non si può azzerare.
 7. **Invio:**
-   - la foto va su Storage in `report_photos/{uid}/`;
-   - la segnalazione va su `reports` con stato `segnalata`, coordinate, geohash e indirizzo;
-   - l'autore riceve **1 punto**.
+   - la foto va su Storage in `pending_photos/{uid}/`, leggibile solo dall'autore e dagli admin;
+   - la segnalazione va su `reports` con stato `segnalata`, `approval: 'pending'`, il percorso della foto (`photoPath`, senza link pubblico), coordinate, geohash e indirizzo;
+   - il messaggio è "Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.";
+   - gli admin ricevono la notifica "Nuova segnalazione da approvare".
+8. **Approvazione (vedi 14.5):** finché un admin non la approva, sulla mappa la segnalazione ha un pin grigio con la clessidra e l'etichetta "In approvazione". Gli altri utenti, aprendola, vedono solo "Segnalazione in fase di approvazione"; l'autore e gli admin vedono il dettaglio con la foto. Nessuno la può prendere in carico né votare. Il **punto** all'autore e l'avviso "nuova segnalazione vicino a te" partono all'approvazione.
 
 Gli errori, per esempio foto o tipo mancanti o il GPS non disponibile, sono mostrati con messaggi comprensibili.
 
@@ -353,8 +355,14 @@ Inviate dalle **Cloud Functions** (`functions/index.js`, regione `europe-west1`)
 - **Gestione:** `node tool/set_admin.js add|remove|list <email>`. L'admin attuale è `polivastro123@gmail.com` (Dario).
 - **Quando compare:** i poteri si vedono al successivo avvio dell'app, che rinnova il token.
 
-### 14.3 Schermata Moderazione (solo admin)
-**Schermata:** `moderazione_screen.dart`, voce "Moderazione" nel Profilo.
+### 14.3 Amministrazione (solo admin)
+**Schermata:** `amministrazione_screen.dart`, voce "Amministrazione" nel Profilo. È un menu con:
+- **Da approvare** (`approvazioni_screen.dart`), con il numero in attesa: vedi 14.5;
+- **Tutti i trashpot** (`admin_trashpot_screen.dart`): tutte le segnalazioni dalla più recente, 20 per pagina con "Carica altri", filtri Tutte, In approvazione, Da pulire, In corso, Evento, Pulite, Sparite. Il tocco apre il dettaglio;
+- **Utenti** (`admin_utenti_screen.dart`): iscritti dal più recente, 20 per pagina, con email, data di iscrizione, ultimo accesso, punti, numero di segnalazioni, etichette Admin / Email da verificare / Bloccato e il pulsante Blocca/Sblocca. Email e accessi arrivano dalla Cloud Function `adminUserDetails` (solo admin);
+- **Contenuti e utenti bloccati**: la schermata Moderazione descritta sotto.
+
+**Schermata Moderazione:** `moderazione_screen.dart`.
 
 - **Scheda "Contenuti segnalati":** una card per ogni segnalazione ricevuta, ordinate dalla più segnalata, con autore, numero di segnalazioni e motivi. Le azioni:
   - **Apri:** porta al dettaglio;
@@ -363,6 +371,13 @@ Inviate dalle **Cloud Functions** (`functions/index.js`, regione `europe-west1`)
   - **Blocca autore.**
 - **Scheda "Utenti bloccati":** elenco con data del blocco e pulsante **Sblocca**.
 - **Dal dettaglio di qualsiasi segnalazione**, menu ⋮: "Rimuovi segnalazione" e "Blocca autore".
+
+### 14.5 Approvazione delle nuove segnalazioni
+- **Perché:** un controllo prima che foto oscene o senza senso arrivino agli altri utenti, in aggiunta alla segnalazione dei contenuti (14.1).
+- **Coda "Da approvare":** le segnalazioni in attesa, dalla più vecchia, con foto, tipo, indirizzo, autore e i pulsanti **Rifiuta** e **Approva**. Gli stessi pulsanti compaiono in fondo al dettaglio quando lo apre un admin.
+- **Approva:** la Cloud Function `reviewReport` sposta la foto in `report_photos/`, crea il link pubblico e segna la segnalazione `approval: 'approved'`. Poi `onReportApproved` dà **1 punto** all'autore, gli manda "Segnalazione pubblicata" e avvisa gli utenti vicini.
+- **Rifiuta:** si sceglie il motivo (la foto non mostra rifiuti, foto inadatta, persone o targhe riconoscibili, segnalazione doppia). La segnalazione viene archiviata in `removedReports` con `rejected: true`, poi eliminata con la foto; l'autore riceve "Segnalazione non approvata" con il motivo. Il punto non viene dato.
+- **Sicurezza:** la foto in attesa non ha un link pubblico nel documento e le regole di Storage la fanno leggere solo all'autore e agli admin. Le regole di Firestore impediscono di prendere in carico, organizzare eventi o votare finché non è approvata. Le segnalazioni create prima di questa funzione (senza il campo `approval`) valgono come approvate.
 
 ### 14.4 Utente bloccato
 - **Come si blocca:** l'admin imposta `blocked: true` su `users/{uid}`.

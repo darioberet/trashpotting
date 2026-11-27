@@ -22,15 +22,20 @@ Hosting già online (pagine legali + app web su `/app/`): prima di ogni
 `firebase deploy --only hosting` rilanciare `node tool/build_web.js`.
 
 ## Comandi
-- `flutter analyze` · `flutter test` (49 test, devono passare) · web: `node tool/build_web.js` (→ `hosting/app`)
+- `flutter analyze` · `flutter test` (52 test, devono passare) · web: `node tool/build_web.js` (→ `hosting/app`)
 - `dart format <file>` solo sui file toccati, mai su intere cartelle
   (`lib/`, `test/`): riformatta file non toccati.
 - Icone: `dart run flutter_launcher_icons` · Splash:
   `dart run flutter_native_splash:create` (sorgenti in `assets/icon`,
   `assets/splash`, SVG originale `assets/icon/launcher_icon.svg`)
 - Functions: `functions/index.js`: notifiche (onReportCreated,
-  onReportCleaned, eventReminders) e punti (pointsOn*, con `pointsLedger`).
+  onReportCleaned, eventReminders), punti (pointsOn*, con `pointsLedger`),
+  approvazione (reviewReport, onReportApproved) e adminUserDetails.
   I punti li assegna solo il server: l'app non scrive mai `points`.
+- Approvazione: ogni nuova segnalazione nasce `approval: 'pending'` con la
+  foto in `pending_photos/` (privata, solo `photoPath`, nessun link); la
+  approva/rifiuta solo l'admin (Profilo → Amministrazione). Punto e avvisi
+  ai vicini partono all'approvazione.
 - Regole: `firestore.rules`, `storage.rules`, `firestore.indexes.json`.
   Verifica senza pubblicare: `firebase deploy --only firestore:rules
   --dry-run`. Emulatore non disponibile (manca Java).

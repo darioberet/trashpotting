@@ -72,6 +72,28 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
+                    const SectionLabel('Elenchi'),
+                    MenuCard(
+                      children: [
+                        MenuTile(
+                          icon: AppIcons.place,
+                          label: 'Tutti i trashpot',
+                          subtitle: 'Dal più recente, con filtri per stato',
+                          bg: AppColors.greenLight,
+                          fg: AppColors.greenDark,
+                          onTap: () => context.push(AppRoutes.adminTrashpot),
+                        ),
+                        MenuTile(
+                          icon: AppIcons.users,
+                          label: 'Utenti',
+                          subtitle: 'Email, punti, segnalazioni, blocco',
+                          bg: AppColors.yellowLight,
+                          fg: AppColors.yellowText,
+                          onTap: () => context.push(AppRoutes.adminUtenti),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     const SectionLabel('Moderazione'),
                     MenuCard(
                       children: [

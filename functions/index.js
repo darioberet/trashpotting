@@ -365,6 +365,34 @@ exports.reviewReport = onCall(async (request) => {
   return { approved: false };
 });
 
+// ── Pannello admin: dati privati degli utenti ──────────────────────────────
+// L'elenco (pagine da users/, più recenti prima) lo legge l'app; email,
+// verifica e ultimo accesso stanno in Firebase Auth e li vede solo il server.
+// { uids: string[] (max 50) } → { users: [{ uid, email, emailVerified,
+// lastSignInAt, admin }] }
+exports.adminUserDetails = onCall(async (request) => {
+  if (request.auth?.token?.admin !== true) {
+    throw new HttpsError('permission-denied', 'Solo gli admin.');
+  }
+  const uids = request.data?.uids;
+  if (!Array.isArray(uids) || uids.length > 50 || !uids.every((u) => typeof u === 'string')) {
+    throw new HttpsError('invalid-argument', 'uids: elenco di massimo 50 id.');
+  }
+  if (uids.length === 0) return { users: [] };
+  const res = await getAuth().getUsers(uids.map((uid) => ({ uid })));
+  return {
+    users: res.users.map((u) => ({
+      uid: u.uid,
+      email: u.email ?? null,
+      emailVerified: u.emailVerified,
+      lastSignInAt: u.metadata.lastSignInTime
+        ? new Date(u.metadata.lastSignInTime).toISOString()
+        : null,
+      admin: u.customClaims?.admin === true,
+    })),
+  };
+});
+
 // Approvata: punto all'autore, avviso all'autore e ai vicini.
 exports.onReportApproved = onDocumentUpdated('reports/{reportId}', async (event) => {
   const before = event.data.before.data();
