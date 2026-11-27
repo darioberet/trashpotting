@@ -1,7 +1,7 @@
 class ReportDraft {
   const ReportDraft({
     required this.note,
-    this.photoUrl,
+    this.photoPath,
     this.latitude,
     this.longitude,
     this.type,
@@ -9,7 +9,9 @@ class ReportDraft {
   });
 
   final String note;
-  final String? photoUrl;
+
+  /// Percorso Storage della foto in attesa (`pending_photos/{uid}/…`).
+  final String? photoPath;
   final double? latitude;
   final double? longitude;
   final String? type;

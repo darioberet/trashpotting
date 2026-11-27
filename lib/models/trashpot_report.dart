@@ -85,6 +85,8 @@ class TrashpotReport {
     this.typeLabel,
     this.confirmations = 0,
     this.goneVotes = 0,
+    this.pendingApproval = false,
+    this.pendingPhotoPath,
   });
 
   final String id;
@@ -113,6 +115,14 @@ class TrashpotReport {
   /// Voti della community "C'è ancora" / "Non c'è più" (reports/{id}/votes).
   final int confirmations;
   final int goneVotes;
+
+  /// Nuova segnalazione non ancora approvata da un admin: sulla mappa si
+  /// vede, ma foto e azioni no (le vecchie, senza il campo, sono approvate).
+  final bool pendingApproval;
+
+  /// Foto in attesa (`pending_photos/…`): la possono aprire solo l'autore e
+  /// gli admin. Dopo l'approvazione c'è [photoUrl].
+  final String? pendingPhotoPath;
 
   factory TrashpotReport.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? <String, dynamic>{};
@@ -170,6 +180,8 @@ class TrashpotReport {
       typeLabel: data['typeLabel'] as String? ?? data['type'] as String?,
       confirmations: (data['confirmations'] as num?)?.toInt() ?? 0,
       goneVotes: (data['goneVotes'] as num?)?.toInt() ?? 0,
+      pendingApproval: data['approval'] == 'pending',
+      pendingPhotoPath: data['photoPath'] as String?,
     );
   }
 }

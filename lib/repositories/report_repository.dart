@@ -470,7 +470,10 @@ class FirestoreReportRepository implements ReportRepository {
 
       tx.set(reportRef, {
         'note': draft.note,
-        'photoUrl': draft.photoUrl,
+        // In attesa di approvazione: niente link pubblico alla foto finché
+        // un admin non la approva (Cloud Function reviewReport).
+        'approval': 'pending',
+        'photoPath': draft.photoPath,
         'latitude': draft.latitude,
         'longitude': draft.longitude,
         if (draft.latitude != null && draft.longitude != null)

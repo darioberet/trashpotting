@@ -12,16 +12,26 @@ class PhotoUploadService {
   final FirebaseStorage _storage;
   final ImageProcessingService? _imageProcessingService;
 
-  Future<String> uploadReportPhoto({
+  /// Foto di una nuova segnalazione: finché l'admin non la approva sta in
+  /// `pending_photos/`, leggibile solo dall'autore e dagli admin. Restituisce
+  /// il percorso, non il link: un link con token funzionerebbe per chiunque
+  /// lo legga dal documento. Quello pubblico lo crea il server all'approvazione.
+  Future<String> uploadPendingReportPhoto({
     required String localPath,
     required String ownerId,
   }) async {
-    return _uploadPhoto(
+    final ref = await _upload(
       localPath: localPath,
       ownerId: ownerId,
-      folder: 'report_photos',
+      folder: 'pending_photos',
     );
+    return ref.fullPath;
   }
+
+  /// Link per mostrare una foto in attesa: Storage lo concede solo
+  /// all'autore e agli admin.
+  Future<String> pendingPhotoUrl(String path) =>
+      _storage.ref(path).getDownloadURL();
 
   Future<String> uploadProfilePhoto({
     required String localPath,
@@ -46,9 +56,22 @@ class PhotoUploadService {
     );
   }
 
+  Future<String> _uploadPhoto({
+    required String localPath,
+    required String ownerId,
+    required String folder,
+  }) async {
+    final ref = await _upload(
+      localPath: localPath,
+      ownerId: ownerId,
+      folder: folder,
+    );
+    return ref.getDownloadURL();
+  }
+
   /// Comprime in memoria e carica i byte (`putData`): niente file
   /// temporanei, così funziona uguale su Android e sul web.
-  Future<String> _uploadPhoto({
+  Future<Reference> _upload({
     required String localPath,
     required String ownerId,
     required String folder,
@@ -61,6 +84,6 @@ class PhotoUploadService {
     final task = await _storage
         .ref('$folder/$ownerId/$now.jpg')
         .putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-    return task.ref.getDownloadURL();
+    return task.ref;
   }
 }

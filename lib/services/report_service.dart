@@ -51,12 +51,15 @@ class ReportService {
       throw const ReportQuotaExceededException();
     }
 
-    final photoUrl = await (_photoUploadService ?? PhotoUploadService())
-        .uploadReportPhoto(localPath: photoPath, ownerId: uid ?? 'guest');
+    final storedPath = await (_photoUploadService ?? PhotoUploadService())
+        .uploadPendingReportPhoto(
+          localPath: photoPath,
+          ownerId: uid ?? 'guest',
+        );
 
     final draft = ReportDraft(
       note: cleaned,
-      photoUrl: photoUrl,
+      photoPath: storedPath,
       latitude: latitude,
       longitude: longitude,
       type: type,

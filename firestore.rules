@@ -91,9 +91,19 @@ service cloud.firestore {
       return /databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid);
     }
 
+    // ── Approvazione delle nuove segnalazioni ──────────────────────────────
+    // Ogni segnalazione nasce `approval: 'pending'` con la foto in
+    // pending_photos/ (privata). Solo la Cloud Function reviewReport (Admin
+    // SDK) la approva o la elimina. Senza il campo: segnalazioni di prima,
+    // già approvate.
+    function approved(report) {
+      return report.get('approval', 'approved') == 'approved';
+    }
+
     // Si vota solo sulle segnalazioni ancora da pulire, non sulle proprie.
     function votableReport(report) {
-      return report.status in ['segnalata', 'aperta']
+      return approved(report)
+        && report.status in ['segnalata', 'aperta']
         && report.get('uid', null) != request.auth.uid;
     }
 
@@ -197,13 +207,18 @@ service cloud.firestore {
         && quotaBumpedInThisWrite()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'segnalata'
+        && request.resource.data.approval == 'pending'
+        && request.resource.data.photoPath is string
+        && request.resource.data.photoPath.matches(
+             'pending_photos/' + request.auth.uid + '/[^/]+')
         && request.resource.data.latitude is number
         && request.resource.data.longitude is number
         && request.resource.data.keys().hasOnly(
-             ['note', 'photoUrl', 'latitude', 'longitude', 'geohash', 'uid',
-              'status', 'type', 'address', 'createdAt']);
+             ['note', 'approval', 'photoPath', 'latitude', 'longitude',
+              'geohash', 'uid', 'status', 'type', 'address', 'createdAt']);
 
-      allow update: if canContribute() && (
+      // Finché è in approvazione nessuno la prende in carico né la vota.
+      allow update: if canContribute() && approved(resource.data) && (
         // "Voglio pulire questa zona" / "Passa a pulizia in corso".
         (changed().hasOnly(['status', 'cleaningOwner', 'cleaningStartedAt'])
           && request.resource.data.status == 'puliziaInCorso'
