@@ -8,11 +8,10 @@ import 'classifica_screen.dart';
 import 'mappa_screen.dart';
 import 'profilo_screen.dart';
 import '../theme/app_icons.dart';
-import '../widgets/app_button.dart';
 import '../widgets/install_banner.dart';
 
 /// Contenitore principale: tab Mappa, Classifica, Profilo. Segnala si apre a
-/// tutto schermo dal pulsante giallo della Mappa.
+/// tutto schermo dal pulsante giallo nella barra in basso.
 class MainShell extends StatefulWidget {
   const MainShell({super.key, this.initialIndex = 0});
 
@@ -67,7 +66,15 @@ class _MainShellState extends State<MainShell> {
         height: 80,
         child: Row(
           children: [
-            for (final (i, item) in _navItems.indexed)
+            for (final (i, item) in _navItems.indexed) ...[
+              // Segnala tra Classifica e Profilo: a destra del centro, dove
+              // arriva il pollice.
+              if (i == 2)
+                Expanded(
+                  child: _SegnalaNavButton(
+                    onTap: () => context.push(AppRoutes.segnala),
+                  ),
+                ),
               Expanded(
                 child: _NavBarItem(
                   icon: item.icon,
@@ -77,6 +84,7 @@ class _MainShellState extends State<MainShell> {
                   onTap: () => _selectTab(i),
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -105,21 +113,106 @@ class _MainShellState extends State<MainShell> {
         mainAxisSize: MainAxisSize.min,
         children: [const InstallBanner(), _bottomNavBar(context)],
       ),
-      // Segnala è l'azione principale dell'app: pulsante giallo sulla Mappa.
-      floatingActionButton: _index == 0
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: AppButton(
-                label: 'Segnala',
-                icon: AppIcons.addPlace,
-                badge: '+1 pt',
-                expand: false,
-                onPressed: () => context.push(AppRoutes.segnala),
-              ),
-            )
-          : null,
     );
   }
+}
+
+/// Segnala è l'azione principale dell'app: cerchio giallo in rilievo nella
+/// barra in basso (da tutte le schede), con il bollino "+1" dei punti. Sta
+/// nella barra e non sopra la lista della Mappa, così non copre niente.
+class _SegnalaNavButton extends StatelessWidget {
+  const _SegnalaNavButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Segnala un trashpot, più 1 punto',
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        radius: 44,
+        highlightColor: Colors.transparent,
+        splashColor: Colors.white.withAlpha(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Alto come la pillola delle altre voci (32), così le etichette
+            // restano allineate; il pulsante (44) sporge verso l'alto.
+            SizedBox(
+              height: 32,
+              child: OverflowBox(
+                maxHeight: 44,
+                alignment: Alignment.bottomCenter,
+                child: _segnalaIcon(),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Segnala',
+              style: TextStyle(
+                fontSize: 11,
+                height: 15 / 11,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _segnalaIcon() => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Container(
+        width: 48,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.yellow,
+          borderRadius: BorderRadius.circular(16),
+          // Bordo inferiore più scuro, come AppButton.
+          boxShadow: const [
+            BoxShadow(color: AppColors.yellowEdge, offset: Offset(0, 3)),
+          ],
+        ),
+        child: const Icon(
+          AppIcons.addPlace,
+          size: 24,
+          color: AppColors.onYellow,
+        ),
+      ),
+      Positioned(
+        top: -6,
+        right: -12,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: AppColors.mint,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.forest, width: 2),
+          ),
+          child: const Text(
+            '+1',
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Voce della bottom bar: su verde foresta, la voce attiva ha l'icona in una

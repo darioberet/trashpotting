@@ -861,19 +861,17 @@ class _ReportListPanel extends StatelessWidget {
           Expanded(
             child: isLoading
                 ? const SkeletonList(
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, 96),
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, 24),
                   )
                 : reports.isEmpty
                 // Solo testo: il pannello è basso e i filtri sono appena sopra.
                 ? StateMessage(
                     title: 'Niente da queste parti',
                     message: emptyMessage,
-                    // Spazio per il pulsante "Segnala" sopra il pannello.
-                    padding: const EdgeInsets.fromLTRB(32, 12, 32, 96),
+                    padding: const EdgeInsets.fromLTRB(32, 12, 32, 24),
                   )
                 : ListView.separated(
-                    // Spazio in fondo per il pulsante "Segnala".
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                     itemCount: reports.length + (toClean > 0 ? 1 : 0),
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 10),
