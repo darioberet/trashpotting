@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../repositories/report_repository.dart';
+import '../services/cloud_functions_client.dart';
 import '../services/image_processing_service.dart';
 
 String mapAppError(
@@ -67,6 +68,9 @@ String mapAppError(
 
   // Errori di validazione lanciati dai servizi (es. nota troppo corta): il
   // messaggio è già scritto per l'utente.
+  // Messaggi scritti in functions/index.js, già in italiano.
+  if (error is CloudFunctionException) return error.message;
+
   if (error is ArgumentError && error.message is String) {
     return error.message as String;
   }

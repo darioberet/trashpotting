@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/trashpot_report.dart';
+import '../services/cloud_functions_client.dart';
 
 /// Motivi proposti quando un utente segnala un contenuto.
 const flagReasons = [
@@ -60,21 +60,19 @@ class ModerationRepository {
   ModerationRepository({
     FirebaseFirestore? firestore,
     FirebaseStorage? storage,
-    FirebaseFunctions? functions,
+    CloudFunctionsClient? functions,
   }) : _firestoreOverride = firestore,
        _storageOverride = storage,
        _functionsOverride = functions;
 
   final FirebaseFirestore? _firestoreOverride;
   final FirebaseStorage? _storageOverride;
-  final FirebaseFunctions? _functionsOverride;
+  final CloudFunctionsClient? _functionsOverride;
   FirebaseFirestore get _firestore =>
       _firestoreOverride ?? FirebaseFirestore.instance;
   FirebaseStorage get _storage => _storageOverride ?? FirebaseStorage.instance;
-  // Stessa regione delle Cloud Functions (functions/index.js).
-  FirebaseFunctions get _functions =>
-      _functionsOverride ??
-      FirebaseFunctions.instanceFor(region: 'europe-west1');
+  CloudFunctionsClient get _functions =>
+      _functionsOverride ?? CloudFunctionsClient();
 
   // ── Utenti ────────────────────────────────────────────────────────────────
 
@@ -129,7 +127,7 @@ class ModerationRepository {
     required bool approve,
     String? reason,
   }) async {
-    await _functions.httpsCallable('reviewReport').call<Object?>({
+    await _functions.call('reviewReport', {
       'reportId': reportId,
       'approve': approve,
       if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),

@@ -368,8 +368,10 @@ exports.reviewReport = onCall(async (request) => {
 // ── Pannello admin: dati privati degli utenti ──────────────────────────────
 // L'elenco (pagine da users/, più recenti prima) lo legge l'app; email,
 // verifica e ultimo accesso stanno in Firebase Auth e li vede solo il server.
+// Qui anche punti e numero di segnalazioni: il conteggio di Firestore nel
+// browser (count()) non funziona con dart2js.
 // { uids: string[] (max 50) } → { users: [{ uid, email, emailVerified,
-// lastSignInAt, admin }] }
+// lastSignInAt, admin, points, reports }] }
 exports.adminUserDetails = onCall(async (request) => {
   if (request.auth?.token?.admin !== true) {
     throw new HttpsError('permission-denied', 'Solo gli admin.');
@@ -379,7 +381,16 @@ exports.adminUserDetails = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'uids: elenco di massimo 50 id.');
   }
   if (uids.length === 0) return { users: [] };
-  const res = await getAuth().getUsers(uids.map((uid) => ({ uid })));
+  const [res, boards, counts] = await Promise.all([
+    getAuth().getUsers(uids.map((uid) => ({ uid }))),
+    db.getAll(...uids.map((uid) => db.doc(`leaderboard/${uid}`))),
+    Promise.all(uids.map((uid) =>
+      db.collection('reports').where('uid', '==', uid).count().get())),
+  ]);
+  const stats = new Map(uids.map((uid, i) => [uid, {
+    points: boards[i].get('points') ?? 0,
+    reports: counts[i].data().count,
+  }]));
   return {
     users: res.users.map((u) => ({
       uid: u.uid,
@@ -389,6 +400,7 @@ exports.adminUserDetails = onCall(async (request) => {
         ? new Date(u.metadata.lastSignInTime).toISOString()
         : null,
       admin: u.customClaims?.admin === true,
+      ...stats.get(u.uid),
     })),
   };
 });

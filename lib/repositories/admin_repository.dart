@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/report_filter.dart';
 import '../models/trashpot_report.dart';
+import '../services/cloud_functions_client.dart';
 
 /// Righe per pagina negli elenchi del pannello admin.
 const adminPageSize = 20;
@@ -75,18 +75,16 @@ abstract class AdminRepository {
 class FirestoreAdminRepository implements AdminRepository {
   FirestoreAdminRepository({
     FirebaseFirestore? firestore,
-    FirebaseFunctions? functions,
+    CloudFunctionsClient? functions,
   }) : _firestoreOverride = firestore,
        _functionsOverride = functions;
 
   final FirebaseFirestore? _firestoreOverride;
-  final FirebaseFunctions? _functionsOverride;
+  final CloudFunctionsClient? _functionsOverride;
   FirebaseFirestore get _firestore =>
       _firestoreOverride ?? FirebaseFirestore.instance;
-  // Stessa regione delle Cloud Functions (functions/index.js).
-  FirebaseFunctions get _functions =>
-      _functionsOverride ??
-      FirebaseFunctions.instanceFor(region: 'europe-west1');
+  CloudFunctionsClient get _functions =>
+      _functionsOverride ?? CloudFunctionsClient();
 
   @override
   Future<AdminPage<TrashpotReport>> fetchReports({
@@ -139,25 +137,12 @@ class FirestoreAdminRepository implements AdminRepository {
     final snap = await query.get();
     final uids = [for (final d in snap.docs) d.id];
 
-    // Email & co. dal server; punti e numero di segnalazioni da Firestore.
-    final (details, points, reports) = await (
-      _userDetails(uids),
-      Future.wait([
-        for (final uid in uids)
-          _firestore.collection('leaderboard').doc(uid).get(),
-      ]),
-      Future.wait([
-        for (final uid in uids)
-          _firestore
-              .collection('reports')
-              .where('uid', isEqualTo: uid)
-              .count()
-              .get(),
-      ]),
-    ).wait;
+    // Email, accessi, punti e numero di segnalazioni dal server (il count()
+    // di Firestore nel browser non funziona con dart2js).
+    final details = await _userDetails(uids);
 
     final users = <AdminUser>[];
-    for (final (i, doc) in snap.docs.indexed) {
+    for (final doc in snap.docs) {
       final data = doc.data();
       final auth = details[doc.id];
       final created = data['createdAt'];
@@ -172,8 +157,8 @@ class FirestoreAdminRepository implements AdminRepository {
           admin: auth?['admin'] == true,
           createdAt: created is Timestamp ? created.toDate() : null,
           blocked: data['blocked'] == true,
-          points: (points[i].data()?['points'] as num?)?.toInt() ?? 0,
-          reports: reports[i].count ?? 0,
+          points: (auth?['points'] as num?)?.toInt() ?? 0,
+          reports: (auth?['reports'] as num?)?.toInt() ?? 0,
         ),
       );
     }
@@ -187,10 +172,8 @@ class FirestoreAdminRepository implements AdminRepository {
     List<String> uids,
   ) async {
     if (uids.isEmpty) return const {};
-    final res = await _functions
-        .httpsCallable('adminUserDetails')
-        .call<Object?>({'uids': uids});
-    final list = (res.data as Map?)?['users'] as List? ?? const [];
+    final result = await _functions.call('adminUserDetails', {'uids': uids});
+    final list = (result as Map?)?['users'] as List? ?? const [];
     return {
       for (final u in list.whereType<Map>())
         u['uid'] as String: Map<String, dynamic>.from(u),

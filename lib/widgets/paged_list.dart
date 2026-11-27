@@ -55,7 +55,8 @@ class _PagedListState<T> extends State<PagedList<T>> {
         _cursor = page.cursor;
         _hasMore = page.hasMore;
       });
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('PagedList: caricamento non riuscito: $e\n$st');
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
