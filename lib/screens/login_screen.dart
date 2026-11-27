@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/form_validators.dart';
+import '../core/legal.dart';
 import '../repositories/user_profile_repository.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
@@ -325,6 +326,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 8),
+                              const _LegalFooter(),
                             ],
                           ),
                         ),
@@ -337,6 +340,32 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Link alle pagine legali in fondo al Login, leggibili anche senza account.
+class _LegalFooter extends StatelessWidget {
+  const _LegalFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget link(String label, Uri uri) => TextButton(
+      onPressed: () => LegalLinks.open(uri),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textSecondary,
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      child: Text(label),
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        link('Privacy', LegalLinks.privacy),
+        const Text('·', style: TextStyle(color: AppColors.textSecondary)),
+        link('Termini d\'uso', LegalLinks.terms),
+      ],
     );
   }
 }

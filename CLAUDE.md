@@ -18,11 +18,11 @@ funzionalità: `docs/FUNZIONALITA.md` (lunga, leggerla solo se serve).
   Play Console → App Check (ora risponde 403, è previsto) → test chiuso →
   ambiente `trashpotting-dev` durante il test chiuso.
 
-Hosting già online (pagine legali + app web su `/app/`): prima di ogni
+Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/`): prima di ogni
 `firebase deploy --only hosting` rilanciare `node tool/build_web.js`.
 
 ## Comandi
-- `flutter analyze` · `flutter test` (52 test, devono passare) · web: `node tool/build_web.js` (→ `hosting/app`)
+- `flutter analyze` · `flutter test` (52 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
 - `dart format <file>` solo sui file toccati, mai su intere cartelle
   (`lib/`, `test/`): riformatta file non toccati.
 - Icone: `dart run flutter_launcher_icons` · Splash:

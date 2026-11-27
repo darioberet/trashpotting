@@ -39,39 +39,33 @@
     }
   ],
   "hosting": {
-    "public": "hosting",
+    "public": "build/site",
     "cleanUrls": true,
     "ignore": [
       "firebase.json",
       "**/.*"
     ],
-    "rewrites": [
+    "redirects": [
+      {
+        "source": "/app",
+        "destination": "/",
+        "type": 301
+      },
       {
         "source": "/app/**",
-        "destination": "/app/index.html"
+        "destination": "/",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
       }
     ],
     "headers": [
       {
-        "source": "/app/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/app",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/firebase-messaging-sw.js",
+        "source": "**",
         "headers": [
           {
             "key": "Cache-Control",

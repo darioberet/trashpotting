@@ -34,14 +34,17 @@ Stesso codice dell'app Android (`flutter build web`, output in `build/web`).
    sono già).
 
 ## Pubblicazione
-L'app web sta nella sottocartella `/app` dello stesso sito delle pagine
-legali (`https://trashpotting.com/app/`, anche `https://trashpotting-app.web.app/app/`).
+L'app web sta nella radice del sito (`https://trashpotting.com/`, anche
+`https://trashpotting-app.web.app/`), accanto alle pagine legali
+(`/privacy`, `/termini`, `/eliminazione-account`, indice in `/legale`;
+sorgenti in `hosting/`). Il vecchio indirizzo `/app/` reindirizza a `/`
+(`firebase.json`); il link resta nel Login ("Privacy · Termini d'uso").
 1. `node tool/build_web.js` (con le notifiche:
-   `WEB_PUSH_VAPID_KEY=... node tool/build_web.js`): compila con base
-   `/app/`, copia in `hosting/app/` e mette `firebase-messaging-sw.js` nella
-   radice del sito. I file generati non sono versionati.
-2. `firebase deploy --only hosting`: pubblica pagine legali **e** app web.
-   Se `hosting/app/` non esiste, si pubblicano solo le pagine legali.
+   `WEB_PUSH_VAPID_KEY=... node tool/build_web.js`): compila con base `/` e
+   assembla il sito in `build/site` (app + contenuto di `hosting/`). Il
+   service worker delle notifiche arriva da `web/`. Non versionato.
+2. `firebase deploy --only hosting`: pubblica `build/site`. Senza il passo 1
+   il deploy fallisce (cartella mancante) o ripubblica la build precedente.
 
 ## Notifiche push sul web (rimandate)
 **Decisione:** per ora niente notifiche sul web. Si compila senza

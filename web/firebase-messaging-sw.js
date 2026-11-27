@@ -1,6 +1,6 @@
 // Service worker delle notifiche push sul web (Firebase Cloud Messaging).
 // Deve stare nella radice del sito: Firebase lo cerca in
-// /firebase-messaging-sw.js anche se l'app è servita da /app/.
+// /firebase-messaging-sw.js (l'app è servita dalla radice).
 // Le notifiche con titolo e testo le mostra il browser da solo; il tocco apre
 // il link impostato dalla Cloud Function (webpush.fcmOptions.link).
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');

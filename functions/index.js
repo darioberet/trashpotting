@@ -37,7 +37,7 @@ const NEARBY_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const TIME_ZONE = 'Europe/Rome';
 // App web (Firebase Hosting, sottocartella /app): il tocco su una notifica
 // web apre la segnalazione. Indirizzi con # (strategia predefinita di Flutter).
-const WEB_APP_URL = 'https://trashpotting.com/app/';
+const WEB_APP_URL = 'https://trashpotting.com/';
 
 async function usernameOf(uid) {
   if (!uid) return null;
