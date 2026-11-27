@@ -6,16 +6,23 @@
 //
 //   1. Segnalazione ripulita     → all'autore
 //   2. Promemoria evento          → ai partecipanti, il giorno prima
-//   3. Nuova segnalazione vicina  → a chi è entro 5 km (max 1 al giorno)
+//   3. Nuova segnalazione vicina  → a chi è entro 5 km (max 1 al giorno),
+//                                    quando un admin la approva
+//   4. Segnalazione da approvare  → agli admin
+//   5. Esito dell'approvazione    → all'autore
 //
 // Assegna anche i punti in classifica (vedi POINTS): l'app non può più
 // modificarli, quindi non si possono gonfiare scrivendo su Firestore.
 
+const { randomUUID } = require('crypto');
 const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getStorage } = require('firebase-admin/storage');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const { onDocumentUpdated, onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions, logger } = require('firebase-functions/v2');
 const { geohashQueryBounds, distanceBetween } = require('geofire-common');
 
@@ -70,8 +77,16 @@ async function awardPoints(uid, key, amount) {
   logger.info(`+${amount} punti a ${uid} (${key})`);
 }
 
-exports.pointsOnReportCreated = onDocumentCreated('reports/{reportId}', (event) =>
-  awardPoints(event.data.data().uid, `report_${event.params.reportId}`, POINTS.report));
+// Nuove segnalazioni (`approval: 'pending'`) finché un admin non le approva.
+const isPending = (report) => report?.approval === 'pending';
+
+// Il punto della segnalazione arriva all'approvazione (onReportApproved);
+// qui solo per quelle create senza approvazione (prima di questa funzione).
+exports.pointsOnReportCreated = onDocumentCreated('reports/{reportId}', (event) => {
+  const report = event.data.data();
+  if (isPending(report)) return null;
+  return awardPoints(report.uid, `report_${event.params.reportId}`, POINTS.report);
+});
 
 exports.pointsOnReportCleaned = onDocumentUpdated('reports/{reportId}', (event) => {
   const before = event.data.before.data();
@@ -202,8 +217,7 @@ exports.eventReminders = onSchedule(
 );
 
 // ── 3. Nuova segnalazione vicina → utenti entro 5 km, max 1 al giorno ──────
-exports.onReportCreated = onDocumentCreated('reports/{reportId}', async (event) => {
-  const report = event.data.data();
+async function notifyNearby(reportId, report) {
   const { latitude, longitude, uid: author } = report;
   if (typeof latitude !== 'number' || typeof longitude !== 'number') return;
 
@@ -237,9 +251,134 @@ exports.onReportCreated = onDocumentCreated('reports/{reportId}', async (event) 
         type: 'nearby_report',
         title: '📍 Nuova segnalazione vicino a te',
         body: `${km < 1 ? `A ${Math.round(km * 1000)} m` : `A ${km.toFixed(1)} km`} da te: ${shortTitle(report)}. Ti va di dare un'occhiata?`,
-        reportId: event.params.reportId,
+        reportId,
       })));
   }
   await Promise.all(jobs);
-  logger.info(`Segnalazione ${event.params.reportId}: notificati ${jobs.length} utenti vicini`);
+  logger.info(`Segnalazione ${reportId}: notificati ${jobs.length} utenti vicini`);
+}
+
+exports.onReportCreated = onDocumentCreated('reports/{reportId}', async (event) => {
+  const report = event.data.data();
+  const reportId = event.params.reportId;
+  if (isPending(report)) {
+    const admins = await adminUids();
+    await Promise.all(admins.filter((uid) => uid !== report.uid).map((uid) => notify(uid, {
+      type: 'report_pending',
+      title: 'Nuova segnalazione da approvare',
+      body: `${shortTitle(report)}: controlla la foto e approvala o rifiutala.`,
+      reportId,
+    })));
+    return;
+  }
+  await notifyNearby(reportId, report);
+});
+
+// ── 4-5. Approvazione delle nuove segnalazioni ─────────────────────────────
+// Admin = custom claim `admin: true` (tool/set_admin.js). Pochi utenti:
+// basta scorrerli; l'elenco resta in memoria per 10 minuti.
+let adminCache = { at: 0, uids: [] };
+async function adminUids() {
+  if (Date.now() - adminCache.at < 10 * 60 * 1000) return adminCache.uids;
+  const uids = [];
+  let pageToken;
+  do {
+    const page = await getAuth().listUsers(1000, pageToken);
+    for (const u of page.users) if (u.customClaims?.admin === true) uids.push(u.uid);
+    pageToken = page.pageToken;
+  } while (pageToken);
+  adminCache = { at: Date.now(), uids };
+  return uids;
+}
+
+/**
+ * Sposta la foto da pending_photos/ a report_photos/ (leggibile da tutti gli
+ * utenti) e restituisce il link pubblico, nello stesso formato di quelli
+ * creati dall'app con getDownloadURL.
+ */
+async function publishPendingPhoto(path, uid) {
+  const bucket = getStorage().bucket();
+  const name = path.split('/').pop();
+  const dest = bucket.file(`report_photos/${uid}/${name}`);
+  const token = randomUUID();
+  await bucket.file(path).copy(dest, {
+    metadata: { contentType: 'image/jpeg', metadata: { firebaseStorageDownloadTokens: token } },
+  });
+  await bucket.file(path).delete({ ignoreNotFound: true });
+  return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(dest.name)}?alt=media&token=${token}`;
+}
+
+// Chiamata dal pannello admin: { reportId, approve: bool, reason?: string }.
+exports.reviewReport = onCall(async (request) => {
+  if (request.auth?.token?.admin !== true) {
+    throw new HttpsError('permission-denied', 'Solo gli admin possono approvare.');
+  }
+  const { reportId, approve, reason } = request.data ?? {};
+  if (typeof reportId !== 'string' || typeof approve !== 'boolean') {
+    throw new HttpsError('invalid-argument', 'reportId e approve sono obbligatori.');
+  }
+  const ref = db.doc(`reports/${reportId}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError('not-found', 'Segnalazione non trovata.');
+  const report = snap.data();
+  if (!isPending(report)) {
+    throw new HttpsError('failed-precondition', 'La segnalazione è già stata valutata.');
+  }
+
+  if (approve) {
+    const photoUrl = report.photoPath
+      ? await publishPendingPhoto(report.photoPath, report.uid)
+      : null;
+    await ref.update({
+      approval: 'approved',
+      photoUrl,
+      photoPath: FieldValue.delete(),
+      approvedAt: FieldValue.serverTimestamp(),
+      approvedBy: request.auth.uid,
+    });
+    return { approved: true };
+  }
+
+  // Rifiutata: resta traccia in removedReports (come le rimozioni dalla
+  // moderazione), la foto si cancella.
+  const note = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+  await db.doc(`removedReports/${reportId}`).set({
+    ...report,
+    rejected: true,
+    reason: note || null,
+    removedAt: FieldValue.serverTimestamp(),
+    removedBy: request.auth.uid,
+  });
+  if (report.photoPath) {
+    await getStorage().bucket().file(report.photoPath).delete({ ignoreNotFound: true });
+  }
+  await ref.delete();
+  if (report.uid) {
+    await notify(report.uid, {
+      type: 'report_rejected',
+      title: 'Segnalazione non approvata',
+      body: note
+        ? `${shortTitle(report)} non è stata pubblicata: ${note}`
+        : `${shortTitle(report)} non è stata pubblicata. Controlla che la foto mostri bene i rifiuti e riprova.`,
+    });
+  }
+  return { approved: false };
+});
+
+// Approvata: punto all'autore, avviso all'autore e ai vicini.
+exports.onReportApproved = onDocumentUpdated('reports/{reportId}', async (event) => {
+  const before = event.data.before.data();
+  const after = event.data.after.data();
+  if (!isPending(before) || isPending(after)) return;
+  const reportId = event.params.reportId;
+  await awardPoints(after.uid, `report_${reportId}`, POINTS.report);
+  if (after.uid) {
+    await notify(after.uid, {
+      type: 'report_approved',
+      title: 'Segnalazione pubblicata',
+      body: `${shortTitle(after)} è stata approvata ed è visibile a tutti. Hai guadagnato ${POINTS.report} punto!`,
+      reportId,
+    });
+  }
+  await notifyNearby(reportId, after);
 });
