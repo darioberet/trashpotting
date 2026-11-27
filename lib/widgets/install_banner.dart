@@ -126,6 +126,8 @@ class _InstallBannerState extends State<InstallBanner> {
               const SizedBox(width: 8),
               AppButton(
                 label: 'Installa',
+                // Verde: il giallo resta solo per "Segnala", subito sopra.
+                variant: AppButtonVariant.green,
                 height: 40,
                 expand: false,
                 onPressed: () =>
