@@ -122,12 +122,27 @@ async function notify(uid, { type, title, body, reportId }) {
     tokens,
     notification: { title, body },
     data: { type, ...(reportId ? { reportId } : {}) },
-    ...(reportId ? { webpush: { fcmOptions: { link: `${WEB_APP_URL}#/app/report/${reportId}` } } } : {}),
+    webpush: {
+      // Senza Urgency alta Android può ritardare la consegna a telefono fermo.
+      headers: { Urgency: 'high' },
+      notification: { icon: `${WEB_APP_URL}icons/Icon-192.png` },
+      ...(reportId ? { fcmOptions: { link: `${WEB_APP_URL}#/app/report/${reportId}` } } : {}),
+    },
     android: {
       priority: 'high',
       notification: { channelId: 'trashpotting_default', icon: 'ic_notification', color: '#0B7A5C' },
     },
   });
+
+  if (res.failureCount > 0) {
+    logger.warn('notify: invii non riusciti', {
+      uid,
+      type,
+      errors: res.responses
+        .map((r, i) => (r.error ? `${tokens[i].slice(0, 12)}…: ${r.error.code}` : null))
+        .filter(Boolean),
+    });
+  }
 
   const stale = [];
   res.responses.forEach((r, i) => {
