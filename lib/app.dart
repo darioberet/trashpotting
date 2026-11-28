@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -285,6 +286,13 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
     push.onForegroundMessage = (title, body) {
       _session.publishInfo(body.isEmpty ? title : '$title\n$body');
     };
+    if (kIsWeb) {
+      // Web: per ora notifiche solo per gli admin, attivate a mano da
+      // Amministrazione. Qui si riaggancia il dispositivo se il permesso
+      // c'è già, senza chiederlo.
+      if (_session.isAdmin) unawaited(push.register(uid, ask: false));
+      return;
+    }
     unawaited(push.register(uid));
   }
 

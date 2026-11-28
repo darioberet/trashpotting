@@ -7,6 +7,21 @@ import 'package:flutter/foundation.dart';
 import '../core/geo_utils.dart';
 import '../core/geohash.dart';
 
+/// Stato delle notifiche push sul dispositivo.
+enum PushStatus {
+  /// Piattaforma o browser senza notifiche (es. Safari non installato).
+  unsupported,
+
+  /// Permesso non ancora dato.
+  off,
+
+  /// Permesso dato e dispositivo registrato.
+  on,
+
+  /// Permesso negato: si riattiva solo dalle impostazioni del browser.
+  blocked,
+}
+
 /// Notifiche push (Firebase Cloud Messaging).
 ///
 /// - registra il token del dispositivo in `users/{uid}/devices/{token}`,
@@ -43,20 +58,29 @@ class PushService {
   static const _webVapidKey = String.fromEnvironment('WEB_PUSH_VAPID_KEY');
 
   static bool get _supported => kIsWeb
-      ? _webVapidKey.isNotEmpty
+      ? webSupported
       : defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS;
 
+  /// Notifiche disponibili nell'app web (chiave VAPID presente). Per ora sul
+  /// web le usano solo gli admin, attivandole da Amministrazione.
+  static bool get webSupported => kIsWeb && _webVapidKey.isNotEmpty;
+
   /// Da chiamare quando l'utente è dentro l'app (dopo login e onboarding):
   /// chiede il permesso (Android 13+) e registra il dispositivo.
-  Future<void> register(String uid) async {
+  /// Con [ask] false non chiede niente: registra solo se il permesso c'è già
+  /// (sul web la richiesta parte da un tocco, vedi [enable]).
+  Future<void> register(String uid, {bool ask = true}) async {
     if (!_supported || _uid == uid) return;
-    _uid = uid;
     try {
-      final settings = await _fcm.requestPermission();
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      final settings = ask
+          ? await _fcm.requestPermission()
+          : await _fcm.getNotificationSettings();
+      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
         return;
       }
+      _uid = uid;
       // Sul web il token richiede la chiave VAPID e il service worker
       // web/firebase-messaging-sw.js (servito dalla radice del sito).
       final token = await _fcm.getToken(vapidKey: kIsWeb ? _webVapidKey : null);
@@ -76,7 +100,32 @@ class PushService {
       if (initial != null) _handleOpen(initial);
     } catch (e) {
       debugPrint('Registrazione notifiche non riuscita: $e');
+      _uid = null;
     }
+  }
+
+  /// Stato delle notifiche su questo dispositivo.
+  Future<PushStatus> status() async {
+    if (!_supported) return PushStatus.unsupported;
+    try {
+      final s = await _fcm.getNotificationSettings();
+      return switch (s.authorizationStatus) {
+        AuthorizationStatus.denied => PushStatus.blocked,
+        AuthorizationStatus.authorized || AuthorizationStatus.provisional =>
+          _token != null ? PushStatus.on : PushStatus.off,
+        _ => PushStatus.off,
+      };
+    } catch (_) {
+      return PushStatus.unsupported;
+    }
+  }
+
+  /// Attiva le notifiche da un tocco dell'utente: chiede il permesso e
+  /// registra il dispositivo. Restituisce lo stato finale.
+  Future<PushStatus> enable(String uid) async {
+    if (_token == null) _uid = null;
+    await register(uid);
+    return status();
   }
 
   void _handleOpen(RemoteMessage message) {

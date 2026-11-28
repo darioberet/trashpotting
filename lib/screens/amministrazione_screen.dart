@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/moderation_repository.dart';
 import '../routes.dart';
+import '../services/push_service.dart';
+import '../state/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../widgets/menu_card.dart';
@@ -69,6 +71,7 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                             );
                           },
                         ),
+                        if (PushService.webSupported) const _PushTile(),
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -114,6 +117,84 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Web: avviso sul dispositivo a ogni nuova segnalazione da approvare. Il
+/// browser chiede il permesso solo dopo un tocco, per questo si attiva qui.
+class _PushTile extends StatefulWidget {
+  const _PushTile();
+
+  @override
+  State<_PushTile> createState() => _PushTileState();
+}
+
+class _PushTileState extends State<_PushTile> {
+  PushStatus? _status;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PushService.instance.status().then((s) {
+      if (mounted) setState(() => _status = s);
+    });
+  }
+
+  Future<void> _enable() async {
+    final session = AppSessionScope.of(context);
+    final uid = session.currentUserId;
+    if (uid == null || _busy) return;
+    setState(() => _busy = true);
+    final status = await PushService.instance.enable(uid);
+    if (!mounted) return;
+    setState(() {
+      _status = status;
+      _busy = false;
+    });
+    switch (status) {
+      case PushStatus.on:
+        session.publishInfo('Notifiche attive su questo dispositivo.');
+      case PushStatus.blocked:
+        session.publishInfo(
+          'Il browser ha bloccato le notifiche: riattivale dalle '
+          'impostazioni del sito.',
+        );
+      case PushStatus.off || PushStatus.unsupported:
+        session.publishInfo(
+          'Notifiche non disponibili qui. Su iPhone aggiungi prima l\'app '
+          'alla schermata Home.',
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = _status;
+    final on = status == PushStatus.on;
+    return MenuTile(
+      icon: on ? AppIcons.notifications : AppIcons.notificationsOff,
+      label: 'Avvisi su questo dispositivo',
+      subtitle: switch (status) {
+        null => 'Controllo in corso…',
+        PushStatus.on => 'Attivi: ti avvisiamo a ogni nuova segnalazione',
+        PushStatus.blocked => 'Bloccati dal browser: riattivali dal sito',
+        PushStatus.off => 'Tocca per ricevere un avviso a ogni segnalazione',
+        PushStatus.unsupported => 'Non disponibili in questo browser',
+      },
+      bg: on ? AppColors.greenLight : AppColors.yellowLight,
+      fg: on ? AppColors.greenDark : AppColors.yellowText,
+      trailing: _busy
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : on
+          ? const Icon(AppIcons.approve, color: AppColors.greenBrand)
+          : null,
+      onTap: on || status == null ? null : _enable,
     );
   }
 }

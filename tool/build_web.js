@@ -2,7 +2,7 @@
 // radice (https://trashpotting.com/), accanto alle pagine legali.
 //
 //   node tool/build_web.js
-//   (con notifiche: WEB_PUSH_VAPID_KEY=... node tool/build_web.js)
+//   (notifiche web attive con la chiave VAPID qui sotto)
 //
 // Poi: firebase deploy --only hosting
 //
@@ -19,9 +19,14 @@ const root = path.resolve(__dirname, '..');
 const site = path.join(root, 'build', 'site');
 const pages = path.join(root, 'hosting');
 
-const vapid = process.env.WEB_PUSH_VAPID_KEY ?? '';
+// Chiave pubblica VAPID delle notifiche web (Console Firebase → Impostazioni
+// progetto → Cloud Messaging → Certificati push web). È pubblica: finisce
+// comunque nel sito. WEB_PUSH_VAPID_KEY= (vuota) compila senza notifiche.
+const DEFAULT_VAPID =
+  'BHmWleHU6GPMPFhHZTbXwQ_uWFHJdXh8_A16--2GYpa-Afa0PSvbJlG95twp_qMjwORgadUIf3gI2h8-coaVQZY';
+const vapid = process.env.WEB_PUSH_VAPID_KEY ?? DEFAULT_VAPID;
 const defines = vapid ? ` --dart-define=WEB_PUSH_VAPID_KEY=${vapid}` : '';
-if (!vapid) console.log('WEB_PUSH_VAPID_KEY non impostata: notifiche web spente.');
+if (!vapid) console.log('WEB_PUSH_VAPID_KEY vuota: notifiche web spente.');
 
 execSync(`flutter build web --release --base-href /${defines}`, {
   cwd: root,
