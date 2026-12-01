@@ -395,7 +395,7 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// "Per pulirla": quantità, persone, accesso e parcheggio indicati da chi
+/// "Per pulirla": quantità, persone, luogo e parcheggio indicati da chi
 /// ha segnalato (models/report_details.dart). Solo le informazioni presenti.
 class _CleanupInfoCard extends StatelessWidget {
   const _CleanupInfoCard({required this.report});
@@ -403,18 +403,17 @@ class _CleanupInfoCard extends StatelessWidget {
   final TrashpotReport report;
 
   static bool hasInfo(TrashpotReport r) =>
-      r.size != null || r.access != null || r.parking != null;
+      r.size != null || r.place != null || r.parking != null;
 
   @override
   Widget build(BuildContext context) {
     final size = report.size;
-    final access = report.access;
+    final place = report.place;
     final parking = report.parking;
     final items = <(IconData, String)>[
       if (size != null)
         (AppIcons.forSize(size), '${size.label} · ${size.people}'),
-      if (access != null)
-        (AppIcons.forAccess(access), '${access.label} · ${access.hint}'),
+      if (place != null) (AppIcons.forPlace(place), place.label),
       if (parking != null)
         (
           AppIcons.parking,

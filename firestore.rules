@@ -213,16 +213,16 @@ service cloud.firestore {
              'pending_photos/' + request.auth.uid + '/[^/]+')
         && request.resource.data.latitude is number
         && request.resource.data.longitude is number
-        // Info per chi pulisce: quantità obbligatoria, accesso e parcheggio
+        // Info per chi pulisce: quantità obbligatoria, luogo e parcheggio
         // facoltativi (models/report_details.dart).
         && request.resource.data.size in ['small', 'medium', 'large']
-        && request.resource.data.get('access', 'easy')
-             in ['easy', 'trail', 'hard']
+        && request.resource.data.get('place', 'park')
+             in ['beach', 'park', 'roadside', 'parking', 'river']
         && request.resource.data.get('parking', true) is bool
         && request.resource.data.keys().hasOnly(
              ['note', 'approval', 'photoPath', 'latitude', 'longitude',
               'geohash', 'uid', 'status', 'type', 'address', 'size',
-              'access', 'parking', 'createdAt']);
+              'place', 'parking', 'createdAt']);
 
       // Finché è in approvazione nessuno la prende in carico né la vota.
       allow update: if canContribute() && approved(resource.data) && (

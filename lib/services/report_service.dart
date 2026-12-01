@@ -25,7 +25,7 @@ class ReportService {
     String? type,
     String? address,
     ReportSize? size,
-    ReportAccess? access,
+    ReportPlace? place,
     bool? parking,
   }) async {
     // Obbligatori: foto, posizione e quantità. Tipo, accesso, parcheggio e
@@ -70,7 +70,7 @@ class ReportService {
       type: type == null || type.trim().isEmpty ? null : type,
       address: address,
       size: size,
-      access: access,
+      place: place,
       parking: parking,
     );
     await _repository.submitReport(draft: draft, uid: uid);

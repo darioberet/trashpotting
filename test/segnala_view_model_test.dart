@@ -132,7 +132,7 @@ class _FakeReportService extends ReportService {
     String? type,
     String? address,
     ReportSize? size,
-    ReportAccess? access,
+    ReportPlace? place,
     bool? parking,
   }) async {
     calls += 1;
@@ -302,11 +302,11 @@ void main() {
     );
     vm
       ..setSize(ReportSize.large)
-      ..setAccess(ReportAccess.trail)
+      ..setPlace(ReportPlace.park)
       ..setParking(false)
       ..clearDraftExtras();
     expect(vm.size, isNull);
-    expect(vm.access, isNull);
+    expect(vm.place, isNull);
     expect(vm.parking, isNull);
   });
 }

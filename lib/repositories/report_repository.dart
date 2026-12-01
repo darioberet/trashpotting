@@ -484,7 +484,7 @@ class FirestoreReportRepository implements ReportRepository {
         'address': draft.address,
         // Info per chi pulisce: quantità obbligatoria, il resto facoltativo.
         'size': draft.size?.value,
-        if (draft.access != null) 'access': draft.access!.value,
+        if (draft.place != null) 'place': draft.place!.value,
         if (draft.parking != null) 'parking': draft.parking,
         'createdAt': FieldValue.serverTimestamp(),
       });

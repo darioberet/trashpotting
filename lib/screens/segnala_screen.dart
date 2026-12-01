@@ -471,7 +471,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                             open: _showExtras,
                             filled: [
                               _viewModel.reportType != null,
-                              _viewModel.access != null,
+                              _viewModel.place != null,
                               _viewModel.parking != null,
                               _note.text.trim().isNotEmpty,
                             ].where((f) => f).length,
@@ -489,21 +489,21 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                               ),
                               const SizedBox(height: 18),
                               const Text(
-                                'Come si arriva?',
+                                'Dove si trova?',
                                 style: _fieldTitleStyle,
                               ),
                               const SizedBox(height: 10),
-                              _OptionChips<ReportAccess>(
+                              _OptionChips<ReportPlace>(
                                 options: [
-                                  for (final a in ReportAccess.values)
+                                  for (final a in ReportPlace.values)
                                     (
                                       value: a,
-                                      label: '${a.label} · ${a.hint}',
-                                      icon: AppIcons.forAccess(a),
+                                      label: a.label,
+                                      icon: AppIcons.forPlace(a),
                                     ),
                                 ],
-                                selected: _viewModel.access,
-                                onSelected: _viewModel.setAccess,
+                                selected: _viewModel.place,
+                                onSelected: _viewModel.setPlace,
                               ),
                               const SizedBox(height: 18),
                               const Text(
@@ -1193,7 +1193,7 @@ class _SizeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Stessa altezza per i tre riquadri anche se "Serve un furgone" va a capo.
+    // Stessa altezza per i tre riquadri anche se un'etichetta va a capo.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1221,7 +1221,7 @@ class _SizeSelector extends StatelessWidget {
   }
 }
 
-/// "Info aggiuntive": tipo, accesso, parcheggio e descrizione, tutti
+/// "Info aggiuntive": tipo, luogo, parcheggio e descrizione, tutti
 /// facoltativi. Chiusa all'inizio per tenere la schermata corta; il numero
 /// dice quante ne sono state compilate.
 class _ExtrasSection extends StatelessWidget {
@@ -1280,7 +1280,7 @@ class _ExtrasSection extends StatelessWidget {
                             ),
                             Text(
                               filled == 0
-                                  ? 'Tipo, accesso, parcheggio, descrizione'
+                                  ? 'Tipo, luogo, parcheggio, descrizione'
                                   : filled == 1
                                   ? '1 compilata su 4'
                                   : '$filled compilate su 4',

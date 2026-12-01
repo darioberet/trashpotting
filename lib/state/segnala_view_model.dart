@@ -22,7 +22,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   String? _reportType;
   String? _address;
   ReportSize? _size;
-  ReportAccess? _access;
+  ReportPlace? _place;
   bool? _parking;
 
   @override
@@ -36,7 +36,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   String? get reportType => _reportType;
   String? get address => _address;
   ReportSize? get size => _size;
-  ReportAccess? get access => _access;
+  ReportPlace? get place => _place;
   bool? get parking => _parking;
 
   void setPhotoPath(String? path) {
@@ -80,8 +80,8 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
     notifyListeners();
   }
 
-  void setAccess(ReportAccess? access) {
-    _access = access;
+  void setPlace(ReportPlace? place) {
+    _place = place;
     notifyListeners();
   }
 
@@ -98,7 +98,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
     _reportType = null;
     _address = null;
     _size = null;
-    _access = null;
+    _place = null;
     _parking = null;
     notifyListeners();
   }
@@ -131,7 +131,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
         type: _reportType,
         address: _address,
         size: _size,
-        access: _access,
+        place: _place,
         parking: _parking,
       );
       setInfo(submittedMessage);

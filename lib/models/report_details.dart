@@ -1,5 +1,5 @@
-/// Informazioni per chi va a pulire: quanto lavoro serve e come arrivarci.
-/// In Firestore: `size` (obbligatoria per le nuove segnalazioni), `access` e
+/// Informazioni per chi va a pulire: quanto lavoro serve e dove si trova.
+/// In Firestore: `size` (obbligatoria per le nuove segnalazioni), `place` e
 /// `parking` (facoltativi). Le segnalazioni vecchie non le hanno.
 library;
 
@@ -7,7 +7,7 @@ library;
 enum ReportSize {
   small('small', 'Un sacchetto', '1 persona'),
   medium('medium', 'Qualche sacco', '2–3 persone'),
-  large('large', 'Serve un furgone', 'Un gruppo');
+  large('large', 'Molti sacchi', '+3 persone');
 
   const ReportSize(this.value, this.label, this.people);
 
@@ -26,21 +26,22 @@ enum ReportSize {
   }
 }
 
-/// Quanto è facile arrivare sul posto.
-enum ReportAccess {
-  easy('easy', 'Facile', 'A bordo strada'),
-  trail('trail', 'A piedi', 'Su un sentiero'),
-  hard('hard', 'Difficile', 'Scarpata, acqua, bosco');
+/// Che tipo di luogo è.
+enum ReportPlace {
+  beach('beach', 'Spiaggia'),
+  park('park', 'Parco'),
+  roadside('roadside', 'Bordo strada'),
+  parking('parking', 'Parcheggio'),
+  river('river', 'Lungo fiume');
 
-  const ReportAccess(this.value, this.label, this.hint);
+  const ReportPlace(this.value, this.label);
 
   final String value;
   final String label;
-  final String hint;
 
-  static ReportAccess? fromValue(Object? raw) {
-    for (final a in values) {
-      if (a.value == raw) return a;
+  static ReportPlace? fromValue(Object? raw) {
+    for (final p in values) {
+      if (p.value == raw) return p;
     }
     return null;
   }

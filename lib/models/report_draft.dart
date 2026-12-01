@@ -9,7 +9,7 @@ class ReportDraft {
     this.type,
     this.address,
     this.size,
-    this.access,
+    this.place,
     this.parking,
   });
 
@@ -22,6 +22,6 @@ class ReportDraft {
   final String? type;
   final String? address;
   final ReportSize? size;
-  final ReportAccess? access;
+  final ReportPlace? place;
   final bool? parking;
 }

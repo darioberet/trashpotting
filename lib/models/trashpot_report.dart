@@ -91,7 +91,7 @@ class TrashpotReport {
     this.pendingApproval = false,
     this.pendingPhotoPath,
     this.size,
-    this.access,
+    this.place,
     this.parking,
   });
 
@@ -134,7 +134,7 @@ class TrashpotReport {
   final ReportSize? size;
 
   /// Come si arriva sul posto (facoltativo).
-  final ReportAccess? access;
+  final ReportPlace? place;
 
   /// Parcheggio vicino: true/false, null se non indicato.
   final bool? parking;
@@ -198,7 +198,7 @@ class TrashpotReport {
       pendingApproval: data['approval'] == 'pending',
       pendingPhotoPath: data['photoPath'] as String?,
       size: ReportSize.fromValue(data['size']),
-      access: ReportAccess.fromValue(data['access']),
+      place: ReportPlace.fromValue(data['place']),
       parking: data['parking'] is bool ? data['parking'] as bool : null,
     );
   }

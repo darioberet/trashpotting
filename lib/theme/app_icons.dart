@@ -106,13 +106,15 @@ abstract final class AppIcons {
   static IconData forSize(ReportSize size) => switch (size) {
     ReportSize.small => PhosphorIconsFill.user,
     ReportSize.medium => PhosphorIconsFill.users,
-    ReportSize.large => PhosphorIconsFill.truck,
+    ReportSize.large => PhosphorIconsFill.usersThree,
   };
 
-  static IconData forAccess(ReportAccess access) => switch (access) {
-    ReportAccess.easy => PhosphorIconsRegular.roadHorizon,
-    ReportAccess.trail => PhosphorIconsRegular.personSimpleHike,
-    ReportAccess.hard => PhosphorIconsRegular.mountains,
+  static IconData forPlace(ReportPlace place) => switch (place) {
+    ReportPlace.beach => PhosphorIconsRegular.umbrellaSimple,
+    ReportPlace.park => PhosphorIconsRegular.tree,
+    ReportPlace.roadside => PhosphorIconsRegular.roadHorizon,
+    ReportPlace.parking => PhosphorIconsRegular.letterCircleP,
+    ReportPlace.river => PhosphorIconsRegular.waves,
   };
 
   static const IconData parking = PhosphorIconsRegular.carSimple;
