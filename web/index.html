@@ -24,16 +24,33 @@
       var lines = ["build __BUILD_TIME__", navigator.userAgent,
         "schermo " + innerWidth + "x" + innerHeight + " dpr " + devicePixelRatio];
       var box;
+      // Misure aggiornate a ogni giro: finestra, schermo, pagina e superfici
+      // di disegno di Flutter (canvas).
+      function sizes() {
+        var vv = window.visualViewport;
+        var de = document.documentElement;
+        var fv = document.querySelector("flutter-view");
+        var r = fv && fv.getBoundingClientRect();
+        var cv = Array.prototype.map.call(document.querySelectorAll("canvas"), function (c) {
+          return c.width + "x" + c.height;
+        });
+        return "finestra " + innerWidth + "x" + innerHeight +
+          " | visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") +
+          " | schermo " + screen.width + "x" + screen.height + " dpr " + devicePixelRatio +
+          "\npagina " + de.scrollWidth + "x" + de.scrollHeight +
+          " | flutter-view " + (r ? Math.round(r.width) + "x" + Math.round(r.height) : "-") +
+          " | canvas " + (cv.join(" ") || "-") + " | scrollY " + Math.round(scrollY);
+      }
       function show() {
         if (!document.body) return;
         if (!box) {
           box = document.createElement("pre");
-          box.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:55%;" +
+          box.style.cssText = "position:fixed;left:0;right:0;top:0;max-height:45vh;" +
             "overflow:auto;margin:0;padding:8px;z-index:2147483647;background:#000c;" +
             "color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;pointer-events:auto";
           document.body.appendChild(box);
         }
-        box.textContent = lines.join("\n");
+        box.textContent = sizes() + "\n" + lines.join("\n");
       }
       function add(kind, msg) {
         lines.push("[" + kind + " " + (performance.now() / 1000).toFixed(1) + "s] " +
