@@ -25,6 +25,7 @@ import '../widgets/app_button.dart';
 import '../widgets/image_source_bottom_sheet.dart';
 import '../widgets/tab_header.dart';
 import '../theme/app_icons.dart';
+import '../theme/app_theme.dart';
 
 /// Segnala a tutto schermo, aperta dal pulsante giallo della Mappa (e dagli
 /// inviti "Fai la prima segnalazione"). Dopo l'invio torna indietro.
@@ -953,6 +954,7 @@ class _NearbyNotice extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 36),
                     textStyle: const TextStyle(
+                      fontFamily: kAppFont,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),

@@ -46,7 +46,7 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
 ## Stack
 Flutter 3.41 / Dart 3.11, Material 3, go_router, Phosphor icons
 (`AppIcons`; sacco e discarica disegnate su misura nel font `TrashIcons`, vedi
-`tool/icon_font/build.js`), google_fonts (Figtree), google_maps_flutter, geolocator,
+`tool/icon_font/build.js`), Figtree incluso nell'app (`assets/fonts/figtree`, niente google_fonts: nei browser interni tipo Instagram i caratteri scaricati non arrivavano), google_maps_flutter, geolocator,
 Firebase: Auth, Firestore, Storage, Messaging, Crashlytics, Analytics,
 App Check. Ambiente Windows: Bash (Git Bash) e PowerShell; niente Python,
 c'è Node.

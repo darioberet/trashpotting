@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_palette.dart';
@@ -7,6 +6,11 @@ import 'app_palette.dart';
 /// Il redesign esiste per ora solo in chiaro: finché il tema scuro non è
 /// rifatto l'app resta chiara e la scelta non compare nelle Impostazioni.
 const kDarkThemeEnabled = false;
+
+/// Figtree, incluso nell'app (assets/fonts/figtree, licenza OFL): nessun
+/// testo dipende da caratteri scaricati da Google. Nei browser interni
+/// (Instagram) lo scaricamento poteva fallire e i testi restavano invisibili.
+const kAppFont = 'Figtree';
 
 abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
@@ -43,9 +47,9 @@ abstract final class AppTheme {
 
     // Figtree, geometrico e arrotondato: titoli in grassetto con poco
     // tracking negativo, testo corrente regolare.
-    final baseText = GoogleFonts.figtreeTextTheme(
-      isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
-    );
+    final baseText =
+        (isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme)
+            .apply(fontFamily: kAppFont);
     TextStyle? heavy(TextStyle? s, double size, double tracking) => s?.copyWith(
       fontSize: size,
       fontWeight: FontWeight.w700,
@@ -64,7 +68,8 @@ abstract final class AppTheme {
       ),
     );
 
-    final buttonText = GoogleFonts.figtree(
+    final buttonText = TextStyle(
+      fontFamily: kAppFont,
       fontSize: 16,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.2,
@@ -80,6 +85,7 @@ abstract final class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: kAppFont,
       brightness: brightness,
       colorScheme: colorScheme,
       textTheme: textTheme,
@@ -107,7 +113,8 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: GoogleFonts.figtree(
+        titleTextStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.5,
@@ -139,21 +146,25 @@ abstract final class AppTheme {
               : palette.textDisabled,
         ),
         suffixIconColor: palette.textDisabled,
-        labelStyle: GoogleFonts.figtree(
+        labelStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: palette.textSecondary,
         ),
-        floatingLabelStyle: GoogleFonts.figtree(
+        floatingLabelStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: isDark ? AppColors.mint : AppColors.greenDark,
         ),
-        hintStyle: GoogleFonts.figtree(
+        hintStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 15,
           color: palette.textDisabled,
         ),
-        errorStyle: GoogleFonts.figtree(
+        errorStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: AppColors.redText,
@@ -203,7 +214,8 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: isDark ? AppColors.mint : AppColors.greenBrand,
           minimumSize: const Size(48, 44),
-          textStyle: GoogleFonts.figtree(
+          textStyle: TextStyle(
+            fontFamily: kAppFont,
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),
@@ -234,7 +246,8 @@ abstract final class AppTheme {
       ),
 
       chipTheme: ChipThemeData(
-        labelStyle: GoogleFonts.figtree(
+        labelStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
@@ -272,7 +285,8 @@ abstract final class AppTheme {
         backgroundColor: isDark ? const Color(0xFF242422) : AppColors.bgAlt,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        titleTextStyle: GoogleFonts.figtree(
+        titleTextStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 20,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
@@ -286,7 +300,8 @@ abstract final class AppTheme {
         backgroundColor: isDark
             ? const Color(0xFF3A3A30)
             : AppColors.textPrimary,
-        contentTextStyle: GoogleFonts.figtree(
+        contentTextStyle: TextStyle(
+          fontFamily: kAppFont,
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: Colors.white,

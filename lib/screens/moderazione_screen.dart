@@ -13,6 +13,7 @@ import '../theme/app_palette.dart';
 import '../widgets/moderation_actions.dart';
 import '../widgets/tab_header.dart';
 import '../theme/app_icons.dart';
+import '../theme/app_theme.dart';
 
 /// Area admin: contenuti segnalati dagli utenti e utenti bloccati.
 /// Raggiungibile solo con la custom claim `admin` (vedi redirect in app.dart).
@@ -166,6 +167,7 @@ class _FlaggedReportCard extends StatelessWidget {
                       label: Text('${flags.length}'),
                       // Il chipTheme globale non dà colore al testo.
                       labelStyle: TextStyle(
+                        fontFamily: kAppFont,
                         color: theme.colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
@@ -469,13 +471,21 @@ class _Message extends StatelessWidget {
 final _compactOutlined = OutlinedButton.styleFrom(
   minimumSize: const Size(0, 40),
   padding: const EdgeInsets.symmetric(horizontal: 14),
-  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+  textStyle: const TextStyle(
+    fontFamily: kAppFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+  ),
 );
 
 final _compactFilled = FilledButton.styleFrom(
   minimumSize: const Size(0, 40),
   padding: const EdgeInsets.symmetric(horizontal: 14),
-  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+  textStyle: const TextStyle(
+    fontFamily: kAppFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+  ),
 );
 
 /// Schede a pillola: la selezionata è verde piena.
@@ -507,6 +517,7 @@ class _PillTabs extends StatelessWidget {
           labelColor: Colors.white,
           unselectedLabelColor: AppColors.textSecondary,
           labelStyle: const TextStyle(
+            fontFamily: kAppFont,
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),

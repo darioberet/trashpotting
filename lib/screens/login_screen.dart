@@ -12,6 +12,7 @@ import '../services/auth_service.dart';
 import '../state/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 
@@ -318,6 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               context.push(AppRoutes.register),
                                     style: TextButton.styleFrom(
                                       textStyle: const TextStyle(
+                                        fontFamily: kAppFont,
                                         fontSize: 15,
                                         fontWeight: FontWeight.w800,
                                       ),
@@ -354,7 +356,11 @@ class _LegalFooter extends StatelessWidget {
       onPressed: () => LegalLinks.open(uri),
       style: TextButton.styleFrom(
         foregroundColor: AppColors.textSecondary,
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: kAppFont,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       child: Text(label),
     );
