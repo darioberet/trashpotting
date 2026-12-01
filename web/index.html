@@ -155,12 +155,13 @@
        barre diventano crema. Blocchi separati da quelli di
        flutter_native_splash, che li rigenera. -->
   <style id="splash-match-style">
-    /* Pin largo come nello splash di Android (misurato su un telefono) e
+    /* Pin largo come nello splash di Android (misurato fotogramma per
+       fotogramma da una registrazione sul telefono: 202 px = stesso pin) e
        alzato di metà della differenza tra barra di stato e di navigazione:
        Android lo centra sullo schermo intero, la pagina tra le due barre. */
     #splash img {
-      width: 193px;
-      height: 193px;
+      width: 202px;
+      height: 202px;
       transform: translate(-50%, calc(-50% - 9px));
     }
   </style>
