@@ -17,7 +17,9 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Segnala i cumuli di rifiuti, organizza la pulizia e guadagna punti.">
-  <meta name="theme-color" content="#FAF7F0">
+  <!-- Verde come lo splash finché l'app non parte (barre di stato e di
+       navigazione dell'app installata), poi crema: vedi "splash-match". -->
+  <meta name="theme-color" content="#1BD17D" id="theme-color">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -146,6 +148,26 @@
         onChange: function (f) { listeners.push(f); }
       };
     })();
+  </script>
+  <!-- splash-match: lo splash della pagina deve combaciare con quello che
+       Android mostra da solo per l'app installata (colore dal manifest,
+       icona a tutto schermo), altrimenti al passaggio l'icona "scatta" e le
+       barre diventano crema. Blocchi separati da quelli di
+       flutter_native_splash, che li rigenera. -->
+  <style id="splash-match-style">
+    /* Pin largo come nello splash di Android (misurato su un telefono) e
+       alzato di metà della differenza tra barra di stato e di navigazione:
+       Android lo centra sullo schermo intero, la pagina tra le due barre. */
+    #splash img {
+      width: 193px;
+      height: 193px;
+      transform: translate(-50%, calc(-50% - 9px));
+    }
+  </style>
+  <script id="splash-match-script">
+    window.addEventListener("flutter-first-frame", function () {
+      document.getElementById("theme-color").content = "#FAF7F0";
+    });
   </script>
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
