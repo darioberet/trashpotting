@@ -1,6 +1,6 @@
 # Trashpotting: funzionalità e funzionamento
 
-Trashpotting è un'app Android (Flutter + Firebase) per **segnalare rifiuti abbandonati**, organizzarne la **pulizia** e premiare chi contribuisce con una **classifica**. Ogni segnalazione ha una posizione GPS, una foto e un tipo di rifiuto (entrambi obbligatori), e attraversa un ciclo di vita: *segnalata → in corso → ripulita*.
+Trashpotting è un'app Android (Flutter + Firebase) per **segnalare rifiuti abbandonati**, organizzarne la **pulizia** e premiare chi contribuisce con una **classifica**. Ogni segnalazione ha una posizione GPS, una foto e la quantità di rifiuti (tutti obbligatori), e attraversa un ciclo di vita: *segnalata → in corso → ripulita*.
 
 Questo documento descrive ogni funzionalità: cosa fa per l'utente, come funziona dietro le quinte e dove si trova nel codice.
 
@@ -181,8 +181,13 @@ C'è sempre anche "Esci dall'account". Il blocco sparisce da solo appena GPS e p
 
 1. **Foto** (obbligatoria): fotocamera o galleria. Prima del caricamento viene ridimensionata a massimo 1600 px, compressa in JPEG qualità 78 (circa 140 KB in media) e **ripulita da tutti i metadati EXIF**: coordinate GPS, modello del telefono, data (`services/image_processing_service.dart`). Una foto illeggibile viene rifiutata, mai caricata così com'è. Un avviso ricorda di non inquadrare volti e targhe.
 2. **Posizione** (obbligatoria): acquisita automaticamente dal GPS, con indirizzo ricavato dal geocoder di Android e precisione in metri.
-3. **Tipo di rifiuto** (obbligatorio): tre riquadri grandi, Rifiuti abbandonati, Discarica abusiva, Rifiuti pericolosi.
-4. **Descrizione** (facoltativa, fino a 300 caratteri): si apre con "Aggiungi una descrizione". Senza descrizione il titolo della segnalazione è il tipo di rifiuto.
+3. **Quantità** (obbligatoria, "Quanto ce n'è?"): tre riquadri, Un sacchetto (1 persona), Qualche sacco (2–3 persone), Serve un furgone (un gruppo). Campo `size`: `small`, `medium`, `large` (`models/report_details.dart`).
+4. **Info aggiuntive** (facoltative, sezione che si apre e si chiude, chiusa all'inizio; il sottotitolo dice quante sono compilate):
+   - **Tipo di rifiuto**: Rifiuti abbandonati, Discarica abusiva, Rifiuti pericolosi;
+   - **Come si arriva** (`access`): Facile · a bordo strada, A piedi · su un sentiero, Difficile · scarpata, acqua, bosco;
+   - **Parcheggio vicino** (`parking`): sì / no;
+   - **Descrizione** (fino a 300 caratteri).
+   Senza descrizione il titolo è il tipo di rifiuto, o "Rifiuti" se manca anche quello. Nel dettaglio la scheda "Per pulirla" mostra quantità, persone, accesso e parcheggio (solo quelli indicati, finché non è pulita). Le segnalazioni create prima non hanno questi campi.
 5. **Controllo doppioni:** appena acquisita la posizione, se entro 30 m c'è già una segnalazione ancora da pulire, in corso o con un evento, compare l'avviso viola "C'è già una segnalazione a N m" con "Vedi segnalazione". Se il controllo non è riuscito prima, all'invio l'app chiede "Forse è già stato segnalato" e propone di aprire quella esistente ("Apri quella") o di inviare comunque ("È un altro, invia").
 6. **Limite giornaliero:** massimo **10 segnalazioni al giorno** per utente. Il limite è garantito dalle regole di Firestore: ogni segnalazione incrementa, nella stessa transazione, il contatore `users/{uid}.reportQuota`, che non si può azzerare.
 7. **Invio:**

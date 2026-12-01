@@ -1,3 +1,4 @@
+import '../models/report_details.dart';
 import '../models/report_draft.dart';
 import '../repositories/report_repository.dart';
 import 'photo_upload_service.dart';
@@ -23,9 +24,13 @@ class ReportService {
     double? longitude,
     String? type,
     String? address,
+    ReportSize? size,
+    ReportAccess? access,
+    bool? parking,
   }) async {
-    // Foto, posizione e tipo sono obbligatori; la descrizione no (senza,
-    // il titolo della segnalazione è il tipo di rifiuto).
+    // Obbligatori: foto, posizione e quantità. Tipo, accesso, parcheggio e
+    // descrizione sono "Info aggiuntive" (senza descrizione il titolo è il
+    // tipo di rifiuto, o "Rifiuti").
     final cleaned = note.trim();
     if (photoPath == null || photoPath.trim().isEmpty) {
       throw ArgumentError.value(
@@ -41,8 +46,8 @@ class ReportService {
         'Posizione non disponibile: attiva il GPS e riprova.',
       );
     }
-    if (type == null || type.trim().isEmpty) {
-      throw ArgumentError.value(type, 'type', 'Scegli il tipo di rifiuto.');
+    if (size == null) {
+      throw ArgumentError.value(size, 'size', 'Indica quanti rifiuti ci sono.');
     }
     // Prima della foto: se il limite giornaliero è raggiunto, la foto
     // resterebbe caricata ma orfana. Il controllo vincolante è comunque
@@ -62,8 +67,11 @@ class ReportService {
       photoPath: storedPath,
       latitude: latitude,
       longitude: longitude,
-      type: type,
+      type: type == null || type.trim().isEmpty ? null : type,
       address: address,
+      size: size,
+      access: access,
+      parking: parking,
     );
     await _repository.submitReport(draft: draft, uid: uid);
   }

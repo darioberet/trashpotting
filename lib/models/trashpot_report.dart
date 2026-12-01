@@ -1,6 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'app_user_profile.dart';
+import 'report_details.dart';
+
+export 'report_details.dart';
 
 /// Stato segnalazione (allineato al prototipo web).
 enum TrashpotStatus {
@@ -87,6 +90,9 @@ class TrashpotReport {
     this.goneVotes = 0,
     this.pendingApproval = false,
     this.pendingPhotoPath,
+    this.size,
+    this.access,
+    this.parking,
   });
 
   final String id;
@@ -124,6 +130,15 @@ class TrashpotReport {
   /// gli admin. Dopo l'approvazione c'è [photoUrl].
   final String? pendingPhotoPath;
 
+  /// Quanti rifiuti ci sono (e persone necessarie); null nelle vecchie.
+  final ReportSize? size;
+
+  /// Come si arriva sul posto (facoltativo).
+  final ReportAccess? access;
+
+  /// Parcheggio vicino: true/false, null se non indicato.
+  final bool? parking;
+
   factory TrashpotReport.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? <String, dynamic>{};
     final latitude = (data['latitude'] as num?)?.toDouble();
@@ -150,7 +165,7 @@ class TrashpotReport {
           ? rawNote!
           : (data['typeLabel'] as String? ??
                 data['type'] as String? ??
-                'Segnalazione'),
+                'Rifiuti'),
       note: rawNote,
       address:
           data['address'] as String? ?? 'Posizione rilevata dal dispositivo',
@@ -182,6 +197,9 @@ class TrashpotReport {
       goneVotes: (data['goneVotes'] as num?)?.toInt() ?? 0,
       pendingApproval: data['approval'] == 'pending',
       pendingPhotoPath: data['photoPath'] as String?,
+      size: ReportSize.fromValue(data['size']),
+      access: ReportAccess.fromValue(data['access']),
+      parking: data['parking'] is bool ? data['parking'] as bool : null,
     );
   }
 }

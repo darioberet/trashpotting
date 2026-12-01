@@ -34,13 +34,15 @@ const admin = () => fs('admin1', verified('admin1', { admin: true }));
 
 const newReport = (uid) => ({
   note: 'Bottiglie nel parco',
-  photoUrl: null,
+  approval: 'pending',
+  photoPath: `pending_photos/${uid}/foto.jpg`,
   latitude: 43.9,
   longitude: 12.8,
   geohash: 'srbj2v0000',
   uid,
   status: 'segnalata',
   type: 'Discarica abusiva',
+  size: 'medium',
   address: 'Via Roma',
   createdAt: serverTimestamp(),
 });
@@ -76,7 +78,7 @@ beforeEach(async () => {
   await seed('users/alice', { username: 'Alice' });
   await seed('users/bruno', { username: 'Bruno' });
   await seed('users/mallory', { username: 'Mallory', blocked: true });
-  await seed('reports/r1', { ...newReport('alice'), createdAt: Timestamp.now() });
+  await seed('reports/r1', { ...newReport('alice'), approval: 'approved', createdAt: Timestamp.now() });
 });
 
 describe('accesso anonimo', () => {
@@ -263,7 +265,7 @@ describe('voti della community', () => {
   });
 
   test("solo l'admin ripristina una segnalazione sparita", async () => {
-    await seed('reports/r1', { ...newReport('alice'), createdAt: Timestamp.now(), status: 'sparita', goneVotes: 2 });
+    await seed('reports/r1', { ...newReport('alice'), approval: 'approved', createdAt: Timestamp.now(), status: 'sparita', goneVotes: 2 });
     await assertFails(updateDoc(doc(fs('bruno'), 'reports/r1'), { status: 'segnalata', goneVotes: 0 }));
     await assertSucceeds(updateDoc(doc(admin(), 'reports/r1'), { status: 'segnalata', goneVotes: 0 }));
   });

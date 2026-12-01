@@ -1,3 +1,5 @@
+import 'report_details.dart';
+
 class ReportDraft {
   const ReportDraft({
     required this.note,
@@ -6,6 +8,9 @@ class ReportDraft {
     this.longitude,
     this.type,
     this.address,
+    this.size,
+    this.access,
+    this.parking,
   });
 
   final String note;
@@ -16,4 +21,7 @@ class ReportDraft {
   final double? longitude;
   final String? type;
   final String? address;
+  final ReportSize? size;
+  final ReportAccess? access;
+  final bool? parking;
 }

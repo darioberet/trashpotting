@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/report_details.dart';
 import '../services/report_service.dart';
 import 'notifier_message_mixin.dart';
 
@@ -20,6 +21,9 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   double? _accuracy;
   String? _reportType;
   String? _address;
+  ReportSize? _size;
+  ReportAccess? _access;
+  bool? _parking;
 
   @override
   String get lastErrorFallback => 'Invio segnalazione non riuscito.';
@@ -31,6 +35,9 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   double? get accuracy => _accuracy;
   String? get reportType => _reportType;
   String? get address => _address;
+  ReportSize? get size => _size;
+  ReportAccess? get access => _access;
+  bool? get parking => _parking;
 
   void setPhotoPath(String? path) {
     _photoPath = path;
@@ -68,6 +75,21 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
     notifyListeners();
   }
 
+  void setSize(ReportSize? size) {
+    _size = size;
+    notifyListeners();
+  }
+
+  void setAccess(ReportAccess? access) {
+    _access = access;
+    notifyListeners();
+  }
+
+  void setParking(bool? parking) {
+    _parking = parking;
+    notifyListeners();
+  }
+
   void clearDraftExtras() {
     _photoPath = null;
     _latitude = null;
@@ -75,6 +97,9 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
     _accuracy = null;
     _reportType = null;
     _address = null;
+    _size = null;
+    _access = null;
+    _parking = null;
     notifyListeners();
   }
 
@@ -105,6 +130,9 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
         longitude: _longitude,
         type: _reportType,
         address: _address,
+        size: _size,
+        access: _access,
+        parking: _parking,
       );
       setInfo(submittedMessage);
     } catch (e) {

@@ -394,3 +394,74 @@ class _InfoRow extends StatelessWidget {
     );
   }
 }
+
+/// "Per pulirla": quantità, persone, accesso e parcheggio indicati da chi
+/// ha segnalato (models/report_details.dart). Solo le informazioni presenti.
+class _CleanupInfoCard extends StatelessWidget {
+  const _CleanupInfoCard({required this.report});
+
+  final TrashpotReport report;
+
+  static bool hasInfo(TrashpotReport r) =>
+      r.size != null || r.access != null || r.parking != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = report.size;
+    final access = report.access;
+    final parking = report.parking;
+    final items = <(IconData, String)>[
+      if (size != null)
+        (AppIcons.forSize(size), '${size.label} · ${size.people}'),
+      if (access != null)
+        (AppIcons.forAccess(access), '${access.label} · ${access.hint}'),
+      if (parking != null)
+        (
+          AppIcons.parking,
+          parking ? 'Parcheggio vicino' : 'Niente parcheggio vicino',
+        ),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        color: AppColors.greenLight,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Per pulirla',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.greenDark,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final (i, (icon, text)) in items.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 18, color: AppColors.greenDark),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 19 / 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.greenDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

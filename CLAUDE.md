@@ -22,7 +22,7 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
 `firebase deploy --only hosting` rilanciare `node tool/build_web.js`.
 
 ## Comandi
-- `flutter analyze` · `flutter test` (52 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
+- `flutter analyze` · `flutter test` (53 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
 - `dart format <file>` solo sui file toccati, mai su intere cartelle
   (`lib/`, `test/`): riformatta file non toccati.
 - Icone: `dart run flutter_launcher_icons` · Splash:

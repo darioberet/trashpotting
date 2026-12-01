@@ -102,6 +102,21 @@ abstract final class AppIcons {
     _ => wasteUnknown,
   };
 
+  // ── Info per chi pulisce (models/report_details.dart) ────────────────────
+  static IconData forSize(ReportSize size) => switch (size) {
+    ReportSize.small => PhosphorIconsFill.user,
+    ReportSize.medium => PhosphorIconsFill.users,
+    ReportSize.large => PhosphorIconsFill.truck,
+  };
+
+  static IconData forAccess(ReportAccess access) => switch (access) {
+    ReportAccess.easy => PhosphorIconsRegular.roadHorizon,
+    ReportAccess.trail => PhosphorIconsRegular.personSimpleHike,
+    ReportAccess.hard => PhosphorIconsRegular.mountains,
+  };
+
+  static const IconData parking = PhosphorIconsRegular.carSimple;
+
   // Marker degli stati in cui il tipo conta meno dell'avanzamento.
   static const IconData markerEvent = PhosphorIconsFill.calendarBlank;
   static const IconData markerCleaning = PhosphorIconsFill.broom;

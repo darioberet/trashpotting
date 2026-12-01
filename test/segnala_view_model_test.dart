@@ -119,6 +119,7 @@ class _FakeReportService extends ReportService {
   String? lastPhotoPath;
   double? lastLatitude;
   double? lastLongitude;
+  ReportSize? lastSize;
 
   @override
   Future<void> submit({
@@ -130,8 +131,12 @@ class _FakeReportService extends ReportService {
     double? longitude,
     String? type,
     String? address,
+    ReportSize? size,
+    ReportAccess? access,
+    bool? parking,
   }) async {
     calls += 1;
+    lastSize = size;
     lastNote = note;
     lastUid = uid;
     lastPhotoPath = photoPath;
@@ -192,6 +197,7 @@ void main() {
 
     vm.setPhotoPath('/tmp/photo.jpg');
     vm.setLocation(latitude: 43.6158, longitude: 13.5189);
+    vm.setSize(ReportSize.medium);
 
     await vm.submit(
       firebaseReady: true,
@@ -200,6 +206,7 @@ void main() {
     );
 
     expect(service.calls, 1);
+    expect(service.lastSize, ReportSize.medium);
     expect(service.lastNote, 'segnalazione valida');
     expect(service.lastUid, 'u1');
     expect(service.lastPhotoPath, '/tmp/photo.jpg');
@@ -276,5 +283,30 @@ void main() {
 
     expect(vm.sending, isFalse);
     expect(vm.infoToken, 1);
+  });
+
+  test('clearDraftExtras azzera quantità, accesso e parcheggio', () {
+    final vm = SegnalaViewModel(
+      reportService: _FakeReportService(
+        ({
+          required note,
+          uid,
+          username,
+          photoPath,
+          latitude,
+          longitude,
+          type,
+          address,
+        }) async {},
+      ),
+    );
+    vm
+      ..setSize(ReportSize.large)
+      ..setAccess(ReportAccess.trail)
+      ..setParking(false)
+      ..clearDraftExtras();
+    expect(vm.size, isNull);
+    expect(vm.access, isNull);
+    expect(vm.parking, isNull);
   });
 }

@@ -439,6 +439,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                     distanceKm: distanceKm,
                                     reporterLabel: _reporterLabel,
                                   ),
+                                  if (!isCleaned &&
+                                      _CleanupInfoCard.hasInfo(report)) ...[
+                                    const SizedBox(height: 16),
+                                    _CleanupInfoCard(report: report),
+                                  ],
                                   const SizedBox(height: 22),
                                   _StatusTimeline(report: report),
                                   if (toClean &&

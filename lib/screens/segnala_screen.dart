@@ -83,7 +83,8 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
   int _seenInfoToken = 0;
   int _seenErrorToken = 0;
   bool _resolvingPosition = false;
-  bool _showNote = false;
+  // Sezione "Info aggiuntive" aperta.
+  bool _showExtras = false;
 
   /// Segnalazione attiva più vicina, se ce n'è una entro
   /// [duplicateRadiusMeters] dalla posizione attuale.
@@ -212,7 +213,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
       if (_viewModel.lastInfo == SegnalaViewModel.submittedMessage) {
         unawaited(HapticFeedback.mediumImpact());
         _note.clear();
-        _showNote = false;
+        _showExtras = false;
         _viewModel.clearDraftExtras();
         widget.onSubmitted?.call();
       }
@@ -324,12 +325,12 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
         final steps = (
           photo: _viewModel.photoPath != null,
           position: _viewModel.latitude != null && _viewModel.longitude != null,
-          type: _viewModel.reportType != null,
+          size: _viewModel.size != null,
         );
         final ready = [
           steps.photo,
           steps.position,
-          steps.type,
+          steps.size,
         ].where((s) => s).length;
         final nearby = _nearbyNotice;
 
@@ -412,8 +413,8 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: _StepBar(
-                                  label: 'Tipo',
-                                  done: steps.type,
+                                  label: 'Quantità',
+                                  done: steps.size,
                                 ),
                               ),
                             ],
@@ -456,42 +457,95 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                           Semantics(
                             header: true,
                             child: const Text(
-                              'Che rifiuti hai trovato?',
-                              style: TextStyle(
-                                fontSize: 17,
-                                height: 22 / 17,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                                color: AppColors.textPrimary,
-                              ),
+                              'Quanto ce n\'è?',
+                              style: _sectionTitleStyle,
                             ),
                           ),
                           const SizedBox(height: 10),
-                          _TypeSelector(
-                            selected: _viewModel.reportType,
-                            onSelected: _viewModel.setReportType,
+                          _SizeSelector(
+                            selected: _viewModel.size,
+                            onSelected: _viewModel.setSize,
                           ),
                           const SizedBox(height: 18),
-                          if (_showNote || _note.text.isNotEmpty)
-                            TextField(
-                              controller: _note,
-                              autofocus: _note.text.isEmpty,
-                              maxLines: 4,
-                              minLines: 2,
-                              maxLength: 300,
-                              textCapitalization: TextCapitalization.sentences,
-                              decoration: const InputDecoration(
-                                labelText: 'Descrizione (facoltativa)',
-                                hintText:
-                                    'Es. sacchi neri a bordo strada, '
-                                    'vicino al parcheggio',
-                                alignLabelWithHint: true,
+                          _ExtrasSection(
+                            open: _showExtras,
+                            filled: [
+                              _viewModel.reportType != null,
+                              _viewModel.access != null,
+                              _viewModel.parking != null,
+                              _note.text.trim().isNotEmpty,
+                            ].where((f) => f).length,
+                            onToggle: () =>
+                                setState(() => _showExtras = !_showExtras),
+                            children: [
+                              const Text(
+                                'Che rifiuti hai trovato?',
+                                style: _fieldTitleStyle,
                               ),
-                            )
-                          else
-                            _AddNoteButton(
-                              onTap: () => setState(() => _showNote = true),
-                            ),
+                              const SizedBox(height: 10),
+                              _TypeSelector(
+                                selected: _viewModel.reportType,
+                                onSelected: _viewModel.setReportType,
+                              ),
+                              const SizedBox(height: 18),
+                              const Text(
+                                'Come si arriva?',
+                                style: _fieldTitleStyle,
+                              ),
+                              const SizedBox(height: 10),
+                              _OptionChips<ReportAccess>(
+                                options: [
+                                  for (final a in ReportAccess.values)
+                                    (
+                                      value: a,
+                                      label: '${a.label} · ${a.hint}',
+                                      icon: AppIcons.forAccess(a),
+                                    ),
+                                ],
+                                selected: _viewModel.access,
+                                onSelected: _viewModel.setAccess,
+                              ),
+                              const SizedBox(height: 18),
+                              const Text(
+                                'Parcheggio vicino?',
+                                style: _fieldTitleStyle,
+                              ),
+                              const SizedBox(height: 10),
+                              _OptionChips<bool>(
+                                options: const [
+                                  (
+                                    value: true,
+                                    label: 'Sì',
+                                    icon: AppIcons.parking,
+                                  ),
+                                  (
+                                    value: false,
+                                    label: 'No',
+                                    icon: AppIcons.close,
+                                  ),
+                                ],
+                                selected: _viewModel.parking,
+                                onSelected: _viewModel.setParking,
+                              ),
+                              const SizedBox(height: 18),
+                              TextField(
+                                controller: _note,
+                                onChanged: (_) => setState(() {}),
+                                maxLines: 4,
+                                minLines: 2,
+                                maxLength: 300,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                decoration: const InputDecoration(
+                                  labelText: 'Descrizione',
+                                  hintText:
+                                      'Es. sacchi neri a bordo strada, '
+                                      'vicino al parcheggio',
+                                  alignLabelWithHint: true,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -914,48 +968,6 @@ class _NearbyNotice extends StatelessWidget {
   }
 }
 
-class _AddNoteButton extends StatelessWidget {
-  const _AddNoteButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: CustomPaint(
-          painter: const _DashedBorderPainter(
-            color: AppColors.mintBorder,
-            radius: 16,
-          ),
-          child: const SizedBox(
-            height: 52,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(AppIcons.edit, size: 18, color: AppColors.greenDark),
-                SizedBox(width: 8),
-                Text(
-                  'Aggiungi una descrizione (facoltativa)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.greenDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _StickyBottomBar extends StatelessWidget {
   const _StickyBottomBar({required this.sending, required this.onSend});
 
@@ -1014,6 +1026,7 @@ class _TypeSelector extends StatelessWidget {
           Expanded(
             child: _TypeTile(
               label: t.label,
+              icon: AppIcons.forWasteType(t.label),
               bg: t.bg,
               fg: t.fg,
               selected: selected == t.label,
@@ -1029,16 +1042,22 @@ class _TypeSelector extends StatelessWidget {
   }
 }
 
+/// Riquadro grande a scelta singola (tipo di rifiuto, quantità): quello
+/// scelto diventa verde con la spunta gialla.
 class _TypeTile extends StatelessWidget {
   const _TypeTile({
     required this.label,
+    required this.icon,
     required this.bg,
     required this.fg,
     required this.selected,
     required this.onTap,
+    this.subtitle,
   });
 
   final String label;
+  final IconData icon;
+  final String? subtitle;
   final Color bg;
   final Color fg;
   final bool selected;
@@ -1050,7 +1069,7 @@ class _TypeTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: subtitle == null ? label : '$label, $subtitle',
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -1090,11 +1109,7 @@ class _TypeTile extends StatelessWidget {
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Icon(
-                            AppIcons.forWasteType(label),
-                            size: 26,
-                            color: textColor,
-                          ),
+                          child: Icon(icon, size: 26, color: textColor),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -1107,6 +1122,19 @@ class _TypeTile extends StatelessWidget {
                             color: textColor,
                           ),
                         ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 15 / 12,
+                              fontWeight: FontWeight.w600,
+                              color: textColor.withAlpha(200),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1139,3 +1167,243 @@ class _TypeTile extends StatelessWidget {
 }
 
 enum _DuplicateChoice { open, sendAnyway }
+
+const _sectionTitleStyle = TextStyle(
+  fontSize: 17,
+  height: 22 / 17,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -0.3,
+  color: AppColors.textPrimary,
+);
+
+const _fieldTitleStyle = TextStyle(
+  fontSize: 15,
+  height: 20 / 15,
+  fontWeight: FontWeight.w800,
+  color: AppColors.textPrimary,
+);
+
+/// Quantità di rifiuti (obbligatoria): tre riquadri con le persone che
+/// servono.
+class _SizeSelector extends StatelessWidget {
+  const _SizeSelector({required this.selected, required this.onSelected});
+
+  final ReportSize? selected;
+  final void Function(ReportSize?) onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    // Stessa altezza per i tre riquadri anche se "Serve un furgone" va a capo.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, s) in ReportSize.values.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: _TypeTile(
+                label: s.label,
+                subtitle: s.people,
+                icon: AppIcons.forSize(s),
+                bg: AppColors.greenLight,
+                fg: AppColors.greenDark,
+                selected: selected == s,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onSelected(selected == s ? null : s);
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Info aggiuntive": tipo, accesso, parcheggio e descrizione, tutti
+/// facoltativi. Chiusa all'inizio per tenere la schermata corta; il numero
+/// dice quante ne sono state compilate.
+class _ExtrasSection extends StatelessWidget {
+  const _ExtrasSection({
+    required this.open,
+    required this.filled,
+    required this.onToggle,
+    required this.children,
+  });
+
+  final bool open;
+  final int filled;
+  final VoidCallback onToggle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceWhite,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.mintBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: open,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: onToggle,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        AppIcons.info,
+                        size: 20,
+                        color: AppColors.greenDark,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Info aggiuntive',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.greenDark,
+                              ),
+                            ),
+                            Text(
+                              filled == 0
+                                  ? 'Tipo, accesso, parcheggio, descrizione'
+                                  : filled == 1
+                                  ? '1 compilata su 4'
+                                  : '$filled compilate su 4',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: open ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: const Icon(
+                          AppIcons.dropdown,
+                          size: 20,
+                          color: AppColors.greenDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pillole a scelta singola; ritoccare quella scelta la toglie.
+class _OptionChips<T> extends StatelessWidget {
+  const _OptionChips({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<({T value, String label, IconData icon})> options;
+  final T? selected;
+  final void Function(T?) onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final o in options)
+          _OptionChip(
+            label: o.label,
+            icon: o.icon,
+            selected: selected == o.value,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onSelected(selected == o.value ? null : o.value);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _OptionChip extends StatelessWidget {
+  const _OptionChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : AppColors.greenDark;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.greenBrand : AppColors.greenLight,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: fg),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
