@@ -8,6 +8,9 @@ abstract final class LegalLinks {
   static final terms = Uri.parse('$_base/termini');
   static final accountDeletion = Uri.parse('$_base/eliminazione-account');
 
+  /// Landing page: cos'è e come funziona (hosting/scopri.html).
+  static final about = Uri.parse('$_base/scopri');
+
   /// Versione di privacy e termini accettata in registrazione: va aumentata
   /// quando i testi cambiano in modo rilevante.
   static const version = 1;

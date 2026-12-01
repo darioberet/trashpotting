@@ -368,6 +368,8 @@ class _LegalFooter extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        link('Cos\'è Trashpotting', LegalLinks.about),
+        const Text('·', style: TextStyle(color: AppColors.textSecondary)),
         link('Privacy', LegalLinks.privacy),
         const Text('·', style: TextStyle(color: AppColors.textSecondary)),
         link('Termini d\'uso', LegalLinks.terms),

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trashpotting · Segnala i rifiuti, ripuliamo insieme</title>
+<meta name="description" content="Trashpotting è l'app gratuita per segnalare i cumuli di rifiuti sulla mappa, organizzare la pulizia con chi abita vicino e guadagnare punti in classifica.">
+<meta name="theme-color" content="#0E3B2E">
+<meta property="og:title" content="Trashpotting · Segnala i rifiuti, ripuliamo insieme">
+<meta property="og:description" content="Una foto e la posizione: la segnalazione compare sulla mappa. Poi si pulisce insieme, e ogni gesto fa punti.">
+<meta property="og:image" content="https://trashpotting.com/icons/Icon-512.png">
+<meta property="og:url" content="https://trashpotting.com/scopri">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<!-- Landing page statica (hosting/scopri.html → trashpotting.com/scopri).
+     Carattere e illustrazioni sono quelli dell'app: stanno nella build
+     Flutter (build/site/assets/assets/…), che tool/build_web.js copia nella
+     stessa cartella del sito. -->
+<style>
+  @font-face { font-family: Figtree; font-weight: 400; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-Regular.ttf); }
+  @font-face { font-family: Figtree; font-weight: 600; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-SemiBold.ttf); }
+  @font-face { font-family: Figtree; font-weight: 700; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-Bold.ttf); }
+  @font-face { font-family: Figtree; font-weight: 800; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-ExtraBold.ttf); }
+
+  :root {
+    --forest: #0E3B2E;
+    --green: #0B7A5C;
+    --green-dark: #064E3B;
+    --mint: #17B890;
+    --green-light: #E3F2EA;
+    --yellow: #FFC53D;
+    --yellow-edge: #D99A0A;
+    --purple: #6E4CE0;
+    --cream: #FAF7F0;
+    --card: #FFFFFF;
+    --text: #1B2521;
+    --muted: #55625C;
+    --line: #DCE8E1;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font: 17px/1.6 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--green); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* Pulsanti come nell'app: giallo a rilievo, verde per le azioni secondarie. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 12px 26px; border-radius: 16px;
+    font: 800 17px/1.2 Figtree, system-ui, sans-serif; text-decoration: none;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-yellow { background: var(--yellow); color: #3A2A00; box-shadow: 0 5px 0 var(--yellow-edge); }
+  .btn-ghost { color: #fff; border: 2px solid rgba(255,255,255,.35); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--yellow-edge); }
+  .btn-ghost:active { box-shadow: none; }
+
+  /* Testata */
+  header.top { background: var(--forest); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+  .brand img { width: 38px; height: 38px; border-radius: 11px; }
+  .top .btn { min-height: 42px; padding: 8px 18px; font-size: 15px; box-shadow: 0 4px 0 var(--yellow-edge); }
+
+  /* Avviso per i browser interni (Instagram, Facebook): l'app lì non si
+     vede bene, meglio aprirla nel browser del telefono. */
+  .inapp { display: none; background: var(--yellow); color: #3A2A00; font-weight: 600; font-size: 15px; }
+  .inapp .wrap { padding-top: 12px; padding-bottom: 12px; }
+  .inapp.show { display: block; }
+
+  /* Hero */
+  .hero { background: var(--forest); color: #fff; overflow: hidden; position: relative; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 48px; padding-bottom: 72px; }
+  .hero h1 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.05; letter-spacing: -1.4px; margin: 0 0 18px; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--yellow); }
+  .hero p.lead { font-size: 19px; color: #CFE6DC; margin: 0 0 30px; max-width: 34ch; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .chips li { background: rgba(255,255,255,.1); color: #BFE3D3; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; }
+  .chips li.hl { background: var(--yellow); color: #3A2A00; }
+  .hero-art { background: var(--cream); border-radius: 36px; padding: 18px; box-shadow: 0 10px 0 rgba(0,0,0,.18); transform: rotate(2deg); }
+  .hero-art img { border-radius: 24px; }
+
+  section { padding: 72px 0; }
+  section h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -.8px; margin: 0 0 12px; font-weight: 800; }
+  section .sub { color: var(--muted); margin: 0 0 40px; max-width: 60ch; font-size: 18px; }
+  .eyebrow { color: var(--green); font-weight: 800; font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; margin: 0 0 8px; }
+
+  /* Come funziona */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; padding: 0; margin: 0; list-style: none; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 4px 0 var(--line); counter-increment: step; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green-light); color: var(--green-dark); font-weight: 800; font-size: 18px; margin-bottom: 14px; }
+  .steps h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.25; font-weight: 800; }
+  .steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 26px; display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+  .panel img { border-radius: 20px; background: var(--green-light); }
+  .panel h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; }
+  .panel p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  /* Punti */
+  .points { background: var(--green-light); }
+  .points .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: center; }
+  .score { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .score li { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--card); border-radius: 18px; padding: 16px 20px; font-weight: 600; }
+  .score b { background: var(--yellow); color: #3A2A00; border-radius: 999px; padding: 2px 12px; font-weight: 800; white-space: nowrap; }
+
+  /* Installa */
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .os { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }
+  .os h3 { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
+  .os ol { margin: 0; padding-left: 22px; color: var(--muted); }
+  .os li + li { margin-top: 6px; }
+  .note { margin-top: 18px; color: var(--muted); font-size: 15px; }
+
+  /* FAQ */
+  .faq { max-width: 780px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0 20px; }
+  details + details { margin-top: 10px; }
+  summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; font-weight: 700; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 0; top: 14px; font-size: 24px; color: var(--green); font-weight: 600; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 0 0 18px; color: var(--muted); }
+
+  /* Chiusura */
+  .final { background: var(--forest); color: #fff; text-align: center; }
+  .final h2 { color: #fff; }
+  .final p { color: #CFE6DC; margin: 0 auto 30px; max-width: 46ch; font-size: 18px; }
+  footer { background: var(--forest); color: #9CC3B3; border-top: 1px solid rgba(255,255,255,.1); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; padding-top: 22px; padding-bottom: 28px; }
+  footer a { color: #CFE6DC; }
+
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .hero .wrap, .points .wrap, .duo, .install { grid-template-columns: 1fr; }
+    .hero .wrap { padding-top: 28px; padding-bottom: 48px; gap: 28px; }
+    .hero-art { max-width: 260px; margin: 0 auto; padding: 12px; border-radius: 28px; }
+    section { padding: 52px 0; }
+    .steps { grid-template-columns: 1fr; }
+    .panel { grid-template-columns: 84px 1fr; padding: 20px; }
+    .top .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/scopri"><img src="/icons/Icon-192.png" alt="">Trashpotting</a>
+    <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
+  </div>
+</header>
+
+<div class="inapp" id="inapp" role="note">
+  <div class="wrap">Sei nel browser di Instagram: per usare l'app tocca <strong>⋯</strong> in alto a destra e scegli <strong>"Apri nel browser"</strong>.</div>
+</div>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <ul class="chips"><li>Segnala</li><li>Pulisci</li><li class="hl">Fai punti</li></ul>
+        <h1>Hai visto dei rifiuti? <em>Segnalali in 10 secondi.</em></h1>
+        <p class="lead">Una foto e la posizione: il cumulo compare sulla mappa. Poi lo si ripulisce insieme, e ogni gesto fa punti in classifica.</p>
+        <div class="ctas">
+          <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
+          <a class="btn btn-ghost" href="#come-funziona">Come funziona</a>
+        </div>
+      </div>
+      <div class="hero-art"><img src="/assets/assets/onboarding/segnala.svg" width="480" height="480" alt="Una persona fotografa dei rifiuti con il telefono"></div>
+    </div>
+  </div>
+
+  <section id="come-funziona">
+    <div class="wrap">
+      <p class="eyebrow">Come funziona</p>
+      <h2>Dal cumulo di rifiuti al prato pulito</h2>
+      <p class="sub">Trashpotting mette sulla mappa i rifiuti abbandonati della tua zona, così chi vuole dare una mano sa dove andare.</p>
+      <ol class="steps">
+        <li><h3>Scatta e segnala</h3><p>Una foto, la posizione dal GPS e quanto ce n'è. Se vuoi aggiungi tipo di rifiuto, luogo e due righe di descrizione.</p></li>
+        <li><h3>La controlliamo</h3><p>Ogni segnalazione viene approvata prima di comparire sulla mappa: niente volti, niente targhe, niente doppioni.</p></li>
+        <li><h3>Qualcuno la ripulisce</h3><p>Chi è vicino la prende in carico e la pulisce da solo, oppure organizza un evento di gruppo con data e ora.</p></li>
+        <li><h3>Prima e dopo</h3><p>Chi pulisce carica la foto finale: la segnalazione diventa "Ripulita" e chi l'aveva segnalata riceve un avviso.</p></li>
+      </ol>
+      <div class="duo">
+        <div class="panel"><img src="/assets/assets/onboarding/pulisci.svg" width="120" height="120" alt=""><div><h3>Ripuliamo insieme</h3><p>Gli eventi di pulizia raccolgono le persone della zona: ti iscrivi, ricevi un promemoria il giorno prima e ti presenti con guanti e sacchi.</p></div></div>
+        <div class="panel"><img src="/assets/assets/onboarding/classifica.svg" width="120" height="120" alt=""><div><h3>La community verifica</h3><p>Passi vicino a una segnalazione? Rispondi a "È ancora lì?": se più persone dicono che non c'è più, sparisce dalla mappa.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="points">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Classifica</p>
+        <h2>Ogni gesto conta (e fa punti)</h2>
+        <p class="sub" style="margin-bottom:0">I punti li assegna il server, non si possono gonfiare. Scala la classifica del tuo territorio e sfida gli amici.</p>
+      </div>
+      <ul class="score">
+        <li>Segnalazione approvata <b>+1 pt</b></li>
+        <li>Pulizia completata, con la foto finale <b>+2 pt</b></li>
+        <li>Risposta a "È ancora lì?" vicino a te <b>+1 pt</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="installa">
+    <div class="wrap">
+      <p class="eyebrow">Installa</p>
+      <h2>Mettila sulla schermata Home</h2>
+      <p class="sub">Trashpotting funziona dal browser, senza store. Installata si apre a schermo intero, come le altre app.</p>
+      <div class="install">
+        <div class="os">
+          <h3>Android (Chrome)</h3>
+          <ol>
+            <li>Apri <a class="app-link" href="/">trashpotting.com</a> in Chrome.</li>
+            <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
+            <li>Scegli <strong>"Installa app"</strong> o "Aggiungi a schermata Home".</li>
+          </ol>
+        </div>
+        <div class="os">
+          <h3>iPhone (Safari)</h3>
+          <ol>
+            <li>Apri <a class="app-link" href="/">trashpotting.com</a> in Safari.</li>
+            <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
+            <li>Scegli <strong>"Aggiungi alla schermata Home"</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">Da computer puoi usarla direttamente nel browser. Per segnalare serve la posizione: il telefono è più comodo.</p>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Hai dei dubbi?</p>
+      <h2>Domande frequenti</h2>
+      <div class="faq">
+        <details><summary>Quanto costa?</summary><p>Niente: Trashpotting è gratuita e senza pubblicità. Serve solo un account con email.</p></details>
+        <details><summary>Perché la mia segnalazione non compare subito sulla mappa?</summary><p>Ogni nuova segnalazione viene controllata prima di essere pubblicata. Finché è in approvazione la vedi tu con la clessidra; quando viene approvata ricevi il punto e chi abita vicino riceve un avviso.</p></details>
+        <details><summary>Chi vede le mie foto?</summary><p>Finché la segnalazione è in approvazione, la foto è privata. Dopo l'approvazione è visibile a chi usa l'app. Inquadra solo i rifiuti: le foto con volti o targhe riconoscibili non vengono approvate.</p></details>
+        <details><summary>Cosa significano gli stati di una segnalazione?</summary><p>"In approvazione": appena inviata. "Da pulire": pubblicata sulla mappa. "In corso": qualcuno se ne sta occupando o c'è un evento in programma. "Ripulita": rimossa, con la foto finale. Se più persone indicano che non c'è più, sparisce dalla mappa.</p></details>
+        <details><summary>Perché serve la posizione?</summary><p>Per mettere la segnalazione nel punto giusto e mostrarti quelle vicino a te. Trovi i dettagli nell'<a href="/privacy">informativa privacy</a>.</p></details>
+        <details><summary>Posso cancellare il mio account?</summary><p>Sì, in qualsiasi momento: Profilo → Impostazioni → Elimina account. Le tue segnalazioni restano sulla mappa in forma anonima. <a href="/eliminazione-account">Tutti i dettagli</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Il prossimo cumulo lo trovi tu</h2>
+      <p>Bastano una foto e dieci secondi. Al resto pensiamo insieme.</p>
+      <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/privacy">Privacy</a>
+    <a href="/termini">Termini d'uso</a>
+    <a href="/eliminazione-account">Eliminazione account</a>
+    <a href="mailto:dario.berettini.eco@gmail.com">Scrivici</a>
+  </div>
+</footer>
+
+<script>
+  // Browser interni di Instagram e Facebook: l'app (Flutter) lì non si vede
+  // bene, quindi si mostra l'avviso per aprirla nel browser del telefono.
+  if (/Instagram|FBAN|FBAV/i.test(navigator.userAgent)) {
+    document.getElementById('inapp').classList.add('show');
+  }
+</script>
+</body>
+</html>

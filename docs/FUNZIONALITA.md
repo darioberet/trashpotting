@@ -456,9 +456,11 @@ Stima con 100 utenti e 2-4 segnalazioni a settimana ciascuno: **0-1 € al mese*
 
 ---
 
-## 18bis. Pagine legali
+## 18bis. Landing e pagine legali
 
-In `hosting/` (Firebase Hosting, `https://trashpotting.com`, DNS su Cloudflare; resta valido `https://trashpotting-app.web.app`): `privacy`, `termini`, `eliminazione-account`, indice `legale` (la radice `/` è l'app web; nel Login c'è il link "Privacy · Termini d'uso"). Sono i link da inserire nella scheda di Google Play. Pubblicazione: `firebase deploy --only hosting`. Gli URL usati dall'app sono in `lib/core/legal.dart`; aumentare `LegalLinks.version` quando i testi cambiano in modo rilevante.
+**Landing** (`hosting/scopri.html` → `trashpotting.com/scopri`): pagina statica che spiega cos'è e come funziona (4 passi, punti, installazione su Android e iPhone, domande frequenti), adatta anche al computer. Usa Figtree e le illustrazioni dell'onboarding dalla build dell'app (`/assets/assets/…`). Nei browser interni di Instagram e Facebook mostra l'avviso di aprire il sito nel browser del telefono. Nel Login c'è il link "Cos'è Trashpotting" (`LegalLinks.about`). È il link da mettere nella bio di Instagram.
+
+**Pagine legali:** In `hosting/` (Firebase Hosting, `https://trashpotting.com`, DNS su Cloudflare; resta valido `https://trashpotting-app.web.app`): `privacy`, `termini`, `eliminazione-account`, indice `legale` (la radice `/` è l'app web; nel Login ci sono i link "Cos'è Trashpotting · Privacy · Termini d'uso"). Sono i link da inserire nella scheda di Google Play. Pubblicazione: `firebase deploy --only hosting`. Gli URL usati dall'app sono in `lib/core/legal.dart`; aumentare `LegalLinks.version` quando i testi cambiano in modo rilevante.
 
 ---
 
