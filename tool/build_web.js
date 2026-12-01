@@ -36,6 +36,12 @@ execSync(`flutter build web --release --base-href /${defines}`, {
 
 fs.rmSync(site, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'build', 'web'), site, { recursive: true });
+// Data della build, mostrata dalla diagnostica (?debug in web/index.html).
+const index = path.join(site, 'index.html');
+fs.writeFileSync(
+  index,
+  fs.readFileSync(index, 'utf8').replace('__BUILD_TIME__', new Date().toISOString()),
+);
 for (const name of fs.readdirSync(pages)) {
   const target = path.join(site, name);
   if (fs.existsSync(target)) {

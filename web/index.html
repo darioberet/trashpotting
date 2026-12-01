@@ -15,6 +15,53 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- Diagnostica: con ?debug nell'indirizzo mostra sopra l'app errori
+       JavaScript e di Flutter, browser e data della build. Serve per i
+       browser che non si possono ispezionare (es. quello di Instagram). -->
+  <script>
+    (function () {
+      if (!/[?&]debug/.test(location.search)) return;
+      var lines = ["build __BUILD_TIME__", navigator.userAgent,
+        "schermo " + innerWidth + "x" + innerHeight + " dpr " + devicePixelRatio];
+      var box;
+      function show() {
+        if (!document.body) return;
+        if (!box) {
+          box = document.createElement("pre");
+          box.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:55%;" +
+            "overflow:auto;margin:0;padding:8px;z-index:2147483647;background:#000c;" +
+            "color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;pointer-events:auto";
+          document.body.appendChild(box);
+        }
+        box.textContent = lines.join("\n");
+      }
+      function add(kind, msg) {
+        lines.push("[" + kind + " " + (performance.now() / 1000).toFixed(1) + "s] " +
+          String(msg).slice(0, 600));
+        show();
+      }
+      window.addEventListener("error", function (e) {
+        if (e.target && e.target !== window) {
+          add("risorsa", (e.target.src || e.target.href || e.target.tagName));
+        } else {
+          add("errore", e.message + " " + (e.filename || "") + ":" + (e.lineno || ""));
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", function (e) {
+        add("promise", e.reason && (e.reason.stack || e.reason.message) || e.reason);
+      });
+      ["error", "warn"].forEach(function (k) {
+        var orig = console[k];
+        console[k] = function () {
+          add(k, Array.prototype.join.call(arguments, " "));
+          return orig.apply(console, arguments);
+        };
+      });
+      window.addEventListener("flutter-first-frame", function () { add("ok", "primo frame Flutter"); });
+      document.addEventListener("DOMContentLoaded", show);
+      setInterval(show, 1000);
+    })();
+  </script>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Segnala i cumuli di rifiuti, organizza la pulizia e guadagna punti.">
   <!-- Verde come lo splash finché l'app non parte (barre di stato e di
