@@ -109,10 +109,8 @@ tutto ok                  → App (Mappa / Classifica / Profilo)
 Il flag `onboardingComplete: true` impedisce che l'onboarding si ripresenti.
 
 ### 2.5 Logout ed eliminazione account
-**Dal Profilo.**
-
-- **Logout:** immediato.
-- **Elimina account** (obbligatorio per Google Play):
+- **Logout** (Profilo): immediato.
+- **Elimina account** (Impostazioni → Account, lontano dal Logout per non toccarlo per sbaglio; obbligatorio per gli store):
   1. chiede la **password**: Firebase la esige per le operazioni sensibili, e averla subito evita di cancellare i dati e poi fallire;
   2. **anonimizza** le segnalazioni dell'utente: restano sulla mappa senza autore;
   3. cancella il profilo e la riga in classifica;
@@ -284,8 +282,9 @@ Le regole di sicurezza garantiscono che nessuno possa prendere in carico a nome 
   - **Moderazione** (solo admin);
   - Impostazioni;
   - Aiuto e feedback;
-  - Logout;
-  - Elimina account.
+  - Logout.
+
+  Elimina account sta in Impostazioni.
 
 ---
 

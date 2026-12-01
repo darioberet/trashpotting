@@ -6,13 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../repositories/leaderboard_repository.dart';
 import '../repositories/report_repository.dart';
-import '../repositories/user_profile_repository.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
 import '../services/install_prompt.dart';
 import '../services/media_picker_service.dart';
 import '../services/photo_upload_service.dart';
-import '../services/push_service.dart';
 import '../state/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -28,14 +26,12 @@ class ProfiloScreen extends StatefulWidget {
     super.key,
     this.authService,
     this.reportRepository,
-    this.userProfileRepository,
     this.leaderboardRepository,
   });
 
   // Sostituibili nei test; di default i servizi Firebase.
   final AuthService? authService;
   final ReportRepository? reportRepository;
-  final UserProfileRepository? userProfileRepository;
   final LeaderboardRepository? leaderboardRepository;
 
   @override
@@ -46,13 +42,10 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
   late final ReportRepository _reportRepository =
       widget.reportRepository ?? FirestoreReportRepository();
-  late final UserProfileRepository _userProfileRepository =
-      widget.userProfileRepository ?? UserProfileRepository();
   late final LeaderboardRepository _leaderboardRepository =
       widget.leaderboardRepository ?? FirestoreLeaderboardRepository();
   final _mediaPickerService = MediaPickerService();
   final _photoUploadService = PhotoUploadService();
-  bool _deletingAccount = false;
   Future<_ProfileStats>? _statsFuture;
 
   String? _loadedStatsForUid;
@@ -79,43 +72,6 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
       AppSessionScope.of(
         context,
       ).publishError(e, fallback: 'Logout non riuscito.');
-    }
-  }
-
-  Future<void> _confirmDeleteAccount() async {
-    final uid = AppSessionScope.of(context).currentUserId;
-    if (uid == null) return;
-
-    // La password serve per il ri-login che Firebase esige prima di
-    // eliminare un account: chiederla subito evita di cancellare i dati e
-    // poi fallire su `requires-recent-login` lasciando l'account a metà.
-    final password = await showDialog<String>(
-      context: context,
-      builder: (ctx) => const _DeleteAccountDialog(),
-    );
-    if (password == null || !mounted) return;
-
-    setState(() => _deletingAccount = true);
-    try {
-      await _authService.reauthenticateWithPassword(password);
-      await _reportRepository.anonymizeUserReports(uid);
-      await PushService.instance.deleteUserData(uid);
-      await _userProfileRepository.deleteProfile(uid);
-      try {
-        await _leaderboardRepository.deleteEntry(uid);
-      } catch (e) {
-        debugPrint('Rimozione dalla classifica non riuscita: $e');
-      }
-      await _authService.deleteAccount();
-      if (!mounted) return;
-      AppSessionScope.of(context).publishInfo('Account eliminato.');
-    } catch (e) {
-      if (!mounted) return;
-      AppSessionScope.of(
-        context,
-      ).publishError(e, fallback: 'Eliminazione account non riuscita.');
-    } finally {
-      if (mounted) setState(() => _deletingAccount = false);
     }
   }
 
@@ -363,38 +319,10 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                           label: 'Logout',
                           bg: AppColors.yellowLight,
                           fg: AppColors.yellowText,
-                          onTap: _deletingAccount ? null : _logout,
+                          onTap: _logout,
                         ),
                     ],
                   ),
-                  if (firebaseReady && userId != null) ...[
-                    const SizedBox(height: 12),
-                    // Obbligatoria per Google Play: un'app che permette di
-                    // creare un account deve permettere di eliminarlo.
-                    MenuCard(
-                      children: [
-                        MenuTile(
-                          icon: AppIcons.delete,
-                          label: 'Elimina account',
-                          bg: AppColors.redLight,
-                          fg: AppColors.redText,
-                          labelColor: AppColors.redText,
-                          trailing: _deletingAccount
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : null,
-                          onTap: _deletingAccount
-                              ? null
-                              : _confirmDeleteAccount,
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -815,87 +743,6 @@ class _StatsError extends StatelessWidget {
           style: TextStyle(fontSize: 13, color: AppColors.redText),
         ),
         TextButton(onPressed: onRetry, child: const Text('Riprova')),
-      ],
-    );
-  }
-}
-
-class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog();
-
-  @override
-  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
-}
-
-class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
-  final _password = TextEditingController();
-  bool _obscure = true;
-
-  @override
-  void dispose() {
-    _password.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final value = _password.text;
-    if (value.isEmpty) return;
-    Navigator.of(context).pop(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return AlertDialog(
-      title: const Text('Elimina account'),
-      // Scorrevole: con la tastiera aperta il dialog si accorcia e il
-      // contenuto altrimenti sfora sopra i pulsanti.
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Questa azione è irreversibile.\n\nIl tuo account e il tuo posto in '
-            'classifica verranno eliminati. Le tue segnalazioni rimarranno '
-            'sulla mappa in forma anonima.\n\nInserisci la password per '
-            'confermare.',
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _password,
-            obscureText: _obscure,
-            autofocus: true,
-            autofillHints: const [AutofillHints.password],
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: 'Password',
-              suffixIcon: IconButton(
-                tooltip: _obscure ? 'Mostra password' : 'Nascondi password',
-                icon: Icon(_obscure ? AppIcons.hidden : AppIcons.visible),
-                onPressed: () => setState(() => _obscure = !_obscure),
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
-        ),
-        ListenableBuilder(
-          listenable: _password,
-          builder: (context, _) => FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.error,
-              foregroundColor: cs.onError,
-              minimumSize: const Size(88, 40),
-            ),
-            onPressed: _password.text.isEmpty ? null : _submit,
-            child: const Text('Elimina'),
-          ),
-        ),
       ],
     );
   }
