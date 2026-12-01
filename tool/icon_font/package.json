@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Font di icone su misura (assets/fonts/trash_icons.ttf). Vedi build.js.",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "potrace": "^2.1.8",
+    "svg2ttf": "^6.0.3",
+    "svgicons2svgfont": "^15.0.1"
+  }
+}

@@ -89,8 +89,10 @@ abstract final class AppIcons {
   static const IconData radioOff = PhosphorIconsRegular.circle;
 
   // ── Tipi di rifiuto (marker e dettaglio) ─────────────────────────────────
-  static const IconData wasteDump = PhosphorIconsFill.trash;
-  static const IconData wasteAbandoned = PhosphorIconsFill.bagSimple;
+  // Discarica e sacco: icone su misura nel font TrashIcons (tool/icon_font).
+  static const IconData wasteDump = IconData(0xe901, fontFamily: _trash);
+  static const IconData wasteAbandoned = IconData(0xe900, fontFamily: _trash);
+  static const String _trash = 'TrashIcons';
   static const IconData wasteHazardous = PhosphorIconsFill.biohazard;
   static const IconData wasteUnknown = PhosphorIconsFill.trashSimple;
 

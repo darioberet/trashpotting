@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- corpo del sacchetto -->
+  <path d="M9.6 8.6C6.6 10.6 4.5 13.8 4.5 16.9c0 2.3 1.5 3.6 3.6 3.6h7.8c2.1 0 3.6-1.3 3.6-3.6 0-3.1-2.1-6.3-5.1-8.3"/>
+  <!-- legatura -->
+  <path d="M9.6 8.6h4.8"/>
+  <!-- lembi annodati -->
+  <path d="M10.2 8.6 8.3 4.1c2.4.9 5 .9 7.4 0l-1.9 4.5"/>
+  <!-- riflesso -->
+  <path d="M7.9 16.6c0-1.6.7-3 1.8-4.1"/>
+</svg>

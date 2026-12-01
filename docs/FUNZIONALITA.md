@@ -321,7 +321,7 @@ Inviate dalle **Cloud Functions** (`functions/index.js`, regione `europe-west1`)
 
 ## 12. Impostazioni e tema
 
-**Icone:** un unico set, **Phosphor** (`phosphor_flutter`), raccolto in `lib/theme/app_icons.dart`. Si usano sempre `AppIcons.*` e mai `Icons.*`. I marker della mappa mostrano il **tipo di rifiuto**: secchio per discarica abusiva, sacco per rifiuti abbandonati, simbolo di rischio biologico per quelli pericolosi. Il **colore** indica lo stato. Su Android 13 e successivi l'app ha anche l'**icona a tema** monocromatica (`ic_launcher_monochrome`).
+**Icone:** un unico set, **Phosphor** (`phosphor_flutter`), raccolto in `lib/theme/app_icons.dart`. Si usano sempre `AppIcons.*` e mai `Icons.*`. I marker della mappa mostrano il **tipo di rifiuto**: discarica per discarica abusiva, sacco della spazzatura per rifiuti abbandonati, simbolo di rischio biologico per quelli pericolosi. Sacco e discarica sono icone disegnate su misura (a linee, griglia 24×24), raccolte nel font `TrashIcons` (`assets/fonts/trash_icons.ttf`, generato da `tool/icon_font`: SVG in `svg/`, poi `npm install && node build.js`, che le ricalca in forme piene). Il **colore** indica lo stato. Su Android 13 e successivi l'app ha anche l'**icona a tema** monocromatica (`ic_launcher_monochrome`).
 
 **Micro-interazioni:**
 - vibrazione leggera al cambio scheda, all'invio di una segnalazione, alle azioni nel dettaglio e al voto;
