@@ -194,36 +194,28 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                                   color: AppColors.textSecondary,
                                 ),
                               ),
-                            if (user?.emailVerified == true) ...[
+                            if (user?.emailVerified == true ||
+                                (user != null && session.isAdmin)) ...[
                               const SizedBox(height: 6),
-                              Container(
-                                height: 24,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.greenBrand,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      AppIcons.check,
-                                      size: 13,
-                                      color: Colors.white,
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  if (user?.emailVerified == true)
+                                    const _ProfileBadge(
+                                      icon: AppIcons.check,
+                                      label: 'Email verificata',
+                                      bg: AppColors.greenBrand,
+                                      fg: Colors.white,
                                     ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Email verificata',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
+                                  if (session.isAdmin)
+                                    const _ProfileBadge(
+                                      icon: AppIcons.admin,
+                                      label: 'Admin',
+                                      bg: AppColors.purple,
+                                      fg: Colors.white,
                                     ),
-                                  ],
-                                ),
+                                ],
                               ),
                             ],
                             if (user == null)
@@ -744,6 +736,49 @@ class _StatsError extends StatelessWidget {
         ),
         TextButton(onPressed: onRetry, child: const Text('Riprova')),
       ],
+    );
+  }
+}
+
+/// Etichetta tonda sotto l'email: "Email verificata", "Admin".
+class _ProfileBadge extends StatelessWidget {
+  const _ProfileBadge({
+    required this.icon,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      // Altezza minima, non fissa: con il testo ingrandito deve poter crescere.
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
