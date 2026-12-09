@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/moderation_repository.dart';
 import '../state/app_session.dart';
@@ -16,7 +17,7 @@ Future<bool> runModerationAction(
     session.publishInfo(success);
     return true;
   } catch (e) {
-    session.publishError(e, fallback: 'Operazione non riuscita.');
+    session.publishError(e, fallback: L10n.current.profileOperationFailed);
     return false;
   }
 }
@@ -36,7 +37,7 @@ Future<bool> _confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Annulla'),
+          child: Text(ctx.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -63,17 +64,15 @@ Future<bool> confirmRemoveReport(
   if (adminUid == null) return false;
   final ok = await _confirm(
     context,
-    title: 'Rimuovere la segnalazione?',
-    message:
-        'Sparirà dalla mappa per tutti e le sue foto verranno eliminate. '
-        'Una copia resta nell\'archivio di moderazione.',
-    action: 'Rimuovi',
+    title: context.l10n.adminRemoveReportTitle,
+    message: context.l10n.adminRemoveReportMessage,
+    action: context.l10n.adminRemove,
   );
   if (!ok || !context.mounted) return false;
   return runModerationAction(
     context,
     () => moderation.removeReport(reportId: reportId, adminUid: adminUid),
-    success: 'Segnalazione rimossa.',
+    success: context.l10n.adminReportRemoved,
   );
 }
 
@@ -87,23 +86,20 @@ Future<bool> confirmBlockUser(
   final adminUid = session.currentUserId;
   if (adminUid == null) return false;
   if (uid == adminUid) {
-    session.publishInfo('Non puoi bloccare il tuo account.');
+    session.publishInfo(context.l10n.adminCantBlockSelf);
     return false;
   }
   final ok = await _confirm(
     context,
-    title: 'Bloccare l\'autore?',
-    message:
-        'Non potrà più pubblicare segnalazioni, partecipare alle pulizie né '
-        'guadagnare punti. Puoi sbloccarlo in qualsiasi momento da '
-        'Amministrazione → Moderazione → Bloccati.',
-    action: 'Blocca',
+    title: context.l10n.adminBlockAuthorTitle,
+    message: context.l10n.adminBlockAuthorMessage,
+    action: context.l10n.adminBlock,
   );
   if (!ok || !context.mounted) return false;
   return runModerationAction(
     context,
     () => moderation.setBlocked(uid: uid, blocked: true, adminUid: adminUid),
-    success: 'Utente bloccato.',
+    success: context.l10n.adminUserBlocked,
   );
 }
 
@@ -119,7 +115,7 @@ Future<void> showFlagReportDialog(
 
   try {
     if (await moderation.hasFlagged(reportId: report.id, uid: uid)) {
-      session.publishInfo('Hai già segnalato questo contenuto. Grazie!');
+      session.publishInfo(L10n.current.adminAlreadyFlagged);
       return;
     }
   } catch (_) {
@@ -136,7 +132,7 @@ Future<void> showFlagReportDialog(
     context,
     () =>
         moderation.flagReport(report: report, reporterUid: uid, reason: reason),
-    success: 'Grazie, un moderatore controllerà il contenuto.',
+    success: context.l10n.adminFlagSent,
   );
 }
 
@@ -160,7 +156,7 @@ class _FlagDialogState extends State<_FlagDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Segnala contenuto'),
+      title: Text(context.l10n.adminFlagTitle),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -184,8 +180,8 @@ class _FlagDialogState extends State<_FlagDialog> {
             controller: _details,
             maxLength: 200,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Dettagli (facoltativo)',
+            decoration: InputDecoration(
+              labelText: context.l10n.adminFlagDetails,
             ),
           ),
         ],
@@ -193,7 +189,7 @@ class _FlagDialogState extends State<_FlagDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () {
@@ -202,7 +198,7 @@ class _FlagDialogState extends State<_FlagDialog> {
               context,
             ).pop(details.isEmpty ? _reason : '$_reason: $details');
           },
-          child: const Text('Invia'),
+          child: Text(context.l10n.adminSend),
         ),
       ],
     );
@@ -210,12 +206,12 @@ class _FlagDialogState extends State<_FlagDialog> {
 }
 
 /// Motivi proposti quando l'admin rifiuta una nuova segnalazione: arrivano
-/// all'autore nella notifica.
-const rejectReasons = [
-  'La foto non mostra rifiuti',
-  'Foto inadatta',
-  'Persone o targhe riconoscibili',
-  'Segnalazione doppia',
+/// all'autore nella notifica (nella lingua dell'app dell'admin).
+List<String> get rejectReasons => [
+  L10n.current.adminRejectReasonNoTrash,
+  L10n.current.adminRejectReasonUnsuitable,
+  L10n.current.adminReasonRecognizable,
+  L10n.current.adminRejectReasonDuplicate,
 ];
 
 /// Admin: approva una segnalazione in attesa. Restituisce true se riuscita.
@@ -227,7 +223,7 @@ Future<bool> approveReport(
   return runModerationAction(
     context,
     () => moderation.reviewReport(reportId: reportId, approve: true),
-    success: 'Segnalazione approvata: ora la vedono tutti.',
+    success: context.l10n.adminReportApproved,
   );
 }
 
@@ -250,7 +246,7 @@ Future<bool> confirmRejectReport(
       approve: false,
       reason: reason,
     ),
-    success: 'Segnalazione rifiutata.',
+    success: context.l10n.adminReportRejected,
   );
 }
 
@@ -268,16 +264,13 @@ class _RejectDialogState extends State<_RejectDialog> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return AlertDialog(
-      title: const Text('Rifiutare la segnalazione?'),
+      title: Text(context.l10n.adminRejectTitle),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Verrà eliminata con la foto. L\'autore riceverà una notifica '
-            'con il motivo.',
-          ),
+          Text(context.l10n.adminRejectMessage),
           const SizedBox(height: 8),
           RadioGroup<String>(
             groupValue: _reason,
@@ -299,7 +292,7 @@ class _RejectDialogState extends State<_RejectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -307,7 +300,7 @@ class _RejectDialogState extends State<_RejectDialog> {
             foregroundColor: cs.onError,
           ),
           onPressed: () => Navigator.of(context).pop(_reason),
-          child: const Text('Rifiuta'),
+          child: Text(context.l10n.adminReject),
         ),
       ],
     );

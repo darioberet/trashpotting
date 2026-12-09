@@ -28,10 +28,14 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
 
   List<({String label, String url, DateTime? date})> get _photos => [
     if ((widget.photoUrl ?? widget.report.photoUrl) case final url?)
-      (label: 'Prima', url: url, date: widget.report.createdAt),
+      (
+        label: context.l10n.detailPhotoBefore,
+        url: url,
+        date: widget.report.createdAt,
+      ),
     if (widget.report.cleanupPhotoUrl != null)
       (
-        label: 'Dopo',
+        label: context.l10n.detailPhotoAfter,
         url: widget.report.cleanupPhotoUrl!,
         date: widget.report.cleanedAt,
       ),
@@ -258,7 +262,7 @@ class _BeforeAfterToggle extends StatelessWidget {
             Semantics(
               button: true,
               selected: i == selected,
-              label: 'Foto ${labels[i]}',
+              label: context.l10n.detailPhotoSemantics(labels[i]),
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: () {
@@ -326,10 +330,10 @@ class _FullscreenPhotoPage extends StatelessWidget {
                 child: CircularProgressIndicator(color: Colors.white),
               );
             },
-            errorBuilder: (context, error, stackTrace) => const Center(
+            errorBuilder: (context, error, stackTrace) => Center(
               child: Text(
-                'Immagine non disponibile',
-                style: TextStyle(color: Colors.white),
+                context.l10n.detailImageUnavailable,
+                style: const TextStyle(color: Colors.white),
               ),
             ),
           ),

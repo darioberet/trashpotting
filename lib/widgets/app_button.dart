@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_palette.dart';
 
@@ -152,7 +153,9 @@ class _AppButtonState extends State<AppButton> {
     return Semantics(
       button: true,
       enabled: _enabled,
-      label: widget.loading ? '${widget.label}, in corso' : null,
+      label: widget.loading
+          ? context.l10n.profileButtonBusy(widget.label)
+          : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: _enabled ? (_) => _setPressed(true) : null,

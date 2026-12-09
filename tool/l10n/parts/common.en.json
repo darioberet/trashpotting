@@ -2,5 +2,19 @@
   "langAuto": "Automatic (phone language)",
   "langItalian": "Italiano",
   "langEnglish": "English",
-  "settingsLanguage": "Language"
+  "settingsLanguage": "Language",
+  "commonCancel": "Cancel",
+  "commonRetry": "Try again",
+  "commonSave": "Save",
+  "commonClose": "Close",
+  "commonDelete": "Delete",
+  "commonConfirm": "Confirm",
+  "commonOk": "OK",
+  "commonContinue": "Continue",
+  "commonBack": "Back",
+  "commonYes": "Yes",
+  "commonNo": "No",
+  "commonLoading": "Loading…",
+  "commonGenericError": "Something went wrong. Please try again.",
+  "commonNetworkError": "No connection. Check your network and try again."
 }

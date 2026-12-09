@@ -77,22 +77,22 @@ class _MiniMap extends StatelessWidget {
               child: InkWell(
                 customBorder: const StadiumBorder(),
                 onTap: onOpenMap,
-                child: const SizedBox(
+                child: SizedBox(
                   height: 40,
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           AppIcons.map,
                           size: 16,
                           color: AppColors.greenDark,
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
-                          'Apri su mappa',
-                          style: TextStyle(
+                          context.l10n.detailOpenOnMap,
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.greenDark,
@@ -150,7 +150,7 @@ class _BottomActions extends StatelessWidget {
     if (toClean && event == null && signedIn) {
       buttons = [
         AppButton(
-          label: 'Crea evento',
+          label: context.l10n.detailCreateEvent,
           icon: AppIcons.calendar,
           variant: AppButtonVariant.secondary,
           height: 56,
@@ -159,9 +159,9 @@ class _BottomActions extends StatelessWidget {
         ),
         Expanded(
           child: AppButton(
-            label: 'Voglio pulire',
+            label: context.l10n.detailWantToClean,
             icon: AppIcons.clean,
-            badge: '+$pointsPerCleanup pt',
+            badge: context.l10n.detailPointsBadge(pointsPerCleanup),
             height: 56,
             loading: busy,
             onPressed: onStartCleaning,
@@ -172,7 +172,7 @@ class _BottomActions extends StatelessWidget {
       buttons = [
         Expanded(
           child: AppButton(
-            label: 'Inizia la pulizia',
+            label: context.l10n.detailStartCleanup,
             icon: AppIcons.start,
             height: 56,
             loading: busy,
@@ -187,7 +187,7 @@ class _BottomActions extends StatelessWidget {
       buttons = [
         Expanded(
           child: AppButton(
-            label: 'Partecipa all\'evento',
+            label: context.l10n.detailJoinEvent,
             icon: AppIcons.joinGroup,
             height: 56,
             loading: busy,
@@ -199,9 +199,9 @@ class _BottomActions extends StatelessWidget {
       buttons = [
         Expanded(
           child: AppButton(
-            label: 'Segna come pulita',
+            label: context.l10n.detailMarkCleaned,
             icon: AppIcons.camera,
-            badge: '+$pointsPerCleanup pt',
+            badge: context.l10n.detailPointsBadge(pointsPerCleanup),
             height: 56,
             loading: busy,
             onPressed: onCompleteCleaning,
@@ -212,7 +212,7 @@ class _BottomActions extends StatelessWidget {
       buttons = [
         Expanded(
           child: AppButton(
-            label: 'Apri su mappa',
+            label: context.l10n.detailOpenOnMap,
             icon: AppIcons.map,
             variant: AppButtonVariant.secondary,
             height: 56,
@@ -277,7 +277,7 @@ class _ApprovalActionsState extends State<_ApprovalActions> {
       child: Row(
         children: [
           AppButton(
-            label: 'Rifiuta',
+            label: context.l10n.detailReject,
             icon: AppIcons.reject,
             variant: AppButtonVariant.secondary,
             height: 56,
@@ -288,7 +288,7 @@ class _ApprovalActionsState extends State<_ApprovalActions> {
           const SizedBox(width: 10),
           Expanded(
             child: AppButton(
-              label: 'Approva',
+              label: context.l10n.detailApprove,
               icon: AppIcons.approve,
               variant: AppButtonVariant.green,
               height: 56,
@@ -325,11 +325,11 @@ class _ReportMenu extends StatelessWidget {
     final authorUid = report.reporterUid;
     final items = <PopupMenuEntry<_ReportMenuAction>>[
       if (!isOwn)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReportMenuAction.flag,
           child: ListTile(
-            leading: Icon(AppIcons.flag),
-            title: Text('Segnala contenuto'),
+            leading: const Icon(AppIcons.flag),
+            title: Text(context.l10n.detailFlagContent),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -339,7 +339,10 @@ class _ReportMenu extends StatelessWidget {
           value: _ReportMenuAction.remove,
           child: ListTile(
             leading: Icon(AppIcons.delete, color: error),
-            title: Text('Rimuovi segnalazione', style: TextStyle(color: error)),
+            title: Text(
+              context.l10n.detailRemoveReport,
+              style: TextStyle(color: error),
+            ),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -348,7 +351,10 @@ class _ReportMenu extends StatelessWidget {
             value: _ReportMenuAction.blockAuthor,
             child: ListTile(
               leading: Icon(AppIcons.block, color: error),
-              title: Text('Blocca autore', style: TextStyle(color: error)),
+              title: Text(
+                context.l10n.detailBlockAuthor,
+                style: TextStyle(color: error),
+              ),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -357,13 +363,13 @@ class _ReportMenu extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return PopupMenuButton<_ReportMenuAction>(
-      tooltip: 'Altre opzioni',
+      tooltip: context.l10n.detailMoreOptions,
       padding: EdgeInsets.zero,
       // Stesso aspetto dei pulsanti tondi accanto; il tap lo gestisce il menu.
       child: IgnorePointer(
         child: HeaderCircleButton(
           icon: AppIcons.more,
-          tooltip: 'Altre opzioni',
+          tooltip: context.l10n.detailMoreOptions,
           onPressed: () {},
         ),
       ),

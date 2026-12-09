@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/geo_utils.dart';
 import '../core/geohash.dart';
+import '../l10n/l10n.dart';
 import '../models/app_user_profile.dart';
 import '../models/report_filter.dart';
 import '../models/report_draft.dart';
@@ -34,9 +35,7 @@ class ReportQuotaExceededException implements Exception {
   const ReportQuotaExceededException();
 
   @override
-  String toString() =>
-      'Hai raggiunto il limite di $maxReportsPerDay segnalazioni per oggi. '
-      'Grazie per l\'impegno: riprova domani!';
+  String toString() => L10n.current.detailQuotaExceeded(maxReportsPerDay);
 }
 
 abstract class ReportRepository {

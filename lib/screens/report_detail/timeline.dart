@@ -18,8 +18,8 @@ class _StatusTimeline extends StatelessWidget {
     final hhmm =
         '${time.hour.toString().padLeft(2, '0')}:'
         '${time.minute.toString().padLeft(2, '0')}';
-    if (days == 0) return 'oggi, $hhmm';
-    if (days == 1) return 'ieri, $hhmm';
+    if (days == 0) return L10n.current.detailTodayAt(hhmm);
+    if (days == 1) return L10n.current.detailYesterdayAt(hhmm);
     return shortDateLabel(time);
   }
 
@@ -41,7 +41,9 @@ class _StatusTimeline extends StatelessWidget {
         : report.cleaningStartedAt;
     final steps = [
       (
-        label: current == 0 ? 'Da pulire' : 'Segnalata',
+        label: current == 0
+            ? context.l10n.detailStepToClean
+            : context.l10n.detailStepReported,
         date: _stepDate(report.createdAt),
         color: AppColors.statusColor(TrashpotStatus.segnalata),
         light: AppColors.redLight,
@@ -49,7 +51,9 @@ class _StatusTimeline extends StatelessWidget {
         icon: AppIcons.forWasteType(report.typeLabel),
       ),
       (
-        label: s == TrashpotStatus.eventoCreato ? 'Evento' : 'In corso',
+        label: s == TrashpotStatus.eventoCreato
+            ? context.l10n.detailStepEvent
+            : context.l10n.detailStepInProgress,
         date: current >= 1 ? _stepDate(middleDate) : null,
         color: s == TrashpotStatus.eventoCreato
             ? AppColors.bluePin
@@ -65,7 +69,7 @@ class _StatusTimeline extends StatelessWidget {
             : AppIcons.clean,
       ),
       (
-        label: 'Pulita',
+        label: context.l10n.detailStepCleaned,
         date: current == 2 ? _stepDate(report.cleanedAt) : null,
         color: AppColors.greenPin,
         light: AppColors.greenStatusLight,
@@ -75,7 +79,7 @@ class _StatusTimeline extends StatelessWidget {
     ];
 
     return Semantics(
-      label: 'Stato: ${steps[current].label}',
+      label: context.l10n.detailStatusSemantics(steps[current].label),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/admin_repository.dart';
 import '../routes.dart';
@@ -38,7 +39,7 @@ class _AdminTrashpotScreenState extends State<AdminTrashpotScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Tutti i trashpot'),
+              BackHeader(title: context.l10n.adminAllTrashpots),
               _FilterPills(
                 selected: _filter,
                 onSelected: (f) => setState(() => _filter = f),
@@ -52,8 +53,8 @@ class _AdminTrashpotScreenState extends State<AdminTrashpotScreen> {
                     cursor: cursor,
                   ),
                   emptyIcon: AppIcons.place,
-                  emptyTitle: 'Nessuna segnalazione',
-                  emptyMessage: 'Con questo filtro non c\'è niente.',
+                  emptyTitle: context.l10n.adminNoReports,
+                  emptyMessage: context.l10n.adminNoReportsForFilter,
                   itemBuilder: (context, report) => ReportCard(
                     report: report,
                     onTap: () =>

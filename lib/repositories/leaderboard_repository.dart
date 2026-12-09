@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/l10n.dart';
 import '../models/leaderboard_entry.dart';
 
 /// Punti assegnati in classifica: una pulizia completata vale più di una
@@ -89,7 +90,9 @@ class FirestoreLeaderboardRepository implements LeaderboardRepository {
         LeaderboardEntry(
           rank: i + 1,
           uid: snap.docs[i].id,
-          name: snap.docs[i].data()['username'] as String? ?? 'Utente',
+          name:
+              snap.docs[i].data()['username'] as String? ??
+              L10n.current.profileUser,
           points: snap.docs[i].data()['points'] as int? ?? 0,
         ),
     ];

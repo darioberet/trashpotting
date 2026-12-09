@@ -100,11 +100,95 @@ exports.pointsOnReportCleaned = onDocumentUpdated('reports/{reportId}', (event) 
 exports.pointsOnVote = onDocumentCreated('reports/{reportId}/votes/{uid}', (event) =>
   awardPoints(event.params.uid, `vote_${event.params.reportId}_${event.params.uid}`, POINTS.vote));
 
+// ── Testi delle notifiche, in italiano e inglese ───────────────────────────
+// La lingua è quella scelta nell'app (users/{uid}/notifyPrefs/settings.lang,
+// la salva l'app); senza, italiano.
+const MESSAGES = {
+  it: {
+    yourReport: 'la tua segnalazione',
+    aVolunteer: 'un volontario',
+    report_cleaned: ({ what, cleaner }) => ({
+      title: '🎉 Zona ripulita!',
+      body: `${what} è stata ripulita da ${cleaner}. Grazie per averla segnalata!`,
+    }),
+    event_reminder: ({ when, address }) => ({
+      title: '📅 Domani si pulisce!',
+      body: `Domani alle ${when} c'è la pulizia${address ? ` in ${address}` : ''}. Porta guanti e sacchi!`,
+    }),
+    nearby_report: ({ km, what }) => ({
+      title: '📍 Nuova segnalazione vicino a te',
+      body: `${km < 1 ? `A ${Math.round(km * 1000)} m` : `A ${km.toFixed(1).replace('.', ',')} km`} da te: ${what}. Ti va di dare un'occhiata?`,
+    }),
+    report_pending: ({ what }) => ({
+      title: 'Nuova segnalazione da approvare',
+      body: `${what}: controlla la foto e approvala o rifiutala.`,
+    }),
+    report_rejected: ({ what, note }) => ({
+      title: 'Segnalazione non approvata',
+      body: note
+        ? `${what} non è stata pubblicata: ${note}`
+        : `${what} non è stata pubblicata. Controlla che la foto mostri bene i rifiuti e riprova.`,
+    }),
+    report_approved: ({ what, points }) => ({
+      title: 'Segnalazione pubblicata',
+      body: `${what} è stata approvata ed è visibile a tutti. Hai guadagnato ${points} ${points === 1 ? 'punto' : 'punti'}!`,
+    }),
+  },
+  en: {
+    yourReport: 'your report',
+    aVolunteer: 'a volunteer',
+    report_cleaned: ({ what, cleaner }) => ({
+      title: '🎉 Area cleaned up!',
+      body: `${capitalize(what)} was cleaned up by ${cleaner}. Thanks for reporting it!`,
+    }),
+    event_reminder: ({ when, address }) => ({
+      title: '📅 Cleanup tomorrow!',
+      body: `Tomorrow at ${when} there's a cleanup${address ? ` at ${address}` : ''}. Bring gloves and bags!`,
+    }),
+    nearby_report: ({ km, what }) => ({
+      title: '📍 New report near you',
+      body: `${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} from you: ${what}. Fancy a look?`,
+    }),
+    report_pending: ({ what }) => ({
+      title: 'New report to approve',
+      body: `${capitalize(what)}: check the photo and approve or reject it.`,
+    }),
+    report_rejected: ({ what, note }) => ({
+      title: 'Report not approved',
+      body: note
+        ? `${capitalize(what)} wasn't published: ${note}`
+        : `${capitalize(what)} wasn't published. Make sure the photo clearly shows the trash and try again.`,
+    }),
+    report_approved: ({ what, points }) => ({
+      title: 'Report published',
+      body: `${capitalize(what)} was approved and is now visible to everyone. You earned ${points} ${points === 1 ? 'point' : 'points'}!`,
+    }),
+  },
+};
+
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+async function languageOf(uid) {
+  const snap = await db.doc(`users/${uid}/notifyPrefs/settings`).get();
+  return snap.get('lang') === 'en' ? 'en' : 'it';
+}
+
 /**
- * Salva la notifica nell'app e la invia ai dispositivi di [uid].
+ * Salva la notifica nell'app e la invia ai dispositivi di [uid], nella sua
+ * lingua: [params] sono i dati per il testo di MESSAGES[lingua][type] (con
+ * [report] il titolo breve "«nota»" / "la tua segnalazione" è in `what`).
  * I token non più validi vengono rimossi.
  */
-async function notify(uid, { type, title, body, reportId }) {
+async function notify(uid, { type, reportId, report, params = {} }) {
+  const lang = await languageOf(uid);
+  const t = MESSAGES[lang];
+  const { title, body } = t[type]({
+    ...params,
+    ...(report ? { what: shortTitle(report, lang) } : {}),
+    ...(params.cleaner === null ? { cleaner: t.aVolunteer } : {}),
+  });
   await db.collection(`users/${uid}/notifications`).add({
     type,
     title,
@@ -155,9 +239,9 @@ async function notify(uid, { type, title, body, reportId }) {
   await Promise.all(stale);
 }
 
-function shortTitle(report) {
+function shortTitle(report, lang = 'it') {
   const note = (report.note ?? '').trim();
-  if (!note) return 'la tua segnalazione';
+  if (!note) return MESSAGES[lang].yourReport;
   return note.length > 40 ? `«${note.slice(0, 40)}…»` : `«${note}»`;
 }
 
@@ -171,11 +255,11 @@ exports.onReportCleaned = onDocumentUpdated('reports/{reportId}', async (event) 
   const cleaner = after.cleaningOwner?.uid;
   if (!author || author === cleaner) return;
 
-  const cleanerName = after.cleaningOwner?.username || (await usernameOf(cleaner)) || 'un volontario';
+  const cleanerName = after.cleaningOwner?.username || (await usernameOf(cleaner)) || null;
   await notify(author, {
     type: 'report_cleaned',
-    title: '🎉 Zona ripulita!',
-    body: `${shortTitle(after)} è stata ripulita da ${cleanerName}. Grazie per averla segnalata!`,
+    report: after,
+    params: { cleaner: cleanerName },
     reportId: event.params.reportId,
   });
 });
@@ -220,12 +304,10 @@ exports.eventReminders = onSchedule(
       const when = report.event.scheduledAt.toDate().toLocaleTimeString('it-IT', {
         timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit',
       });
-      const place = report.address ? ` in ${report.address}` : '';
       const uids = [...new Set((report.event.participants ?? []).map((p) => p.uid).filter(Boolean))];
       await Promise.all(uids.map((uid) => notify(uid, {
         type: 'event_reminder',
-        title: '📅 Domani si pulisce!',
-        body: `Domani alle ${when} c'è la pulizia${place}. Porta guanti e sacchi!`,
+        params: { when, address: report.address || null },
         reportId: doc.id,
       })));
     }
@@ -266,8 +348,8 @@ async function notifyNearby(reportId, report) {
     jobs.push(doc.ref.update({ lastNearbyAt: FieldValue.serverTimestamp() })
       .then(() => notify(uid, {
         type: 'nearby_report',
-        title: '📍 Nuova segnalazione vicino a te',
-        body: `${km < 1 ? `A ${Math.round(km * 1000)} m` : `A ${km.toFixed(1)} km`} da te: ${shortTitle(report)}. Ti va di dare un'occhiata?`,
+        report,
+        params: { km },
         reportId,
       })));
   }
@@ -282,8 +364,7 @@ exports.onReportCreated = onDocumentCreated('reports/{reportId}', async (event) 
     const admins = await adminUids();
     await Promise.all(admins.filter((uid) => uid !== report.uid).map((uid) => notify(uid, {
       type: 'report_pending',
-      title: 'Nuova segnalazione da approvare',
-      body: `${shortTitle(report)}: controlla la foto e approvala o rifiutala.`,
+      report,
       reportId,
     })));
     return;
@@ -395,10 +476,8 @@ exports.reviewReport = onCall(async (request) => {
   if (report.uid) {
     await notify(report.uid, {
       type: 'report_rejected',
-      title: 'Segnalazione non approvata',
-      body: note
-        ? `${shortTitle(report)} non è stata pubblicata: ${note}`
-        : `${shortTitle(report)} non è stata pubblicata. Controlla che la foto mostri bene i rifiuti e riprova.`,
+      report,
+      params: { note },
     });
   }
   return { approved: false };
@@ -454,8 +533,8 @@ exports.onReportApproved = onDocumentUpdated('reports/{reportId}', async (event)
   if (after.uid) {
     await notify(after.uid, {
       type: 'report_approved',
-      title: 'Segnalazione pubblicata',
-      body: `${shortTitle(after)} è stata approvata ed è visibile a tutti. Hai guadagnato ${POINTS.report} punto!`,
+      report: after,
+      params: { points: POINTS.report },
       reportId,
     });
   }

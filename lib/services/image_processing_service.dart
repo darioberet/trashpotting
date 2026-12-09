@@ -3,13 +3,15 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart' show XFile;
 
+import '../l10n/l10n.dart';
+
 /// La foto non è un'immagine leggibile: non si carica, perché caricare il
 /// file originale ne pubblicherebbe i metadati (GPS, modello del telefono).
 class ImageProcessingException implements Exception {
   const ImageProcessingException();
 
   @override
-  String toString() => 'Foto non valida o danneggiata. Scegline un\'altra.';
+  String toString() => L10n.current.mapErrorInvalidPhoto;
 }
 
 /// Lavora sui byte, non su file temporanei: così funziona anche sul web, dove

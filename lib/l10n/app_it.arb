@@ -1,7 +1,1210 @@
 {
   "@@locale": "it",
+  "authIntro1Title": "Hai visto dei rifiuti?\nSegnalali in 10 secondi",
+  "authIntro1Body": "Una foto, la posizione e il gioco è fatto: la segnalazione compare sulla mappa per tutti.",
+  "authIntro2Title": "Ripuliamo insieme",
+  "authIntro2Body": "Prendi in carico una zona o organizza una pulizia con le persone vicino a te.",
+  "authIntro3Title": "Ogni gesto conta\n(e fa punti)",
+  "authIntro3Body": "1 punto per ogni segnalazione, 2 per ogni pulizia completata. Scala la classifica del tuo territorio!",
+  "authOnboardingSaveError": "Impossibile completare il profilo.",
+  "authSkip": "Salta",
+  "authSkipForNow": "Salta per ora",
+  "authLocationTitle": "Ci serve la tua posizione",
+  "authLocationBody": "Per mostrarti i rifiuti vicino a te e registrare dove si trovano quelli che segnali. La usiamo solo mentre usi l'app, e gli altri utenti non vedono dove sei.",
+  "authModeSelf": "Me ne occupo io",
+  "authModeGroupEvent": "Evento di gruppo",
+  "authPointsReport": "segnalazione",
+  "authPointsCleanup": "pulizia",
+  "authPointsShort": "pt",
+  "authChangePhoto": "Cambia foto profilo",
+  "authAddPhoto": "Aggiungi foto profilo",
+  "authProfileTitle": "Come ti chiamiamo?",
+  "authProfileBody": "Scegli un username e, se vuoi, una foto. È quello che vedranno gli altri in classifica. Puoi cambiarli quando vuoi.",
+  "authUsernameLabel": "Username",
+  "authUsernameHint": "Es. Carletto",
+  "authOnLeaderboard": "In classifica",
+  "authUserFallback": "Utente",
+  "authPageOf": "Pagina {page} di {count}",
+  "@authPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authAllowLocation": "Consenti la posizione",
+  "authStart": "Inizia",
+  "authNext": "Avanti",
+  "authResetTitle": "Recupero password",
+  "authResetBody": "Inserisci la tua email. Riceverai un link per reimpostare la password.",
+  "authEmailHint": "nome@esempio.it",
+  "authResetSent": "Email di recupero inviata a {email}.",
+  "@authResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authResetFailed": "Invio email di recupero non riuscito.",
+  "authSend": "Invia",
+  "authBackendUnavailable": "Backend non disponibile: verifica Firebase e riprova.",
+  "authLoginDone": "Login effettuato.",
+  "authLoginFailed": "Login non riuscito.",
+  "authWelcomeBack": "Bentornato",
+  "authLoginSubtitle": "Accedi per continuare a fare la differenza",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password",
+  "authShowPassword": "Mostra password",
+  "authHidePassword": "Nascondi password",
+  "authForgotPassword": "Password dimenticata?",
+  "authFirebaseUnavailable": "Firebase non disponibile. Controlla la configurazione.",
+  "authLogIn": "Accedi",
+  "authNoAccount": "Non hai un account?",
+  "authSignUp": "Registrati",
+  "authAboutLink": "Cos'è Trashpotting",
+  "authPrivacyLink": "Privacy",
+  "authTermsLink": "Termini d'uso",
+  "authHeroReport": "Segnala",
+  "authHeroClean": "Pulisci",
+  "authHeroPoints": "Fai punti",
+  "authConfirmPassword": "Conferma password",
+  "authPasswordsDontMatch": "Le password non coincidono",
+  "authRegisterDone": "Registrazione completata. Controlla la tua email.",
+  "authRegisterFailed": "Registrazione non riuscita.",
+  "authBackToLogin": "Torna al login",
+  "authRegisterHeader": "Registrazione",
+  "authCreateAccount": "Crea il tuo account",
+  "authRegisterSubtitle": "Dopo la registrazione dovrai verificare la tua email.",
+  "authUsernameOptional": "Username (opzionale)",
+  "authTermsRequired": "Per registrarti devi accettare termini e privacy",
+  "authRegistering": "Registrazione in corso…",
+  "authHaveAccount": "Hai già un account?",
+  "authEveryActionCounts": "Ogni gesto conta",
+  "authPasswordWeak": "Password debole",
+  "authPasswordFair": "Password discreta",
+  "authPasswordGood": "Password buona",
+  "authPasswordGreat": "Password ottima",
+  "authTermsPrefix": "Ho almeno 14 anni, ho letto e accetto i ",
+  "authTermsAnd": " e l'",
+  "authPrivacyPolicyLink": "Informativa privacy",
+  "authTermsSuffix": ".",
+  "authEmailNotVerifiedYet": "Email non ancora verificata.",
+  "authVerificationResent": "Email di verifica inviata di nuovo.",
+  "authVerificationSendFailed": "Impossibile inviare l'email di verifica.",
+  "authLastStep": "Ultimo passo",
+  "authVerifyEmailTitle": "Verifica la tua email",
+  "authVerifyEmailBody": "Ti abbiamo inviato un link di verifica. Aprilo per attivare il tuo account.",
+  "authVerifyEmailBodyTo": "Abbiamo inviato un link di verifica a {email}. Aprilo per attivare il tuo account.",
+  "@authVerifyEmailBodyTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authVerifyEmailSpamHint": "Non la trovi? Controlla anche la cartella spam o promozioni.",
+  "authVerifying": "Verifica in corso…",
+  "authIVerified": "Ho verificato la mia email",
+  "authSending": "Invio in corso…",
+  "authResendEmail": "Reinvia email",
+  "authEnterEmail": "Inserisci email",
+  "authInvalidEmail": "Email non valida",
+  "authEnterPassword": "Inserisci password",
+  "authMin6Chars": "Minimo 6 caratteri",
+  "authErrGeneric": "Si e verificato un errore.",
+  "authErrWrongCredentials": "Email o password non corretti.",
+  "authErrWrongPassword": "Password errata.",
+  "authErrEmailInUse": "Email già in uso. Prova ad accedere.",
+  "authErrInvalidEmail": "Formato email non valido.",
+  "authErrWeakPassword": "Password troppo debole. Usa almeno 6 caratteri.",
+  "authErrUserDisabled": "Account disabilitato. Contatta il supporto.",
+  "authErrOperationNotAllowed": "Accesso non consentito. Verifica la configurazione Firebase Auth.",
+  "authErrNetwork": "Problema di rete. Controlla la connessione e riprova.",
+  "authErrTooManyRequests": "Troppi tentativi. Attendi qualche minuto e riprova.",
+  "authErrAuthGeneric": "Errore di autenticazione. Riprova.",
+  "authErrStorageNotFound": "Upload foto non riuscito: Firebase Storage non trova la destinazione. Verifica che il bucket esista e sia attivo nel progetto Firebase.",
+  "authErrStorageUnauthenticated": "Upload foto non autorizzato: App Check o autenticazione Firebase non sono configurati correttamente.",
+  "authErrStoragePermission": "Permessi insufficienti per caricare la foto. Controlla le regole di Firebase Storage.",
+  "authErrStorageRetry": "Upload foto interrotto dalla rete o dal server. Riprova.",
+  "authErrStorageGeneric": "Errore Firebase Storage. Riprova.",
+  "authErrPermissionDenied": "Permessi insufficienti per completare l operazione.",
+  "authErrUnavailable": "Servizio temporaneamente non disponibile. Riprova tra poco.",
+  "authErrFailedPrecondition": "Configurazione incompleta del backend. Controlla indici e regole.",
+  "authErrFirebaseGeneric": "Errore Firebase. Riprova.",
+  "authErrTimeout": "{message} L'operazione ha impiegato troppo tempo: controlla connessione e GPS e riprova.",
+  "@authErrTimeout": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrOperationFailed": "Operazione non riuscita.",
+  "authBlockedBadge": "Account sospeso",
+  "authBlockedTitle": "Il tuo account è sospeso",
+  "authBlockedBody": "Un moderatore ha sospeso il tuo account per violazione delle regole della community. Non puoi pubblicare segnalazioni né partecipare alle pulizie.",
+  "authBlockedMistake": "Pensi che sia un errore?",
+  "authBlockedContact": "Scrivici a {email}",
+  "@authBlockedContact": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignOut": "Esci dall'account",
+  "authInstallTitle": "Installa Trashpotting",
+  "authInstallBannerBody": "Aprila dalla schermata Home, come un'app.",
+  "authInstall": "Installa",
+  "authNotNow": "Non ora",
+  "authInstallIos1": "Tocca Condividi nella barra del browser.",
+  "authInstallIos2": "Scegli \"Aggiungi alla schermata Home\".",
+  "authInstallIos3": "Tocca \"Aggiungi\": l'icona compare tra le app.",
+  "authInstallAndroid1": "Apri il menu del browser (in alto a destra).",
+  "authInstallAndroid2": "Scegli \"Installa app\" o \"Aggiungi a schermata Home\".",
+  "authInstallAndroid3": "Conferma: l'icona compare tra le app.",
+  "authInstallSheetBody": "Tre passi e la trovi sulla schermata Home, come le altre app.",
+  "authGotIt": "Ho capito",
+  "authPageNotFound": "Pagina non trovata",
+  "authGoToMap": "Vai alla mappa",
   "langAuto": "Automatica (lingua del telefono)",
   "langItalian": "Italiano",
   "langEnglish": "English",
-  "settingsLanguage": "Lingua"
+  "settingsLanguage": "Lingua",
+  "commonCancel": "Annulla",
+  "commonRetry": "Riprova",
+  "commonSave": "Salva",
+  "commonClose": "Chiudi",
+  "commonDelete": "Elimina",
+  "commonConfirm": "Conferma",
+  "commonOk": "OK",
+  "commonContinue": "Continua",
+  "commonBack": "Indietro",
+  "commonYes": "Sì",
+  "commonNo": "No",
+  "commonLoading": "Caricamento…",
+  "commonGenericError": "Qualcosa è andato storto. Riprova.",
+  "commonNetworkError": "Connessione assente. Controlla la rete e riprova.",
+  "detailVoteFailed": "Voto non registrato.",
+  "detailShareText": "Segnalazione Trashpotting — {status}\n{title}\n{address}",
+  "@detailShareText": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "detailLoginRequired": "Devi effettuare il login per modificare il report.",
+  "detailActionFailed": "Operazione non riuscita.",
+  "detailPickFutureTime": "Scegli un orario futuro per l'evento.",
+  "detailTakeFinalPhoto": "Scatta foto finale",
+  "detailNetworkError": "Errore di rete. Controlla la connessione.",
+  "detailUnavailable": "Segnalazione non disponibile o eliminata.",
+  "detailPendingHidden": "Segnalazione in fase di approvazione.\nSarà visibile a tutti appena verrà controllata.",
+  "detailPendingAdminNote": "In attesa di approvazione. Controlla la foto: se è adatta approvala, altrimenti rifiutala.",
+  "detailPendingOwnerNote": "In attesa di approvazione: la vedranno tutti appena un admin l'avrà controllata. Il punto arriva allora.",
+  "detailGoneNote": "Più persone sul posto hanno indicato che questo rifiuto non c'è più.",
+  "detailCleaningOwnNote": "Stai pulendo questa zona. Quando hai finito, scatta la foto finale.",
+  "detailCleaningByNote": "Pulizia in corso da parte di {name}.",
+  "@detailCleaningByNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailShare": "Condividi",
+  "detailGoBack": "Torna indietro",
+  "detailCleanedBy": "Pulita da {name}",
+  "@detailCleanedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailThanksArea": "Grazie! Questa zona è di nuovo pulita.",
+  "detailThanksPlace": "Grazie! {place} è di nuovo pulita.",
+  "@detailThanksPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "detailPointsBadge": "+{points} pt",
+  "@detailPointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "detailUnitMinutes": "min",
+  "detailUnitHours": "{count, plural, =1{ora} other{ore}}",
+  "@detailUnitHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailUnitDays": "{count, plural, =1{giorno} other{giorni}}",
+  "@detailUnitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFromYou": "da te",
+  "detailToCleanIt": "per pulirla",
+  "detailAgo": "fa",
+  "detailAgoBy": "fa, da {name}",
+  "@detailAgoBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailConfirmations": "{count, plural, =1{conferma} other{conferme}}",
+  "@detailConfirmations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailParkingNearby": "Parcheggio vicino",
+  "detailNoParkingNearby": "Niente parcheggio vicino",
+  "detailCleanupInfoTitle": "Per pulirla",
+  "detailOpenOnMap": "Apri su mappa",
+  "detailCreateEvent": "Crea evento",
+  "detailWantToClean": "Voglio pulire",
+  "detailStartCleanup": "Inizia la pulizia",
+  "detailJoinEvent": "Partecipa all'evento",
+  "detailMarkCleaned": "Segna come pulita",
+  "detailReject": "Rifiuta",
+  "detailApprove": "Approva",
+  "detailFlagContent": "Segnala contenuto",
+  "detailRemoveReport": "Rimuovi segnalazione",
+  "detailBlockAuthor": "Blocca autore",
+  "detailMoreOptions": "Altre opzioni",
+  "detailPhotoBefore": "Prima",
+  "detailPhotoAfter": "Dopo",
+  "detailPhotoSemantics": "Foto {label}",
+  "@detailPhotoSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "detailImageUnavailable": "Immagine non disponibile",
+  "detailTodayAt": "oggi, {time}",
+  "@detailTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailYesterdayAt": "ieri, {time}",
+  "@detailYesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailStepToClean": "Da pulire",
+  "detailStepReported": "Segnalata",
+  "detailStepEvent": "Evento",
+  "detailStepInProgress": "In corso",
+  "detailStepCleaned": "Pulita",
+  "detailStatusSemantics": "Stato: {status}",
+  "@detailStatusSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "detailVoteWaitGps": "Attendi la posizione GPS per poter rispondere.",
+  "detailVoteTooFar": "Avvicinati per rispondere: devi essere entro {radius} m (ora sei a {distance}).",
+  "@detailVoteTooFar": {
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "detailVoteTitle": "È ancora lì?",
+  "detailVoteSubtitle": "Se passi di qui, aiuta la community a tenere la mappa aggiornata.",
+  "detailVoteThanksPresent": "Grazie! Hai confermato che è ancora lì.",
+  "detailVoteThanksGone": "Grazie! Se lo confermano altre persone, sparisce dalla mappa.",
+  "detailVotePresent": "Sì, è ancora lì",
+  "detailVoteGone": "Non c'è più",
+  "detailEventTitle": "Evento di pulizia",
+  "detailEventWhen": "{day} alle {time} · organizza {name}",
+  "@detailEventWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNoParticipants": "Ancora nessun partecipante: sii il primo!",
+  "detailOnlyYou": "Partecipi solo tu",
+  "detailYouAndOthers": "Tu e altri {count}",
+  "@detailYouAndOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailParticipants": "{count, plural, =1{1 partecipante} other{{count} partecipanti}}",
+  "@detailParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailSeeAll": "Vedi tutti",
+  "detailParticipantsTitle": "Partecipanti ({count})",
+  "@detailParticipantsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailYouName": "Tu, {name}",
+  "@detailYouName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOrganizerSemantics": "organizza",
+  "detailOrganizer": "Organizza",
+  "detailVoteConfirmedMsg": "Grazie! Hai confermato la segnalazione (+{points} punto).",
+  "@detailVoteConfirmedMsg": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "detailVoteUpdatedMsg": "Grazie per l'aggiornamento (+{points} punto).",
+  "@detailVoteUpdatedMsg": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "detailCleanupTakenMsg": "Pulizia presa in carico.",
+  "detailJoinedMsg": "Partecipazione confermata.",
+  "detailEventCreatedMsg": "Evento creato.",
+  "detailMarkedCleanedMsg": "Report segnato come ripulito.",
+  "detailQuotaExceeded": "Hai raggiunto il limite di {max} segnalazioni per oggi. Grazie per l'impegno: riprova domani!",
+  "@detailQuotaExceeded": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMyReportsTitle": "Le mie segnalazioni",
+  "detailMyReportsSignIn": "Accedi per vedere le tue segnalazioni.",
+  "detailMyReportsErrorTitle": "Segnalazioni non disponibili",
+  "detailMyReportsErrorMessage": "Controlla la connessione e riprova.",
+  "detailMyReportsEmptyTitle": "Non hai ancora inviato segnalazioni.",
+  "detailMyReportsEmptyMessage": "Hai visto dei rifiuti in giro? Una foto e la posizione: bastano 10 secondi.",
+  "detailMyReportsEmptyNoteLead": "La prima vale 1 punto",
+  "detailMyReportsEmptyNoteText": "e ti fa entrare in classifica",
+  "detailMyReportsEmptyAction": "Fai la prima segnalazione",
+  "detailNotifUpdateFailed": "Impossibile aggiornare la notifica.",
+  "detailNotifTitle": "Notifiche",
+  "detailNotifSignInTitle": "Accedi per vedere le notifiche",
+  "detailNotifSignInMessage": "Qui trovi gli aggiornamenti sulle tue segnalazioni e sugli eventi a cui partecipi.",
+  "detailNotifErrorTitle": "Impossibile caricare le notifiche",
+  "detailNotifErrorMessage": "Controlla la connessione e riapri la pagina.",
+  "detailNotifUnread": "Non letta",
+  "detailNotifEmptyTitle": "Nessuna notifica",
+  "detailNotifEmptyMessage": "Qui arrivano gli aggiornamenti: quando una tua segnalazione viene ripulita, il promemoria degli eventi e i nuovi rifiuti vicino a te.",
+  "detailNotifUntitled": "Senza titolo",
+  "detailTimeNow": "ora",
+  "detailTimeMinutesAgo": "{minutes} min fa",
+  "@detailTimeMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "detailTimeHoursAgo": "{hours, plural, =1{1 ora fa} other{{hours} ore fa}}",
+  "@detailTimeHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "detailTimeYesterday": "ieri",
+  "detailTimeDaysAgo": "{days} giorni fa",
+  "@detailTimeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "detailTimeDate": "{day}/{month}/{year}",
+  "@detailTimeDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "detailWeekdaysShort": "lun,mar,mer,gio,ven,sab,dom",
+  "detailMonthsShort": "gen,feb,mar,apr,mag,giu,lug,ago,set,ott,nov,dic",
+  "mapNavMap": "Mappa",
+  "mapNavLeaderboard": "Classifica",
+  "mapNavProfile": "Profilo",
+  "mapNavReport": "Segnala",
+  "mapNavReportSemantics": "Segnala un trashpot, più 1 punto",
+  "mapHeaderBadge": "{label}, ci sono novità",
+  "@mapHeaderBadge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mapHeaderNotifications": "Notifiche",
+  "mapHeaderPoints": "I tuoi punti: {points}",
+  "@mapHeaderPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "mapGroupToClean": "Da pulire",
+  "mapGroupInProgress": "In corso",
+  "mapGroupEvent": "Evento",
+  "mapGroupCleaned": "Pulite",
+  "mapStatusOpen": "Aperta",
+  "mapStatusWorking": "In lavorazione",
+  "mapStatusClean": "Pulita",
+  "mapStatusReported": "Segnalata",
+  "mapStatusEventCreated": "Evento creato",
+  "mapStatusCleaning": "Pulizia in corso",
+  "mapStatusCleanedUp": "Ripulita",
+  "mapStatusGone": "Sparita",
+  "mapSizeSmall": "Un sacchetto",
+  "mapSizeSmallPeople": "1 persona",
+  "mapSizeMedium": "Qualche sacco",
+  "mapSizeMediumPeople": "2–3 persone",
+  "mapSizeLarge": "Molti sacchi",
+  "mapSizeLargePeople": "+3 persone",
+  "mapPlaceBeach": "Spiaggia",
+  "mapPlacePark": "Parco",
+  "mapPlaceRoadside": "Bordo strada",
+  "mapPlaceParking": "Parcheggio",
+  "mapPlaceRiver": "Lungo fiume",
+  "mapWasteAbandoned": "Rifiuti abbandonati",
+  "mapWasteDump": "Discarica abusiva",
+  "mapWasteHazardous": "Rifiuti pericolosi",
+  "mapWasteGeneric": "Rifiuti",
+  "mapAddressFallback": "Posizione rilevata dal dispositivo",
+  "mapCardPending": "In approvazione",
+  "mapCardToClean": "Da pulire",
+  "mapCardTaken": "Presa in carico",
+  "mapCardCleaning": "Pulizia in corso",
+  "mapCardEvent": "Evento",
+  "mapCardEventOn": "Evento {day}",
+  "@mapCardEventOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "mapCardCleaned": "Pulita",
+  "mapCardGone": "Sparita",
+  "mapCardDistance": "a {distance}",
+  "@mapCardDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "mapGpsUnavailableError": "GPS non disponibile: {error}",
+  "@mapGpsUnavailableError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mapNoMapsTitle": "Google Maps è disponibile su Android, iOS e web.",
+  "mapNoMapsMessage": "Esegui l'app su emulatore/dispositivo o Chrome per vedere la mappa.",
+  "mapReportsUnavailable": "Segnalazioni non disponibili",
+  "mapCheckConnection": "Controlla la connessione e riprova.",
+  "mapReportCount": "{count, plural, =1{1 segnalazione} other{{count} segnalazioni}}",
+  "@mapReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapSubtitleRecent": "{countLabel} recenti · posizione non disponibile",
+  "@mapSubtitleRecent": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "mapSubtitleWithin": "{countLabel} entro {km} km",
+  "@mapSubtitleWithin": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapEmptyFiltered": "Nessuna segnalazione con questi filtri.",
+  "mapEmptyRadius": "Nessuna segnalazione entro {km} km.\nProva ad allargare il raggio.",
+  "@mapEmptyRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapEmptyRadiusFiltered": "Nessuna segnalazione entro {km} km con questi filtri.\nProva ad allargare il raggio o a scegliere altri stati.",
+  "@mapEmptyRadiusFiltered": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapSatelliteView": "Vista satellite",
+  "mapMapView": "Vista mappa",
+  "mapCenterOnMe": "Centra sulla mia posizione",
+  "mapRecentReports": "Segnalazioni recenti",
+  "mapNearYou": "Vicino a te",
+  "mapAllReports": "Tutte le segnalazioni",
+  "mapSeeAll": "Vedi tutte",
+  "mapEmptyTitle": "Niente da queste parti",
+  "mapNudgeTitle": "{count, plural, =1{1 punto da pulire qui vicino.} other{{count} punti da pulire qui vicino.}}",
+  "@mapNudgeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNudgeSemantics": "Ogni pulizia vale {points} punti, in tutto {total}.",
+  "@mapNudgeSemantics": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNudgeWorth": "Ogni pulizia vale {points} punti.",
+  "@mapNudgeWorth": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "mapFilterAllStatuses": "Tutti gli stati",
+  "mapFilterStatusCount": "{count} stati",
+  "@mapFilterStatusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapRadiusTooltip": "Raggio di ricerca",
+  "mapRadiusWithin": "Entro {km} km",
+  "@mapRadiusWithin": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapRadiusKm": "{km} km",
+  "@mapRadiusKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "mapRadius": "Raggio",
+  "mapFilterShowAll": "Mostra tutti",
+  "mapFilterSemantics": "Filtra per stato: {label}",
+  "@mapFilterSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mapReportTitle": "Segnala",
+  "mapReadyCount": "{ready} di 3 pronti",
+  "@mapReadyCount": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      }
+    }
+  },
+  "mapStepPhoto": "Foto",
+  "mapStepPosition": "Posizione",
+  "mapStepSize": "Quantità",
+  "mapStepDone": "fatto",
+  "mapStepTodo": "da fare",
+  "mapHowMuch": "Quanto ce n'è?",
+  "mapWhatTrash": "Che rifiuti hai trovato?",
+  "mapWhereIsIt": "Dove si trova?",
+  "mapParkingNearby": "Parcheggio vicino?",
+  "mapDescription": "Descrizione",
+  "mapDescriptionHint": "Es. sacchi neri a bordo strada, vicino al parcheggio",
+  "mapExtrasTitle": "Info aggiuntive",
+  "mapExtrasEmpty": "Tipo, luogo, parcheggio, descrizione",
+  "mapExtrasFilled": "{count, plural, =1{1 compilata su 4} other{{count} compilate su 4}}",
+  "@mapExtrasFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDuplicateTitle": "Forse è già stato segnalato",
+  "mapDuplicateBody": "A {meters} m da qui c'è già una segnalazione ancora da pulire:",
+  "@mapDuplicateBody": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDuplicateOthers": "(e altre {count} vicine)",
+  "@mapDuplicateOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDuplicateHint": "Se è lo stesso rifiuto, aprila invece di crearne una nuova.",
+  "mapDuplicateSendAnyway": "È un altro, invia",
+  "mapDuplicateOpen": "Apri quella",
+  "mapPhotoAttached": "Foto allegata alla segnalazione.",
+  "mapPhotoPickError": "Impossibile selezionare la foto.",
+  "mapGpsAcquired": "Posizione GPS acquisita.",
+  "mapLocationError": "Impossibile ottenere la posizione attuale del dispositivo.",
+  "mapPhotoAttachedLabel": "Foto allegata",
+  "mapChangePhoto": "Cambia foto",
+  "mapAddPhotoLabel": "Aggiungi una foto dei rifiuti",
+  "mapTakeOrChoosePhoto": "Scatta o scegli una foto",
+  "mapPhotoPrivacyHint": "Inquadra solo i rifiuti: niente volti né targhe.",
+  "mapGpsResolving": "Recupero posizione…",
+  "mapGpsUnavailable": "Posizione non disponibile",
+  "mapGpsWait": "Attendi qualche secondo",
+  "mapGpsTapToRetry": "Tocca il mirino per riprovare",
+  "mapGpsAccuracy": "GPS, precisione {meters} m",
+  "@mapGpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "mapGpsRefresh": "Aggiorna posizione",
+  "mapNearbyAlready": "C'è già una segnalazione a {meters} m.",
+  "@mapNearbyAlready": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNearbyPending": "È in attesa di approvazione: se sono gli stessi rifiuti, non serve inviarne un'altra.",
+  "mapNearbyConfirm": "Se sono gli stessi rifiuti, confermala: vale comunque {points} punto.",
+  "@mapNearbyConfirm": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "mapViewReport": "Vedi segnalazione",
+  "mapSending": "Invio in corso…",
+  "mapSendReport": "Invia segnalazione",
+  "mapPointsBadge": "+{points} pt",
+  "@mapPointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTakePhoto": "Scatta foto",
+  "mapChooseFromGallery": "Scegli dalla galleria",
+  "mapSubmitted": "Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.",
+  "mapSubmitFailed": "Invio segnalazione non riuscito.",
+  "mapBackendUnavailable": "Backend non disponibile: verifica Firebase e riprova.",
+  "mapErrorPhotoMissing": "Aggiungi una foto dei rifiuti.",
+  "mapErrorLocationMissing": "Posizione non disponibile: attiva il GPS e riprova.",
+  "mapErrorSizeMissing": "Indica quanti rifiuti ci sono.",
+  "mapErrorInvalidPhoto": "Foto non valida o danneggiata. Scegline un'altra.",
+  "mapErrorLocationServicesOff": "Servizi di localizzazione disattivati sul dispositivo.",
+  "mapErrorLocationDenied": "Permesso posizione negato.",
+  "mapGateOffBadge": "Posizione disattivata",
+  "mapGateOffTitle": "Attiva la posizione",
+  "mapGateOffMessage": "Ci serve per mostrarti i rifiuti vicino a te e per registrare dove si trovano quelli che segnali.",
+  "mapGateOpenSettings": "Apri le impostazioni",
+  "mapGateDeniedBadge": "Permesso mancante",
+  "mapGateDeniedTitle": "Consenti la posizione",
+  "mapGateDeniedMessage": "Per segnalare rifiuti e vedere quelli vicino a te, Trashpotting ha bisogno del permesso di accedere alla tua posizione.",
+  "mapGateDeniedAction": "Consenti accesso",
+  "mapGateForeverBadge": "Permesso negato",
+  "mapGateForeverTitle": "Riattiva il permesso",
+  "mapGateForeverMessage": "Nelle impostazioni dell'app vai su Autorizzazioni → Posizione e scegli \"Consenti solo mentre usi l'app\".",
+  "mapGatePrivacyNote": "La usiamo solo mentre usi l'app. Gli altri non vedono mai dove sei.",
+  "mapGateSignOut": "Esci dall'account",
+  "profileLogoutDone": "Logout effettuato.",
+  "profileLogoutFailed": "Logout non riuscito.",
+  "profilePhotoUpdated": "Foto profilo aggiornata.",
+  "profilePhotoNotUpdated": "Foto non aggiornata.",
+  "profileUser": "Utente",
+  "profileGuest": "Ospite",
+  "profileTitle": "Profilo",
+  "profileSettings": "Impostazioni",
+  "profileEmailVerified": "Email verificata",
+  "profileAdminBadge": "Admin",
+  "profileSignInHint": "Accedi per salvare segnalazioni e notifiche.",
+  "profileFirebaseOff": "Firebase non attivo: vedi strumenti debug.",
+  "profileMyReports": "Le mie segnalazioni",
+  "profileAdmin": "Amministrazione",
+  "profileInstallApp": "Installa l'app",
+  "profileInstallAppSubtitle": "Sulla schermata Home del telefono",
+  "profileHelp": "Aiuto e feedback",
+  "profileLogout": "Logout",
+  "profileChangePhoto": "Cambia foto profilo",
+  "profileFirstStepsTitle": "Inizia a fare la differenza",
+  "profileFirstStepsSubtitle": "Completa i primi passi e scala la classifica.",
+  "profileStepVerifyEmail": "Verifica la tua email",
+  "profileStepAccountActive": "Account attivo",
+  "profileStepOpenLink": "Apri il link che ti abbiamo inviato",
+  "profileStepFirstReport": "Fai la prima segnalazione",
+  "profileStepFirstReportSubtitle": "Una foto e la posizione, 10 secondi",
+  "profileStepFirstCleanup": "Completa la prima pulizia",
+  "profileStepFirstCleanupSubtitle": "Prendila in carico dalla mappa",
+  "profileReportNow": "Segnala ora",
+  "profileStepDoneSemantics": "{title}: fatto",
+  "@profileStepDoneSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepTodoSemantics": "{title}: da fare",
+  "@profileStepTodoSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepDone": "Fatto",
+  "profilePointsBadge": "+{points} pt",
+  "@profilePointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "profileContribution": "Il tuo contributo",
+  "profileStatReports": "{count, plural, =1{segnalazione} other{segnalazioni}}",
+  "@profileStatReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatCleanups": "{count, plural, =1{pulizia} other{pulizie}}",
+  "@profileStatCleanups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatPoints": "punti",
+  "profileStatsUnavailable": "Statistiche non disponibili",
+  "profileLbYou": "Tu",
+  "profileLbYouLower": "tu",
+  "profileLbYouName": "Tu, {name}",
+  "@profileLbYouName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbUnavailable": "Classifica non disponibile",
+  "profileLbUnavailableLater": "Classifica non disponibile. Riprova più tardi.",
+  "profileCheckConnection": "Controlla la connessione e riprova.",
+  "profileLbBeFirst": "Sii il primo a segnalare!",
+  "profileLbPodiumOpen": "C'è ancora posto sul podio!",
+  "profileLbPodiumFull": "Il podio è al completo!",
+  "profileLbUpdatesEachReport": "La classifica si aggiorna a ogni segnalazione.",
+  "profileLbJoinHint": "Segnala o pulisci una zona per entrare in classifica.",
+  "profileLbNoOthers": "Non ci sono ancora altri utenti in classifica.",
+  "profileLbLeading": "Sei in testa, continua così!",
+  "profileLbFirstReportHint": "Fai la prima segnalazione per entrare in classifica",
+  "profileLbKeepGoing": "Continua così!",
+  "profileLbClimbOneReport": "1 segnalazione e superi {name}",
+  "@profileLbClimbOneReport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbClimbOneCleanup": "1 pulizia e superi {name}",
+  "@profileLbClimbOneCleanup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbClimbPoints": "{missing} punti e superi {name}",
+  "@profileLbClimbPoints": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbTitle": "Classifica",
+  "profileLbSubtitle": "Chi ha fatto di più per il territorio",
+  "profileLbRankSemantics": "{rank}° posto, {name}, {points} punti",
+  "@profileLbRankSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbReports": "{count, plural, =1{1 segnalazione} other{{count} segnalazioni}}",
+  "@profileLbReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbPointsUnit": "punti",
+  "profileLbRankShort": "{rank}°",
+  "@profileLbRankShort": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbPtUnit": " pt",
+  "profileLbMyPosition": "La tua posizione: {rank}°, {points} punti. {hint}",
+  "@profileLbMyPosition": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      },
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSettingsNotifications": "Notifiche",
+  "profileSettingsNearby": "Segnalazioni vicino a me",
+  "profileSettingsNearbySubtitle": "Al massimo una al giorno, entro 5 km dall'ultima posizione in cui hai aperto l'app.",
+  "profileSettingsNotificationsNote": "Ricevi sempre le notifiche quando una tua segnalazione viene ripulita e il giorno prima degli eventi a cui partecipi. Puoi disattivare tutte le notifiche dalle impostazioni di Android.",
+  "profileThemeSection": "Aspetto",
+  "profileThemeLight": "Chiaro",
+  "profileThemeDark": "Scuro",
+  "profileThemeSystem": "Automatico (di sistema)",
+  "profileAccountDeleted": "Account eliminato.",
+  "profileAccountDeleteFailed": "Eliminazione account non riuscita.",
+  "profileAccountSection": "Account",
+  "profileDeleteAccount": "Elimina account",
+  "profileDeleteAccountSubtitle": "Elimina definitivamente il tuo account",
+  "profileDeleteAccountBody": "Questa azione è irreversibile.\n\nIl tuo account e il tuo posto in classifica verranno eliminati. Le tue segnalazioni rimarranno sulla mappa in forma anonima.\n\nInserisci la password per confermare.",
+  "profilePassword": "Password",
+  "profileShowPassword": "Mostra password",
+  "profileHidePassword": "Nascondi password",
+  "profileFaqVerifyQ": "Come funziona la verifica di una segnalazione?",
+  "profileFaqVerifyA": "Ogni nuova segnalazione compare subito sulla mappa come \"Segnalata\". Chi passa vicino può confermare che il rifiuto è ancora lì (diventa \"Aperta\") o indicare che non c'è più.",
+  "profileFaqStatesQ": "Cosa significano gli stati di una segnalazione?",
+  "profileFaqStatesA": "\"Segnalata\": appena inviata. \"Aperta\": almeno una persona sul posto ha confermato che il rifiuto c'è ancora. \"In corso\": qualcuno se ne sta occupando o ha organizzato un evento. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c'è più, la segnalazione sparisce dalla mappa.",
+  "profileFaqPointsQ": "Come guadagno punti in classifica?",
+  "profileFaqPointsA": "Segnalazione inviata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.",
+  "profileFaqDeleteQ": "Posso eliminare una mia segnalazione?",
+  "profileFaqDeleteA": "Non direttamente dall'app: eliminando il tuo account, le segnalazioni restano sulla mappa in forma anonima.",
+  "profileFeedbackSubject": "Feedback Trashpotting",
+  "profileFeedbackBody": "\n\n---\nVersione app: {version}\nID utente: {uid}",
+  "@profileFeedbackBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoMailApp": "Nessuna app di posta trovata. Scrivici a {email}",
+  "@profileNoMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFaqSection": "Domande frequenti",
+  "profileContactsSection": "Contatti e documenti",
+  "profileWriteToUs": "Scrivici",
+  "profileWriteToUsSubtitle": "Dubbi, problemi o idee",
+  "profilePrivacyPolicy": "Informativa privacy",
+  "profileTerms": "Termini d'uso",
+  "adminTitle": "Amministrazione",
+  "adminNewReports": "Nuove segnalazioni",
+  "adminToApprove": "Da approvare",
+  "adminToApproveSubtitle": "Foto e dettagli da controllare",
+  "adminPendingCount": "{count, plural, =0{Nessuna in attesa} =1{1 in attesa} other{{count} in attesa}}",
+  "@adminPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminLists": "Elenchi",
+  "adminAllTrashpots": "Tutti i trashpot",
+  "adminAllTrashpotsSubtitle": "Dal più recente, con filtri per stato",
+  "adminUsers": "Utenti",
+  "adminUsersSubtitle": "Email, punti, segnalazioni, blocco",
+  "adminModeration": "Moderazione",
+  "adminModerationTile": "Contenuti e utenti bloccati",
+  "adminModerationTileSubtitle": "Segnalati dagli utenti, spariti, bloccati",
+  "adminPushOn": "Notifiche attive su questo dispositivo.",
+  "adminPushBlocked": "Il browser ha bloccato le notifiche: riattivale dalle impostazioni del sito.",
+  "adminPushUnavailable": "Notifiche non disponibili qui. Su iPhone aggiungi prima l'app alla schermata Home.",
+  "adminPushTile": "Avvisi su questo dispositivo",
+  "adminPushChecking": "Controllo in corso…",
+  "adminPushTileOn": "Attivi: ti avvisiamo a ogni nuova segnalazione",
+  "adminPushTileBlocked": "Bloccati dal browser: riattivali dal sito",
+  "adminPushTileOff": "Tocca per ricevere un avviso a ogni segnalazione",
+  "adminPushTileUnsupported": "Non disponibili in questo browser",
+  "adminQueueUnavailable": "Coda non disponibile",
+  "adminNothingToApprove": "Niente da approvare",
+  "adminNothingToApproveMessage": "Le nuove segnalazioni compaiono qui.",
+  "adminDeletedAccount": "account eliminato",
+  "adminAuthor": "Autore: {name}",
+  "@adminAuthor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReject": "Rifiuta",
+  "adminApprove": "Approva",
+  "adminNoUsers": "Nessun utente",
+  "adminNoUsersMessage": "Gli iscritti compaiono qui.",
+  "adminUserUnblocked": "{name} sbloccato.",
+  "@adminUserUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserJoined": "Iscritto il {date}",
+  "@adminUserJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserLastSignIn": "ultimo accesso {date}",
+  "@adminUserLastSignIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePointsShort": "{points} pt",
+  "@profilePointsShort": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "adminEmailToVerify": "Email da verificare",
+  "adminBlocked": "Bloccato",
+  "adminUnblock": "Sblocca",
+  "adminBlock": "Blocca",
+  "adminFilterAll": "Tutte",
+  "adminFilterPending": "In approvazione",
+  "adminFilterToClean": "Da pulire",
+  "adminFilterInProgress": "In corso",
+  "adminFilterEvent": "Evento",
+  "adminFilterCleaned": "Pulite",
+  "adminFilterGone": "Sparite",
+  "adminNoReports": "Nessuna segnalazione",
+  "adminNoReportsForFilter": "Con questo filtro non c'è niente.",
+  "adminTabFlagged": "Segnalati",
+  "adminTabGone": "Sparite",
+  "adminTabBlocked": "Bloccati",
+  "adminLoadReportsError": "Impossibile caricare le segnalazioni.",
+  "adminNoFlags": "Nessun contenuto da controllare.",
+  "adminReportAlreadyRemoved": "Segnalazione già rimossa",
+  "adminOpen": "Apri",
+  "adminFlagsArchived": "Segnalazioni archiviate.",
+  "adminArchive": "Archivia",
+  "adminIgnore": "Ignora",
+  "adminRemove": "Rimuovi",
+  "adminBlockAuthor": "Blocca autore",
+  "adminNoGone": "Nessuna segnalazione sparita.",
+  "adminGoneVotes": "{gone} \"non c'è più\" · {confirmations} conferme",
+  "@adminGoneVotes": {
+    "placeholders": {
+      "gone": {
+        "type": "int"
+      },
+      "confirmations": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReportRestored": "Segnalazione rimessa sulla mappa.",
+  "adminRestore": "Ripristina",
+  "adminLoadBlockedError": "Impossibile caricare gli utenti bloccati.",
+  "adminNoBlocked": "Nessun utente bloccato.",
+  "adminBlockedOn": "Bloccato il {date}",
+  "@adminBlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFlagReasonInappropriate": "Foto o testo inappropriati",
+  "adminFlagReasonSpam": "Spam o segnalazione falsa",
+  "adminReasonRecognizable": "Persone o targhe riconoscibili",
+  "adminFlagReasonPersonalData": "Altri dati personali visibili",
+  "adminFlagReasonOther": "Altro",
+  "adminRemoveReportTitle": "Rimuovere la segnalazione?",
+  "adminRemoveReportMessage": "Sparirà dalla mappa per tutti e le sue foto verranno eliminate. Una copia resta nell'archivio di moderazione.",
+  "adminReportRemoved": "Segnalazione rimossa.",
+  "adminCantBlockSelf": "Non puoi bloccare il tuo account.",
+  "adminBlockAuthorTitle": "Bloccare l'autore?",
+  "adminBlockAuthorMessage": "Non potrà più pubblicare segnalazioni, partecipare alle pulizie né guadagnare punti. Puoi sbloccarlo in qualsiasi momento da Amministrazione → Moderazione → Bloccati.",
+  "adminUserBlocked": "Utente bloccato.",
+  "adminAlreadyFlagged": "Hai già segnalato questo contenuto. Grazie!",
+  "adminFlagSent": "Grazie, un moderatore controllerà il contenuto.",
+  "adminFlagTitle": "Segnala contenuto",
+  "adminFlagDetails": "Dettagli (facoltativo)",
+  "adminSend": "Invia",
+  "adminRejectReasonNoTrash": "La foto non mostra rifiuti",
+  "adminRejectReasonUnsuitable": "Foto inadatta",
+  "adminRejectReasonDuplicate": "Segnalazione doppia",
+  "adminReportApproved": "Segnalazione approvata: ora la vedono tutti.",
+  "adminReportRejected": "Segnalazione rifiutata.",
+  "adminRejectTitle": "Rifiutare la segnalazione?",
+  "adminRejectMessage": "Verrà eliminata con la foto. L'autore riceverà una notifica con il motivo.",
+  "profileOperationFailed": "Operazione non riuscita.",
+  "profileListUnavailable": "Elenco non disponibile",
+  "profileLoadMore": "Carica altri",
+  "profileLoadingInProgress": "Caricamento in corso",
+  "profileButtonBusy": "{label}, in corso",
+  "@profileButtonBusy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
 }

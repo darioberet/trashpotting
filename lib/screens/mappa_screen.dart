@@ -12,6 +12,7 @@ import '../core/geo_utils.dart';
 import '../core/map_style.dart';
 import '../core/marker_clustering.dart';
 import '../core/marker_icons.dart';
+import '../l10n/l10n.dart';
 import '../maps_android_init.dart';
 import '../models/report_filter.dart';
 import '../models/trashpot_report.dart';
@@ -308,7 +309,9 @@ class _MappaScreenState extends State<MappaScreen> {
             onTap: () => _openReportDetails(r.id),
             infoWindow: InfoWindow(
               title: r.title,
-              snippet: r.pendingApproval ? 'In approvazione' : r.status.label,
+              snippet: r.pendingApproval
+                  ? context.l10n.mapCardPending
+                  : r.status.label,
             ),
           ),
         );
@@ -354,9 +357,9 @@ class _MappaScreenState extends State<MappaScreen> {
       await c.animateCamera(CameraUpdate.newLatLngZoom(pos, 16));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('GPS non disponibile: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.mapGpsUnavailableError('$e'))),
+      );
     } finally {
       if (mounted) setState(() => _resolvingGps = false);
     }
@@ -424,13 +427,13 @@ class _MappaScreenState extends State<MappaScreen> {
               Icon(AppIcons.map, size: 64, color: AppColors.greenBrand),
               const SizedBox(height: 16),
               Text(
-                'Google Maps è disponibile su Android, iOS e web.',
+                context.l10n.mapNoMapsTitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                'Esegui l\'app su emulatore/dispositivo o Chrome per vedere la mappa.',
+                context.l10n.mapNoMapsMessage,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: context.palette.textSecondary,
@@ -453,9 +456,9 @@ class _MappaScreenState extends State<MappaScreen> {
           return SafeArea(
             child: StateMessage(
               icon: AppIcons.offline,
-              title: 'Segnalazioni non disponibili',
-              message: 'Controlla la connessione e riprova.',
-              actionLabel: 'Riprova',
+              title: context.l10n.mapReportsUnavailable,
+              message: context.l10n.mapCheckConnection,
+              actionLabel: context.l10n.commonRetry,
               actionIcon: AppIcons.refresh,
               onAction: _retryReports,
             ),
@@ -482,21 +485,18 @@ class _MappaScreenState extends State<MappaScreen> {
           final g = ReportStatusGroup.of(r.status);
           if (g != null) counts[g] = (counts[g] ?? 0) + 1;
         }
-        final countLabel = reports.length == 1
-            ? '1 segnalazione'
-            : '${reports.length} segnalazioni';
+        final l = context.l10n;
+        final countLabel = l.mapReportCount(reports.length);
         final subtitle = userPos == null
-            ? '$countLabel recenti · posizione non disponibile'
-            : '$countLabel entro $_radiusKm km';
+            ? l.mapSubtitleRecent(countLabel)
+            : l.mapSubtitleWithin(countLabel, _radiusKm);
         final allStatuses =
             _statusGroups.length == ReportStatusGroup.values.length;
         final emptyMessage = userPos == null
-            ? 'Nessuna segnalazione con questi filtri.'
+            ? l.mapEmptyFiltered
             : allStatuses
-            ? 'Nessuna segnalazione entro $_radiusKm km.\n'
-                  'Prova ad allargare il raggio.'
-            : 'Nessuna segnalazione entro $_radiusKm km con questi filtri.\n'
-                  'Prova ad allargare il raggio o a scegliere altri stati.';
+            ? l.mapEmptyRadius(_radiusKm)
+            : l.mapEmptyRadiusFiltered(_radiusKm);
 
         // Il clustering dipende dallo zoom corrente (distanza in pixel),
         // quindi va ricalcolato quando cambia la lista segnalazioni — non
@@ -617,7 +617,7 @@ class _MappaScreenState extends State<MappaScreen> {
                   right: 16,
                   top: topInset + 12,
                   child: TabHeader(
-                    title: 'Mappa',
+                    title: context.l10n.mapNavMap,
                     actions: [
                       PointsPill(onTap: () => context.go(AppRoutes.classifica)),
                       const NotificationsBell(),
@@ -635,8 +635,8 @@ class _MappaScreenState extends State<MappaScreen> {
                       HeaderCircleButton(
                         icon: AppIcons.layers,
                         tooltip: _mapType == MapType.normal
-                            ? 'Vista satellite'
-                            : 'Vista mappa',
+                            ? context.l10n.mapSatelliteView
+                            : context.l10n.mapMapView,
                         onPressed: _toggleMapType,
                       ),
                       const SizedBox(height: 10),
@@ -655,7 +655,7 @@ class _MappaScreenState extends State<MappaScreen> {
                             )
                           : HeaderCircleButton(
                               icon: AppIcons.myLocation,
-                              tooltip: 'Centra sulla mia posizione',
+                              tooltip: context.l10n.mapCenterOnMe,
                               onPressed: _goToCurrentGpsPosition,
                             ),
                     ],
@@ -670,8 +670,8 @@ class _MappaScreenState extends State<MappaScreen> {
                   child: _ReportListPanel(
                     reports: reports,
                     title: userPos == null
-                        ? 'Segnalazioni recenti'
-                        : 'Vicino a te',
+                        ? context.l10n.mapRecentReports
+                        : context.l10n.mapNearYou,
                     subtitle: subtitle,
                     emptyMessage: emptyMessage,
                     filters: _ReportFiltersBar(
@@ -752,12 +752,12 @@ class _ReportListPanel extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Tutte le segnalazioni',
+                      context.l10n.mapAllReports,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Chiudi',
+                    tooltip: context.l10n.commonClose,
                     icon: const Icon(AppIcons.close),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
@@ -844,12 +844,12 @@ class _ReportListPanel extends StatelessWidget {
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.only(left: 12, right: 4),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Vedi tutte'),
-                        SizedBox(width: 2),
-                        Icon(AppIcons.chevronRight, size: 18),
+                        Text(context.l10n.mapSeeAll),
+                        const SizedBox(width: 2),
+                        const Icon(AppIcons.chevronRight, size: 18),
                       ],
                     ),
                   ),
@@ -866,7 +866,7 @@ class _ReportListPanel extends StatelessWidget {
                 : reports.isEmpty
                 // Solo testo: il pannello è basso e i filtri sono appena sopra.
                 ? StateMessage(
-                    title: 'Niente da queste parti',
+                    title: context.l10n.mapEmptyTitle,
                     message: emptyMessage,
                     padding: const EdgeInsets.fromLTRB(32, 12, 32, 24),
                   )
@@ -902,13 +902,11 @@ class _CleanupNudge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = count == 1
-        ? '1 punto da pulire qui vicino.'
-        : '$count punti da pulire qui vicino.';
+    final l = context.l10n;
+    final title = l.mapNudgeTitle(count);
     return Semantics(
       label:
-          '$title Ogni pulizia vale $pointsPerCleanup punti, '
-          'in tutto ${count * pointsPerCleanup}.',
+          '$title ${l.mapNudgeSemantics(pointsPerCleanup, count * pointsPerCleanup)}',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -945,9 +943,9 @@ class _CleanupNudge extends StatelessWidget {
                       text: '$title\n',
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
-                    const TextSpan(
-                      text: 'Ogni pulizia vale $pointsPerCleanup punti.',
-                      style: TextStyle(color: AppColors.mintText),
+                    TextSpan(
+                      text: l.mapNudgeWorth(pointsPerCleanup),
+                      style: const TextStyle(color: AppColors.mintText),
                     ),
                   ],
                 ),
@@ -994,12 +992,12 @@ class _ReportFiltersBar extends StatelessWidget {
 
   bool get _all => statusGroups.length == ReportStatusGroup.values.length;
 
-  String get _statusLabel {
-    if (_all) return 'Tutti gli stati';
+  String _statusLabel(BuildContext context) {
+    if (_all) return context.l10n.mapFilterAllStatuses;
     final selected = ReportStatusGroup.values.where(statusGroups.contains);
     return selected.length == 1
         ? selected.first.label
-        : '${selected.length} stati';
+        : context.l10n.mapFilterStatusCount(selected.length);
   }
 
   /// Aggiunge o toglie uno stato; togliendo l'ultimo si torna a "tutti".
@@ -1020,7 +1018,7 @@ class _ReportFiltersBar extends StatelessWidget {
         children: [
           PopupMenuButton<int>(
             enabled: radiusEnabled,
-            tooltip: 'Raggio di ricerca',
+            tooltip: context.l10n.mapRadiusTooltip,
             initialValue: radiusKm,
             onSelected: onRadiusChanged,
             itemBuilder: (_) => [
@@ -1028,15 +1026,17 @@ class _ReportFiltersBar extends StatelessWidget {
                 CheckedPopupMenuItem(
                   value: km,
                   checked: km == radiusKm,
-                  child: Text('Entro $km km'),
+                  child: Text(context.l10n.mapRadiusWithin(km)),
                 ),
             ],
             // Il tap lo gestisce il PopupMenuButton, la pillola è solo aspetto.
             child: IgnorePointer(
               child: _DropdownPill(
                 icon: AppIcons.radius,
-                label: radiusEnabled ? '$radiusKm km' : 'Raggio',
-                semanticsLabel: 'Raggio di ricerca',
+                label: radiusEnabled
+                    ? context.l10n.mapRadiusKm(radiusKm)
+                    : context.l10n.mapRadius,
+                semanticsLabel: context.l10n.mapRadiusTooltip,
               ),
             ),
           ),
@@ -1093,12 +1093,12 @@ class _ReportFiltersBar extends StatelessWidget {
                           onStatusChanged(ReportStatusGroup.values.toSet());
                         },
                   leadingIcon: const Icon(AppIcons.check, size: 18),
-                  child: const Text('Mostra tutti'),
+                  child: Text(context.l10n.mapFilterShowAll),
                 ),
               ],
               builder: (context, controller, _) => Semantics(
                 button: true,
-                label: 'Filtra per stato: $_statusLabel',
+                label: context.l10n.mapFilterSemantics(_statusLabel(context)),
                 excludeSemantics: true,
                 child: GestureDetector(
                   onTap: () => controller.isOpen
@@ -1106,7 +1106,7 @@ class _ReportFiltersBar extends StatelessWidget {
                       : controller.open(),
                   child: _DropdownPill(
                     icon: AppIcons.filter,
-                    label: _statusLabel,
+                    label: _statusLabel(context),
                     highlighted: !_all,
                   ),
                 ),

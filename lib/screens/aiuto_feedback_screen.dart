@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/legal.dart';
+import '../l10n/l10n.dart';
 import '../state/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -13,40 +14,20 @@ import '../widgets/tab_header.dart';
 class AiutoFeedbackScreen extends StatelessWidget {
   const AiutoFeedbackScreen({super.key});
 
-  static const _faqs = [
-    (
-      question: 'Come funziona la verifica di una segnalazione?',
-      answer:
-          'Ogni nuova segnalazione compare subito sulla mappa come "Segnalata". '
-          'Chi passa vicino può confermare che il rifiuto è ancora lì (diventa '
-          '"Aperta") o indicare che non c\'è più.',
-    ),
-    (
-      question: 'Cosa significano gli stati di una segnalazione?',
-      answer:
-          '"Segnalata": appena inviata. "Aperta": almeno una persona sul posto '
-          'ha confermato che il rifiuto c\'è ancora. "In corso": qualcuno se ne '
-          'sta occupando o ha organizzato un evento. "Ripulita": rimossa, con la '
-          'foto finale. Se più persone indicano che non c\'è più, la '
-          'segnalazione sparisce dalla mappa.',
-    ),
-    (
-      question: 'Come guadagno punti in classifica?',
-      answer:
-          'Segnalazione inviata: 1 punto. Pulizia completata (con la foto finale): 2 punti. '
-          'Rispondere a "È ancora lì?" su una segnalazione vicina: 1 punto.',
-    ),
-    (
-      question: 'Posso eliminare una mia segnalazione?',
-      answer:
-          'Non direttamente dall\'app: eliminando il tuo account, le segnalazioni restano sulla mappa in forma anonima.',
-    ),
+  static List<({String question, String answer})> _faqs(
+    AppLocalizations l10n,
+  ) => [
+    (question: l10n.profileFaqVerifyQ, answer: l10n.profileFaqVerifyA),
+    (question: l10n.profileFaqStatesQ, answer: l10n.profileFaqStatesA),
+    (question: l10n.profileFaqPointsQ, answer: l10n.profileFaqPointsA),
+    (question: l10n.profileFaqDeleteQ, answer: l10n.profileFaqDeleteA),
   ];
 
   static const _feedbackEmail = 'dario.berettini.eco@gmail.com';
 
   Future<void> _writeToUs(BuildContext context) async {
     final session = AppSessionScope.of(context);
+    final l10n = context.l10n;
     final info = await PackageInfo.fromPlatform();
     final uri = Uri(
       scheme: 'mailto',
@@ -54,17 +35,16 @@ class AiutoFeedbackScreen extends StatelessWidget {
       // `query` invece di `queryParameters`: quest'ultimo codifica gli spazi
       // come "+", che molte app di posta mostrano letteralmente.
       query: _encodeQuery({
-        'subject': 'Feedback Trashpotting',
-        'body':
-            '\n\n---\nVersione app: ${info.version} (${info.buildNumber})\n'
-            'ID utente: ${session.currentUserId ?? '-'}',
+        'subject': l10n.profileFeedbackSubject,
+        'body': l10n.profileFeedbackBody(
+          '${info.version} (${info.buildNumber})',
+          session.currentUserId ?? '-',
+        ),
       }),
     );
     final opened = await launchUrl(uri);
     if (!opened) {
-      session.publishInfo(
-        'Nessuna app di posta trovata. Scrivici a $_feedbackEmail',
-      );
+      session.publishInfo(l10n.profileNoMailApp(_feedbackEmail));
     }
   }
 
@@ -74,6 +54,7 @@ class AiutoFeedbackScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -84,7 +65,7 @@ class AiutoFeedbackScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Aiuto e feedback'),
+              BackHeader(title: l10n.profileHelp),
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
@@ -94,33 +75,33 @@ class AiutoFeedbackScreen extends StatelessWidget {
                     24 + MediaQuery.of(context).padding.bottom,
                   ),
                   children: [
-                    const SectionLabel('Domande frequenti'),
-                    for (final faq in _faqs) ...[
+                    SectionLabel(l10n.profileFaqSection),
+                    for (final faq in _faqs(l10n)) ...[
                       _FaqCard(question: faq.question, answer: faq.answer),
                       const SizedBox(height: 10),
                     ],
                     const SizedBox(height: 14),
-                    const SectionLabel('Contatti e documenti'),
+                    SectionLabel(l10n.profileContactsSection),
                     MenuCard(
                       children: [
                         MenuTile(
                           icon: AppIcons.email,
-                          label: 'Scrivici',
-                          subtitle: 'Dubbi, problemi o idee',
+                          label: l10n.profileWriteToUs,
+                          subtitle: l10n.profileWriteToUsSubtitle,
                           bg: AppColors.purpleLight,
                           fg: AppColors.purpleDark,
                           onTap: () => _writeToUs(context),
                         ),
                         MenuTile(
                           icon: AppIcons.shield,
-                          label: 'Informativa privacy',
+                          label: l10n.profilePrivacyPolicy,
                           bg: AppColors.greenLight,
                           fg: AppColors.greenDark,
                           onTap: () => LegalLinks.open(LegalLinks.privacy),
                         ),
                         MenuTile(
                           icon: AppIcons.document,
-                          label: 'Termini d\'uso',
+                          label: l10n.profileTerms,
                           bg: AppColors.greenLight,
                           fg: AppColors.greenDark,
                           onTap: () => LegalLinks.open(LegalLinks.terms),

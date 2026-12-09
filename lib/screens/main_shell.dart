@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../routes.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import 'classifica_screen.dart';
 import 'mappa_screen.dart';
@@ -66,7 +67,7 @@ class _MainShellState extends State<MainShell> {
         height: 80,
         child: Row(
           children: [
-            for (final (i, item) in _navItems.indexed) ...[
+            for (final (i, item) in _navItems(context).indexed) ...[
               // Segnala tra Classifica e Profilo: a destra del centro, dove
               // arriva il pollice.
               if (i == 2)
@@ -91,17 +92,23 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  static const _navItems = [
-    (icon: AppIcons.map, activeIcon: AppIcons.mapActive, label: 'Mappa'),
+  static List<({IconData icon, IconData activeIcon, String label})> _navItems(
+    BuildContext context,
+  ) => [
+    (
+      icon: AppIcons.map,
+      activeIcon: AppIcons.mapActive,
+      label: context.l10n.mapNavMap,
+    ),
     (
       icon: AppIcons.leaderboard,
       activeIcon: AppIcons.leaderboardActive,
-      label: 'Classifica',
+      label: context.l10n.mapNavLeaderboard,
     ),
     (
       icon: AppIcons.profile,
       activeIcon: AppIcons.profileActive,
-      label: 'Profilo',
+      label: context.l10n.mapNavProfile,
     ),
   ];
 
@@ -129,7 +136,7 @@ class _SegnalaNavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Segnala un trashpot, più 1 punto',
+      label: context.l10n.mapNavReportSemantics,
       excludeSemantics: true,
       child: InkResponse(
         onTap: () {
@@ -154,9 +161,9 @@ class _SegnalaNavButton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Segnala',
-              style: TextStyle(
+            Text(
+              context.l10n.mapNavReport,
+              style: const TextStyle(
                 fontSize: 11,
                 height: 15 / 11,
                 fontWeight: FontWeight.w800,

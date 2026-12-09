@@ -26,6 +26,7 @@ import '../widgets/image_source_bottom_sheet.dart';
 import '../widgets/tab_header.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// Segnala a tutto schermo, aperta dal pulsante giallo della Mappa (e dagli
 /// inviti "Fai la prima segnalazione"). Dopo l'invio torna indietro.
@@ -163,21 +164,21 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
     final choice = await showDialog<_DuplicateChoice>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Forse è già stato segnalato'),
+        title: Text(ctx.l10n.mapDuplicateTitle),
         content: Text(
-          'A $meters m da qui c\'è già una segnalazione ancora da pulire:\n\n'
+          '${ctx.l10n.mapDuplicateBody(meters)}\n\n'
           '«${closest.title}»'
-          '${nearby.length > 1 ? '\n\n(e altre ${nearby.length - 1} vicine)' : ''}'
-          '\n\nSe è lo stesso rifiuto, aprila invece di crearne una nuova.',
+          '${nearby.length > 1 ? '\n\n${ctx.l10n.mapDuplicateOthers(nearby.length - 1)}' : ''}'
+          '\n\n${ctx.l10n.mapDuplicateHint}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(_DuplicateChoice.sendAnyway),
-            child: const Text('È un altro, invia'),
+            child: Text(ctx.l10n.mapDuplicateSendAnyway),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(_DuplicateChoice.open),
-            child: const Text('Apri quella'),
+            child: Text(ctx.l10n.mapDuplicateOpen),
           ),
         ],
       ),
@@ -235,7 +236,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
       final path = await widget._mediaPickerService.pickImagePath(source);
       if (!mounted || path == null) return;
       _viewModel.setPhotoPath(path);
-      session.publishInfo('Foto allegata alla segnalazione.');
+      session.publishInfo(context.l10n.mapPhotoAttached);
 
       if (kDebugMode) {
         final estimatedBytes = await widget._imageProcessingService
@@ -251,7 +252,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Impossibile selezionare la foto.');
+      session.publishError(e, fallback: context.l10n.mapPhotoPickError);
     }
   }
 
@@ -271,6 +272,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
     }
     if (_resolvingPosition) return true;
     final session = AppSessionScope.of(context);
+    final l10n = context.l10n;
     setState(() => _resolvingPosition = true);
     try {
       final p = await widget._locationService.getCurrentPosition();
@@ -297,14 +299,11 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
         accuracy: p.accuracy,
       );
       unawaited(_loadNearby(p.latitude, p.longitude));
-      if (!silent) session.publishInfo('Posizione GPS acquisita.');
+      if (!silent) session.publishInfo(l10n.mapGpsAcquired);
       return true;
     } catch (e) {
       if (!mounted) return false;
-      session.publishError(
-        e,
-        fallback: 'Impossibile ottenere la posizione attuale del dispositivo.',
-      );
+      session.publishError(e, fallback: l10n.mapLocationError);
       return false;
     } finally {
       if (mounted) setState(() => _resolvingPosition = false);
@@ -354,7 +353,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                               children: [
                                 HeaderCircleButton(
                                   icon: AppIcons.close,
-                                  tooltip: 'Chiudi',
+                                  tooltip: context.l10n.commonClose,
                                   onPressed: () =>
                                       Navigator.of(context).maybePop(),
                                 ),
@@ -362,9 +361,9 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                                 Expanded(
                                   child: Semantics(
                                     header: true,
-                                    child: const Text(
-                                      'Segnala',
-                                      style: TextStyle(
+                                    child: Text(
+                                      context.l10n.mapReportTitle,
+                                      style: const TextStyle(
                                         fontSize: 26,
                                         height: 32 / 26,
                                         fontWeight: FontWeight.w800,
@@ -384,7 +383,7 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(
-                                    '$ready di 3 pronti',
+                                    context.l10n.mapReadyCount(ready),
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
@@ -400,21 +399,21 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                             children: [
                               Expanded(
                                 child: _StepBar(
-                                  label: 'Foto',
+                                  label: context.l10n.mapStepPhoto,
                                   done: steps.photo,
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: _StepBar(
-                                  label: 'Posizione',
+                                  label: context.l10n.mapStepPosition,
                                   done: steps.position,
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: _StepBar(
-                                  label: 'Quantità',
+                                  label: context.l10n.mapStepSize,
                                   done: steps.size,
                                 ),
                               ),
@@ -457,8 +456,8 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                           const SizedBox(height: 20),
                           Semantics(
                             header: true,
-                            child: const Text(
-                              'Quanto ce n\'è?',
+                            child: Text(
+                              context.l10n.mapHowMuch,
                               style: _sectionTitleStyle,
                             ),
                           ),
@@ -479,8 +478,8 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                             onToggle: () =>
                                 setState(() => _showExtras = !_showExtras),
                             children: [
-                              const Text(
-                                'Che rifiuti hai trovato?',
+                              Text(
+                                context.l10n.mapWhatTrash,
                                 style: _fieldTitleStyle,
                               ),
                               const SizedBox(height: 10),
@@ -489,8 +488,8 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                                 onSelected: _viewModel.setReportType,
                               ),
                               const SizedBox(height: 18),
-                              const Text(
-                                'Dove si trova?',
+                              Text(
+                                context.l10n.mapWhereIsIt,
                                 style: _fieldTitleStyle,
                               ),
                               const SizedBox(height: 10),
@@ -507,21 +506,21 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                                 onSelected: _viewModel.setPlace,
                               ),
                               const SizedBox(height: 18),
-                              const Text(
-                                'Parcheggio vicino?',
+                              Text(
+                                context.l10n.mapParkingNearby,
                                 style: _fieldTitleStyle,
                               ),
                               const SizedBox(height: 10),
                               _OptionChips<bool>(
-                                options: const [
+                                options: [
                                   (
                                     value: true,
-                                    label: 'Sì',
+                                    label: context.l10n.commonYes,
                                     icon: AppIcons.parking,
                                   ),
                                   (
                                     value: false,
-                                    label: 'No',
+                                    label: context.l10n.commonNo,
                                     icon: AppIcons.close,
                                   ),
                                 ],
@@ -537,11 +536,9 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
                                 maxLength: 300,
                                 textCapitalization:
                                     TextCapitalization.sentences,
-                                decoration: const InputDecoration(
-                                  labelText: 'Descrizione',
-                                  hintText:
-                                      'Es. sacchi neri a bordo strada, '
-                                      'vicino al parcheggio',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.mapDescription,
+                                  hintText: context.l10n.mapDescriptionHint,
                                   alignLabelWithHint: true,
                                 ),
                               ),
@@ -576,7 +573,8 @@ class _StepBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$label: ${done ? 'fatto' : 'da fare'}',
+      label:
+          '$label: ${done ? context.l10n.mapStepDone : context.l10n.mapStepTodo}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -631,7 +629,7 @@ class _PhotoUploadArea extends StatelessWidget {
     final path = photoPath;
     if (path != null) {
       return Semantics(
-        label: 'Foto allegata',
+        label: context.l10n.mapPhotoAttachedLabel,
         image: true,
         child: SizedBox(
           height: 172,
@@ -652,22 +650,22 @@ class _PhotoUploadArea extends StatelessWidget {
                     child: InkWell(
                       customBorder: const StadiumBorder(),
                       onTap: onTap,
-                      child: const SizedBox(
+                      child: SizedBox(
                         height: 40,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 AppIcons.camera,
                                 size: 18,
                                 color: AppColors.textPrimary,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
-                                'Cambia foto',
-                                style: TextStyle(
+                                context.l10n.mapChangePhoto,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -688,7 +686,7 @@ class _PhotoUploadArea extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Aggiungi una foto dei rifiuti',
+      label: context.l10n.mapAddPhotoLabel,
       button: true,
       excludeSemantics: true,
       child: Material(
@@ -728,19 +726,19 @@ class _PhotoUploadArea extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Scatta o scegli una foto',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.mapTakeOrChoosePhoto,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
-                    'Inquadra solo i rifiuti: niente volti né targhe.',
+                  Text(
+                    context.l10n.mapPhotoPrivacyHint,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -810,17 +808,17 @@ class _GpsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasPosition = latitude != null && longitude != null;
     final title = resolving
-        ? 'Recupero posizione…'
+        ? context.l10n.mapGpsResolving
         : !hasPosition
-        ? 'Posizione non disponibile'
+        ? context.l10n.mapGpsUnavailable
         : address ??
               '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}';
     final subtitle = resolving
-        ? 'Attendi qualche secondo'
+        ? context.l10n.mapGpsWait
         : !hasPosition
-        ? 'Tocca il mirino per riprovare'
+        ? context.l10n.mapGpsTapToRetry
         : accuracy != null
-        ? 'GPS, precisione ${accuracy!.round()} m'
+        ? context.l10n.mapGpsAccuracy(accuracy!.round())
         : 'GPS';
 
     return Container(
@@ -877,7 +875,7 @@ class _GpsCard extends StatelessWidget {
           ),
           if (onRefresh != null)
             IconButton(
-              tooltip: 'Aggiorna posizione',
+              tooltip: context.l10n.mapGpsRefresh,
               onPressed: resolving ? null : onRefresh,
               icon: const Icon(
                 AppIcons.myLocation,
@@ -933,16 +931,13 @@ class _NearbyNotice extends StatelessWidget {
                     ),
                     children: [
                       TextSpan(
-                        text: 'C\'è già una segnalazione a $meters m. ',
+                        text: '${context.l10n.mapNearbyAlready(meters)} ',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       TextSpan(
                         text: pending
-                            ? 'È in attesa di approvazione: se sono gli '
-                                  'stessi rifiuti, non serve inviarne '
-                                  'un\'altra.'
-                            : 'Se sono gli stessi rifiuti, confermala: vale '
-                                  'comunque $pointsPerVote punto.',
+                            ? context.l10n.mapNearbyPending
+                            : context.l10n.mapNearbyConfirm(pointsPerVote),
                       ),
                     ],
                   ),
@@ -959,7 +954,7 @@ class _NearbyNotice extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  child: const Text('Vedi segnalazione'),
+                  child: Text(context.l10n.mapViewReport),
                 ),
               ],
             ),
@@ -986,9 +981,9 @@ class _StickyBottomBar extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: AppButton(
-        label: sending ? 'Invio in corso…' : 'Invia segnalazione',
+        label: sending ? context.l10n.mapSending : context.l10n.mapSendReport,
         icon: AppIcons.send,
-        badge: sending ? null : '+$pointsPerReport pt',
+        badge: sending ? null : context.l10n.mapPointsBadge(pointsPerReport),
         loading: sending,
         onPressed: onSend,
       ),
@@ -1004,15 +999,17 @@ class _TypeSelector extends StatelessWidget {
   final String? selected;
   final void Function(String?) onSelected;
 
+  // `value` è il testo salvato su Firestore (in italiano, usato anche per
+  // l'icona): a schermo si mostra la traduzione.
   static const _types = [
     (
-      label: 'Rifiuti abbandonati',
+      value: 'Rifiuti abbandonati',
       bg: AppColors.greenLight,
       fg: AppColors.greenDark,
     ),
-    (label: 'Discarica abusiva', bg: Color(0xFFFFE7D6), fg: Color(0xFF8A3B0A)),
+    (value: 'Discarica abusiva', bg: Color(0xFFFFE7D6), fg: Color(0xFF8A3B0A)),
     (
-      label: 'Rifiuti pericolosi',
+      value: 'Rifiuti pericolosi',
       bg: AppColors.purpleLight,
       fg: AppColors.purpleDark,
     ),
@@ -1027,14 +1024,14 @@ class _TypeSelector extends StatelessWidget {
           if (i > 0) const SizedBox(width: 10),
           Expanded(
             child: _TypeTile(
-              label: t.label,
-              icon: AppIcons.forWasteType(t.label),
+              label: wasteTypeLabel(t.value),
+              icon: AppIcons.forWasteType(t.value),
               bg: t.bg,
               fg: t.fg,
-              selected: selected == t.label,
+              selected: selected == t.value,
               onTap: () {
                 HapticFeedback.selectionClick();
-                onSelected(selected == t.label ? null : t.label);
+                onSelected(selected == t.value ? null : t.value);
               },
             ),
           ),
@@ -1272,9 +1269,9 @@ class _ExtrasSection extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Info aggiuntive',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.mapExtrasTitle,
+                              style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.greenDark,
@@ -1282,10 +1279,8 @@ class _ExtrasSection extends StatelessWidget {
                             ),
                             Text(
                               filled == 0
-                                  ? 'Tipo, luogo, parcheggio, descrizione'
-                                  : filled == 1
-                                  ? '1 compilata su 4'
-                                  : '$filled compilate su 4',
+                                  ? context.l10n.mapExtrasEmpty
+                                  : context.l10n.mapExtrasFilled(filled),
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,

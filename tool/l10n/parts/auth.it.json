@@ -1,0 +1,173 @@
+{
+  "authIntro1Title": "Hai visto dei rifiuti?\nSegnalali in 10 secondi",
+  "authIntro1Body": "Una foto, la posizione e il gioco è fatto: la segnalazione compare sulla mappa per tutti.",
+  "authIntro2Title": "Ripuliamo insieme",
+  "authIntro2Body": "Prendi in carico una zona o organizza una pulizia con le persone vicino a te.",
+  "authIntro3Title": "Ogni gesto conta\n(e fa punti)",
+  "authIntro3Body": "1 punto per ogni segnalazione, 2 per ogni pulizia completata. Scala la classifica del tuo territorio!",
+  "authOnboardingSaveError": "Impossibile completare il profilo.",
+  "authSkip": "Salta",
+  "authSkipForNow": "Salta per ora",
+  "authLocationTitle": "Ci serve la tua posizione",
+  "authLocationBody": "Per mostrarti i rifiuti vicino a te e registrare dove si trovano quelli che segnali. La usiamo solo mentre usi l'app, e gli altri utenti non vedono dove sei.",
+  "authModeSelf": "Me ne occupo io",
+  "authModeGroupEvent": "Evento di gruppo",
+  "authPointsReport": "segnalazione",
+  "authPointsCleanup": "pulizia",
+  "authPointsShort": "pt",
+  "authChangePhoto": "Cambia foto profilo",
+  "authAddPhoto": "Aggiungi foto profilo",
+  "authProfileTitle": "Come ti chiamiamo?",
+  "authProfileBody": "Scegli un username e, se vuoi, una foto. È quello che vedranno gli altri in classifica. Puoi cambiarli quando vuoi.",
+  "authUsernameLabel": "Username",
+  "authUsernameHint": "Es. Carletto",
+  "authOnLeaderboard": "In classifica",
+  "authUserFallback": "Utente",
+  "authPageOf": "Pagina {page} di {count}",
+  "@authPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authAllowLocation": "Consenti la posizione",
+  "authStart": "Inizia",
+  "authNext": "Avanti",
+  "authResetTitle": "Recupero password",
+  "authResetBody": "Inserisci la tua email. Riceverai un link per reimpostare la password.",
+  "authEmailHint": "nome@esempio.it",
+  "authResetSent": "Email di recupero inviata a {email}.",
+  "@authResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authResetFailed": "Invio email di recupero non riuscito.",
+  "authSend": "Invia",
+  "authBackendUnavailable": "Backend non disponibile: verifica Firebase e riprova.",
+  "authLoginDone": "Login effettuato.",
+  "authLoginFailed": "Login non riuscito.",
+  "authWelcomeBack": "Bentornato",
+  "authLoginSubtitle": "Accedi per continuare a fare la differenza",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password",
+  "authShowPassword": "Mostra password",
+  "authHidePassword": "Nascondi password",
+  "authForgotPassword": "Password dimenticata?",
+  "authFirebaseUnavailable": "Firebase non disponibile. Controlla la configurazione.",
+  "authLogIn": "Accedi",
+  "authNoAccount": "Non hai un account?",
+  "authSignUp": "Registrati",
+  "authAboutLink": "Cos'è Trashpotting",
+  "authPrivacyLink": "Privacy",
+  "authTermsLink": "Termini d'uso",
+  "authHeroReport": "Segnala",
+  "authHeroClean": "Pulisci",
+  "authHeroPoints": "Fai punti",
+  "authConfirmPassword": "Conferma password",
+  "authPasswordsDontMatch": "Le password non coincidono",
+  "authRegisterDone": "Registrazione completata. Controlla la tua email.",
+  "authRegisterFailed": "Registrazione non riuscita.",
+  "authBackToLogin": "Torna al login",
+  "authRegisterHeader": "Registrazione",
+  "authCreateAccount": "Crea il tuo account",
+  "authRegisterSubtitle": "Dopo la registrazione dovrai verificare la tua email.",
+  "authUsernameOptional": "Username (opzionale)",
+  "authTermsRequired": "Per registrarti devi accettare termini e privacy",
+  "authRegistering": "Registrazione in corso…",
+  "authHaveAccount": "Hai già un account?",
+  "authEveryActionCounts": "Ogni gesto conta",
+  "authPasswordWeak": "Password debole",
+  "authPasswordFair": "Password discreta",
+  "authPasswordGood": "Password buona",
+  "authPasswordGreat": "Password ottima",
+  "authTermsPrefix": "Ho almeno 14 anni, ho letto e accetto i ",
+  "authTermsAnd": " e l'",
+  "authPrivacyPolicyLink": "Informativa privacy",
+  "authTermsSuffix": ".",
+  "authEmailNotVerifiedYet": "Email non ancora verificata.",
+  "authVerificationResent": "Email di verifica inviata di nuovo.",
+  "authVerificationSendFailed": "Impossibile inviare l'email di verifica.",
+  "authLastStep": "Ultimo passo",
+  "authVerifyEmailTitle": "Verifica la tua email",
+  "authVerifyEmailBody": "Ti abbiamo inviato un link di verifica. Aprilo per attivare il tuo account.",
+  "authVerifyEmailBodyTo": "Abbiamo inviato un link di verifica a {email}. Aprilo per attivare il tuo account.",
+  "@authVerifyEmailBodyTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authVerifyEmailSpamHint": "Non la trovi? Controlla anche la cartella spam o promozioni.",
+  "authVerifying": "Verifica in corso…",
+  "authIVerified": "Ho verificato la mia email",
+  "authSending": "Invio in corso…",
+  "authResendEmail": "Reinvia email",
+  "authEnterEmail": "Inserisci email",
+  "authInvalidEmail": "Email non valida",
+  "authEnterPassword": "Inserisci password",
+  "authMin6Chars": "Minimo 6 caratteri",
+  "authErrGeneric": "Si e verificato un errore.",
+  "authErrWrongCredentials": "Email o password non corretti.",
+  "authErrWrongPassword": "Password errata.",
+  "authErrEmailInUse": "Email già in uso. Prova ad accedere.",
+  "authErrInvalidEmail": "Formato email non valido.",
+  "authErrWeakPassword": "Password troppo debole. Usa almeno 6 caratteri.",
+  "authErrUserDisabled": "Account disabilitato. Contatta il supporto.",
+  "authErrOperationNotAllowed": "Accesso non consentito. Verifica la configurazione Firebase Auth.",
+  "authErrNetwork": "Problema di rete. Controlla la connessione e riprova.",
+  "authErrTooManyRequests": "Troppi tentativi. Attendi qualche minuto e riprova.",
+  "authErrAuthGeneric": "Errore di autenticazione. Riprova.",
+  "authErrStorageNotFound": "Upload foto non riuscito: Firebase Storage non trova la destinazione. Verifica che il bucket esista e sia attivo nel progetto Firebase.",
+  "authErrStorageUnauthenticated": "Upload foto non autorizzato: App Check o autenticazione Firebase non sono configurati correttamente.",
+  "authErrStoragePermission": "Permessi insufficienti per caricare la foto. Controlla le regole di Firebase Storage.",
+  "authErrStorageRetry": "Upload foto interrotto dalla rete o dal server. Riprova.",
+  "authErrStorageGeneric": "Errore Firebase Storage. Riprova.",
+  "authErrPermissionDenied": "Permessi insufficienti per completare l operazione.",
+  "authErrUnavailable": "Servizio temporaneamente non disponibile. Riprova tra poco.",
+  "authErrFailedPrecondition": "Configurazione incompleta del backend. Controlla indici e regole.",
+  "authErrFirebaseGeneric": "Errore Firebase. Riprova.",
+  "authErrTimeout": "{message} L'operazione ha impiegato troppo tempo: controlla connessione e GPS e riprova.",
+  "@authErrTimeout": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrOperationFailed": "Operazione non riuscita.",
+  "authBlockedBadge": "Account sospeso",
+  "authBlockedTitle": "Il tuo account è sospeso",
+  "authBlockedBody": "Un moderatore ha sospeso il tuo account per violazione delle regole della community. Non puoi pubblicare segnalazioni né partecipare alle pulizie.",
+  "authBlockedMistake": "Pensi che sia un errore?",
+  "authBlockedContact": "Scrivici a {email}",
+  "@authBlockedContact": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignOut": "Esci dall'account",
+  "authInstallTitle": "Installa Trashpotting",
+  "authInstallBannerBody": "Aprila dalla schermata Home, come un'app.",
+  "authInstall": "Installa",
+  "authNotNow": "Non ora",
+  "authInstallIos1": "Tocca Condividi nella barra del browser.",
+  "authInstallIos2": "Scegli \"Aggiungi alla schermata Home\".",
+  "authInstallIos3": "Tocca \"Aggiungi\": l'icona compare tra le app.",
+  "authInstallAndroid1": "Apri il menu del browser (in alto a destra).",
+  "authInstallAndroid2": "Scegli \"Installa app\" o \"Aggiungi a schermata Home\".",
+  "authInstallAndroid3": "Conferma: l'icona compare tra le app.",
+  "authInstallSheetBody": "Tre passi e la trovi sulla schermata Home, come le altre app.",
+  "authGotIt": "Ho capito",
+  "authPageNotFound": "Pagina non trovata",
+  "authGoToMap": "Vai alla mappa"
+}

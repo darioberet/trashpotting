@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report_filter.dart';
 import '../models/trashpot_report.dart';
 import '../services/cloud_functions_client.dart';
@@ -9,17 +10,23 @@ const adminPageSize = 20;
 
 /// Filtri dell'elenco "Tutti i trashpot".
 enum AdminReportFilter {
-  tutte('Tutte'),
-  inApprovazione('In approvazione'),
-  daPulire('Da pulire'),
-  inCorso('In corso'),
-  evento('Evento'),
-  pulite('Pulite'),
-  sparite('Sparite');
+  tutte,
+  inApprovazione,
+  daPulire,
+  inCorso,
+  evento,
+  pulite,
+  sparite;
 
-  const AdminReportFilter(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    tutte => L10n.current.adminFilterAll,
+    inApprovazione => L10n.current.adminFilterPending,
+    daPulire => L10n.current.adminFilterToClean,
+    inCorso => L10n.current.adminFilterInProgress,
+    evento => L10n.current.adminFilterEvent,
+    pulite => L10n.current.adminFilterCleaned,
+    sparite => L10n.current.adminFilterGone,
+  };
 }
 
 /// Una pagina di un elenco: [cursor] va passato alla richiesta successiva.
@@ -150,7 +157,9 @@ class FirestoreAdminRepository implements AdminRepository {
       users.add(
         AdminUser(
           uid: doc.id,
-          username: name == null || name.isEmpty ? 'Utente' : name,
+          username: name == null || name.isEmpty
+              ? L10n.current.profileUser
+              : name,
           email: auth?['email'] as String?,
           emailVerified: auth?['emailVerified'] == true,
           lastSignInAt: _parseDate(auth?['lastSignInAt']),

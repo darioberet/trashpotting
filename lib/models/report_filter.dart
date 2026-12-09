@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'trashpot_report.dart';
 
 /// Raggi di ricerca selezionabili nella pagina Mappa (km).
@@ -7,14 +8,17 @@ const defaultReportRadiusKm = 10;
 /// Raggruppamento degli stati per i filtri: i sette stati del modello sono
 /// troppi da mostrare singolarmente, per l'utente contano quattro fasi.
 enum ReportStatusGroup {
-  daPulire('Da pulire'),
-  inCorso('In corso'),
-  evento('Evento'),
-  pulite('Pulite');
+  daPulire,
+  inCorso,
+  evento,
+  pulite;
 
-  const ReportStatusGroup(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    daPulire => L10n.current.mapGroupToClean,
+    inCorso => L10n.current.mapGroupInProgress,
+    evento => L10n.current.mapGroupEvent,
+    pulite => L10n.current.mapGroupCleaned,
+  };
 
   /// Valori del campo `status` su Firestore per questo gruppo: la query della
   /// mappa filtra su questi, così gli stati esclusi non vengono letti.

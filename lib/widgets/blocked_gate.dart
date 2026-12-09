@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import 'app_button.dart';
@@ -35,24 +36,23 @@ class BlockedGate extends StatelessWidget {
               ),
               badge: (
                 icon: AppIcons.shield,
-                label: 'Account sospeso',
+                label: context.l10n.authBlockedBadge,
                 bg: AppColors.redLight,
                 fg: AppColors.redText,
               ),
-              title: 'Il tuo account è sospeso',
-              message:
-                  'Un moderatore ha sospeso il tuo account per violazione '
-                  'delle regole della community. Non puoi pubblicare '
-                  'segnalazioni né partecipare alle pulizie.',
-              note: const IllustratedNote(
+              title: context.l10n.authBlockedTitle,
+              message: context.l10n.authBlockedBody,
+              note: IllustratedNote(
                 icon: AppIcons.email,
-                boldLead: 'Pensi che sia un errore?',
-                text: 'Scrivici a dario.berettini.eco@gmail.com',
+                boldLead: context.l10n.authBlockedMistake,
+                text: context.l10n.authBlockedContact(
+                  'dario.berettini.eco@gmail.com',
+                ),
                 bg: AppColors.purpleLight,
                 fg: AppColors.purpleDark,
               ),
               primary: AppButton(
-                label: "Esci dall'account",
+                label: context.l10n.authSignOut,
                 icon: AppIcons.logout,
                 variant: AppButtonVariant.secondary,
                 onPressed: onSignOut,

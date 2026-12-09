@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../models/app_notification.dart';
 import '../repositories/leaderboard_repository.dart';
 import '../repositories/notification_repository.dart';
@@ -111,7 +112,7 @@ class HeaderCircleButton extends StatelessWidget {
       message: tooltip,
       child: Semantics(
         button: true,
-        label: badge ? '$tooltip, ci sono novità' : tooltip,
+        label: badge ? context.l10n.mapHeaderBadge(tooltip) : tooltip,
         excludeSemantics: true,
         child: Material(
           color: bg,
@@ -201,7 +202,7 @@ class _NotificationsBellState extends State<NotificationsBell> {
       stream: _stream,
       builder: (context, snapshot) => HeaderCircleButton(
         icon: AppIcons.notifications,
-        tooltip: 'Notifiche',
+        tooltip: context.l10n.mapHeaderNotifications,
         onDark: widget.onDark,
         badge: snapshot.data?.any((n) => !n.read) ?? false,
         onPressed: open,
@@ -245,7 +246,7 @@ class _PointsPillState extends State<PointsPill> {
         if (points == null) return const SizedBox.shrink();
         return Semantics(
           button: onTap != null,
-          label: 'I tuoi punti: $points',
+          label: context.l10n.mapHeaderPoints(points),
           excludeSemantics: true,
           child: GestureDetector(
             onTap: onTap,
@@ -305,7 +306,7 @@ class BackHeader extends StatelessWidget {
           children: [
             HeaderCircleButton(
               icon: AppIcons.back,
-              tooltip: 'Indietro',
+              tooltip: context.l10n.commonBack,
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             const SizedBox(width: 12),

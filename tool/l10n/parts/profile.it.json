@@ -1,0 +1,385 @@
+{
+  "profileLogoutDone": "Logout effettuato.",
+  "profileLogoutFailed": "Logout non riuscito.",
+  "profilePhotoUpdated": "Foto profilo aggiornata.",
+  "profilePhotoNotUpdated": "Foto non aggiornata.",
+  "profileUser": "Utente",
+  "profileGuest": "Ospite",
+  "profileTitle": "Profilo",
+  "profileSettings": "Impostazioni",
+  "profileEmailVerified": "Email verificata",
+  "profileAdminBadge": "Admin",
+  "profileSignInHint": "Accedi per salvare segnalazioni e notifiche.",
+  "profileFirebaseOff": "Firebase non attivo: vedi strumenti debug.",
+  "profileMyReports": "Le mie segnalazioni",
+  "profileAdmin": "Amministrazione",
+  "profileInstallApp": "Installa l'app",
+  "profileInstallAppSubtitle": "Sulla schermata Home del telefono",
+  "profileHelp": "Aiuto e feedback",
+  "profileLogout": "Logout",
+  "profileChangePhoto": "Cambia foto profilo",
+  "profileFirstStepsTitle": "Inizia a fare la differenza",
+  "profileFirstStepsSubtitle": "Completa i primi passi e scala la classifica.",
+  "profileStepVerifyEmail": "Verifica la tua email",
+  "profileStepAccountActive": "Account attivo",
+  "profileStepOpenLink": "Apri il link che ti abbiamo inviato",
+  "profileStepFirstReport": "Fai la prima segnalazione",
+  "profileStepFirstReportSubtitle": "Una foto e la posizione, 10 secondi",
+  "profileStepFirstCleanup": "Completa la prima pulizia",
+  "profileStepFirstCleanupSubtitle": "Prendila in carico dalla mappa",
+  "profileReportNow": "Segnala ora",
+  "profileStepDoneSemantics": "{title}: fatto",
+  "@profileStepDoneSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepTodoSemantics": "{title}: da fare",
+  "@profileStepTodoSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepDone": "Fatto",
+  "profilePointsBadge": "+{points} pt",
+  "@profilePointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "profileContribution": "Il tuo contributo",
+  "profileStatReports": "{count, plural, =1{segnalazione} other{segnalazioni}}",
+  "@profileStatReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatCleanups": "{count, plural, =1{pulizia} other{pulizie}}",
+  "@profileStatCleanups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatPoints": "punti",
+  "profileStatsUnavailable": "Statistiche non disponibili",
+  "profileLbYou": "Tu",
+  "profileLbYouLower": "tu",
+  "profileLbYouName": "Tu, {name}",
+  "@profileLbYouName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbUnavailable": "Classifica non disponibile",
+  "profileLbUnavailableLater": "Classifica non disponibile. Riprova più tardi.",
+  "profileCheckConnection": "Controlla la connessione e riprova.",
+  "profileLbBeFirst": "Sii il primo a segnalare!",
+  "profileLbPodiumOpen": "C'è ancora posto sul podio!",
+  "profileLbPodiumFull": "Il podio è al completo!",
+  "profileLbUpdatesEachReport": "La classifica si aggiorna a ogni segnalazione.",
+  "profileLbJoinHint": "Segnala o pulisci una zona per entrare in classifica.",
+  "profileLbNoOthers": "Non ci sono ancora altri utenti in classifica.",
+  "profileLbLeading": "Sei in testa, continua così!",
+  "profileLbFirstReportHint": "Fai la prima segnalazione per entrare in classifica",
+  "profileLbKeepGoing": "Continua così!",
+  "profileLbClimbOneReport": "1 segnalazione e superi {name}",
+  "@profileLbClimbOneReport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbClimbOneCleanup": "1 pulizia e superi {name}",
+  "@profileLbClimbOneCleanup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbClimbPoints": "{missing} punti e superi {name}",
+  "@profileLbClimbPoints": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLbTitle": "Classifica",
+  "profileLbSubtitle": "Chi ha fatto di più per il territorio",
+  "profileLbRankSemantics": "{rank}° posto, {name}, {points} punti",
+  "@profileLbRankSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbReports": "{count, plural, =1{1 segnalazione} other{{count} segnalazioni}}",
+  "@profileLbReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbPointsUnit": "punti",
+  "profileLbRankShort": "{rank}°",
+  "@profileLbRankShort": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLbPtUnit": " pt",
+  "profileLbMyPosition": "La tua posizione: {rank}°, {points} punti. {hint}",
+  "@profileLbMyPosition": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      },
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSettingsNotifications": "Notifiche",
+  "profileSettingsNearby": "Segnalazioni vicino a me",
+  "profileSettingsNearbySubtitle": "Al massimo una al giorno, entro 5 km dall'ultima posizione in cui hai aperto l'app.",
+  "profileSettingsNotificationsNote": "Ricevi sempre le notifiche quando una tua segnalazione viene ripulita e il giorno prima degli eventi a cui partecipi. Puoi disattivare tutte le notifiche dalle impostazioni di Android.",
+  "profileThemeSection": "Aspetto",
+  "profileThemeLight": "Chiaro",
+  "profileThemeDark": "Scuro",
+  "profileThemeSystem": "Automatico (di sistema)",
+  "profileAccountDeleted": "Account eliminato.",
+  "profileAccountDeleteFailed": "Eliminazione account non riuscita.",
+  "profileAccountSection": "Account",
+  "profileDeleteAccount": "Elimina account",
+  "profileDeleteAccountSubtitle": "Elimina definitivamente il tuo account",
+  "profileDeleteAccountBody": "Questa azione è irreversibile.\n\nIl tuo account e il tuo posto in classifica verranno eliminati. Le tue segnalazioni rimarranno sulla mappa in forma anonima.\n\nInserisci la password per confermare.",
+  "profilePassword": "Password",
+  "profileShowPassword": "Mostra password",
+  "profileHidePassword": "Nascondi password",
+  "profileFaqVerifyQ": "Come funziona la verifica di una segnalazione?",
+  "profileFaqVerifyA": "Ogni nuova segnalazione compare subito sulla mappa come \"Segnalata\". Chi passa vicino può confermare che il rifiuto è ancora lì (diventa \"Aperta\") o indicare che non c'è più.",
+  "profileFaqStatesQ": "Cosa significano gli stati di una segnalazione?",
+  "profileFaqStatesA": "\"Segnalata\": appena inviata. \"Aperta\": almeno una persona sul posto ha confermato che il rifiuto c'è ancora. \"In corso\": qualcuno se ne sta occupando o ha organizzato un evento. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c'è più, la segnalazione sparisce dalla mappa.",
+  "profileFaqPointsQ": "Come guadagno punti in classifica?",
+  "profileFaqPointsA": "Segnalazione inviata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.",
+  "profileFaqDeleteQ": "Posso eliminare una mia segnalazione?",
+  "profileFaqDeleteA": "Non direttamente dall'app: eliminando il tuo account, le segnalazioni restano sulla mappa in forma anonima.",
+  "profileFeedbackSubject": "Feedback Trashpotting",
+  "profileFeedbackBody": "\n\n---\nVersione app: {version}\nID utente: {uid}",
+  "@profileFeedbackBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoMailApp": "Nessuna app di posta trovata. Scrivici a {email}",
+  "@profileNoMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFaqSection": "Domande frequenti",
+  "profileContactsSection": "Contatti e documenti",
+  "profileWriteToUs": "Scrivici",
+  "profileWriteToUsSubtitle": "Dubbi, problemi o idee",
+  "profilePrivacyPolicy": "Informativa privacy",
+  "profileTerms": "Termini d'uso",
+  "adminTitle": "Amministrazione",
+  "adminNewReports": "Nuove segnalazioni",
+  "adminToApprove": "Da approvare",
+  "adminToApproveSubtitle": "Foto e dettagli da controllare",
+  "adminPendingCount": "{count, plural, =0{Nessuna in attesa} =1{1 in attesa} other{{count} in attesa}}",
+  "@adminPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminLists": "Elenchi",
+  "adminAllTrashpots": "Tutti i trashpot",
+  "adminAllTrashpotsSubtitle": "Dal più recente, con filtri per stato",
+  "adminUsers": "Utenti",
+  "adminUsersSubtitle": "Email, punti, segnalazioni, blocco",
+  "adminModeration": "Moderazione",
+  "adminModerationTile": "Contenuti e utenti bloccati",
+  "adminModerationTileSubtitle": "Segnalati dagli utenti, spariti, bloccati",
+  "adminPushOn": "Notifiche attive su questo dispositivo.",
+  "adminPushBlocked": "Il browser ha bloccato le notifiche: riattivale dalle impostazioni del sito.",
+  "adminPushUnavailable": "Notifiche non disponibili qui. Su iPhone aggiungi prima l'app alla schermata Home.",
+  "adminPushTile": "Avvisi su questo dispositivo",
+  "adminPushChecking": "Controllo in corso…",
+  "adminPushTileOn": "Attivi: ti avvisiamo a ogni nuova segnalazione",
+  "adminPushTileBlocked": "Bloccati dal browser: riattivali dal sito",
+  "adminPushTileOff": "Tocca per ricevere un avviso a ogni segnalazione",
+  "adminPushTileUnsupported": "Non disponibili in questo browser",
+  "adminQueueUnavailable": "Coda non disponibile",
+  "adminNothingToApprove": "Niente da approvare",
+  "adminNothingToApproveMessage": "Le nuove segnalazioni compaiono qui.",
+  "adminDeletedAccount": "account eliminato",
+  "adminAuthor": "Autore: {name}",
+  "@adminAuthor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReject": "Rifiuta",
+  "adminApprove": "Approva",
+  "adminNoUsers": "Nessun utente",
+  "adminNoUsersMessage": "Gli iscritti compaiono qui.",
+  "adminUserUnblocked": "{name} sbloccato.",
+  "@adminUserUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserJoined": "Iscritto il {date}",
+  "@adminUserJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserLastSignIn": "ultimo accesso {date}",
+  "@adminUserLastSignIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePointsShort": "{points} pt",
+  "@profilePointsShort": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "adminEmailToVerify": "Email da verificare",
+  "adminBlocked": "Bloccato",
+  "adminUnblock": "Sblocca",
+  "adminBlock": "Blocca",
+  "adminFilterAll": "Tutte",
+  "adminFilterPending": "In approvazione",
+  "adminFilterToClean": "Da pulire",
+  "adminFilterInProgress": "In corso",
+  "adminFilterEvent": "Evento",
+  "adminFilterCleaned": "Pulite",
+  "adminFilterGone": "Sparite",
+  "adminNoReports": "Nessuna segnalazione",
+  "adminNoReportsForFilter": "Con questo filtro non c'è niente.",
+  "adminTabFlagged": "Segnalati",
+  "adminTabGone": "Sparite",
+  "adminTabBlocked": "Bloccati",
+  "adminLoadReportsError": "Impossibile caricare le segnalazioni.",
+  "adminNoFlags": "Nessun contenuto da controllare.",
+  "adminReportAlreadyRemoved": "Segnalazione già rimossa",
+  "adminOpen": "Apri",
+  "adminFlagsArchived": "Segnalazioni archiviate.",
+  "adminArchive": "Archivia",
+  "adminIgnore": "Ignora",
+  "adminRemove": "Rimuovi",
+  "adminBlockAuthor": "Blocca autore",
+  "adminNoGone": "Nessuna segnalazione sparita.",
+  "adminGoneVotes": "{gone} \"non c'è più\" · {confirmations} conferme",
+  "@adminGoneVotes": {
+    "placeholders": {
+      "gone": {
+        "type": "int"
+      },
+      "confirmations": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReportRestored": "Segnalazione rimessa sulla mappa.",
+  "adminRestore": "Ripristina",
+  "adminLoadBlockedError": "Impossibile caricare gli utenti bloccati.",
+  "adminNoBlocked": "Nessun utente bloccato.",
+  "adminBlockedOn": "Bloccato il {date}",
+  "@adminBlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFlagReasonInappropriate": "Foto o testo inappropriati",
+  "adminFlagReasonSpam": "Spam o segnalazione falsa",
+  "adminReasonRecognizable": "Persone o targhe riconoscibili",
+  "adminFlagReasonPersonalData": "Altri dati personali visibili",
+  "adminFlagReasonOther": "Altro",
+  "adminRemoveReportTitle": "Rimuovere la segnalazione?",
+  "adminRemoveReportMessage": "Sparirà dalla mappa per tutti e le sue foto verranno eliminate. Una copia resta nell'archivio di moderazione.",
+  "adminReportRemoved": "Segnalazione rimossa.",
+  "adminCantBlockSelf": "Non puoi bloccare il tuo account.",
+  "adminBlockAuthorTitle": "Bloccare l'autore?",
+  "adminBlockAuthorMessage": "Non potrà più pubblicare segnalazioni, partecipare alle pulizie né guadagnare punti. Puoi sbloccarlo in qualsiasi momento da Amministrazione → Moderazione → Bloccati.",
+  "adminUserBlocked": "Utente bloccato.",
+  "adminAlreadyFlagged": "Hai già segnalato questo contenuto. Grazie!",
+  "adminFlagSent": "Grazie, un moderatore controllerà il contenuto.",
+  "adminFlagTitle": "Segnala contenuto",
+  "adminFlagDetails": "Dettagli (facoltativo)",
+  "adminSend": "Invia",
+  "adminRejectReasonNoTrash": "La foto non mostra rifiuti",
+  "adminRejectReasonUnsuitable": "Foto inadatta",
+  "adminRejectReasonDuplicate": "Segnalazione doppia",
+  "adminReportApproved": "Segnalazione approvata: ora la vedono tutti.",
+  "adminReportRejected": "Segnalazione rifiutata.",
+  "adminRejectTitle": "Rifiutare la segnalazione?",
+  "adminRejectMessage": "Verrà eliminata con la foto. L'autore riceverà una notifica con il motivo.",
+  "profileOperationFailed": "Operazione non riuscita.",
+  "profileListUnavailable": "Elenco non disponibile",
+  "profileLoadMore": "Carica altri",
+  "profileLoadingInProgress": "Caricamento in corso",
+  "profileButtonBusy": "{label}, in corso",
+  "@profileButtonBusy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
+}

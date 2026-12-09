@@ -2,5 +2,19 @@
   "langAuto": "Automatica (lingua del telefono)",
   "langItalian": "Italiano",
   "langEnglish": "English",
-  "settingsLanguage": "Lingua"
+  "settingsLanguage": "Lingua",
+  "commonCancel": "Annulla",
+  "commonRetry": "Riprova",
+  "commonSave": "Salva",
+  "commonClose": "Chiudi",
+  "commonDelete": "Elimina",
+  "commonConfirm": "Conferma",
+  "commonOk": "OK",
+  "commonContinue": "Continua",
+  "commonBack": "Indietro",
+  "commonYes": "Sì",
+  "commonNo": "No",
+  "commonLoading": "Caricamento…",
+  "commonGenericError": "Qualcosa è andato storto. Riprova.",
+  "commonNetworkError": "Connessione assente. Controlla la rete e riprova."
 }

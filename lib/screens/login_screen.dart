@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/form_validators.dart';
 import '../core/legal.dart';
+import '../l10n/l10n.dart';
 import '../repositories/user_profile_repository.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
@@ -50,14 +51,14 @@ class _LoginScreenState extends State<LoginScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Recupero password'),
+        title: Text(context.l10n.authResetTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Inserisci la tua email. Riceverai un link per reimpostare la password.',
-              style: TextStyle(fontSize: 13),
+            Text(
+              context.l10n.authResetBody,
+              style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -66,14 +67,14 @@ class _LoginScreenState extends State<LoginScreen> {
               autocorrect: false,
               enableSuggestions: false,
               autofocus: true,
-              decoration: const InputDecoration(hintText: 'nome@esempio.it'),
+              decoration: InputDecoration(hintText: context.l10n.authEmailHint),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annulla'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(88, 40)),
@@ -84,16 +85,13 @@ class _LoginScreenState extends State<LoginScreen> {
               try {
                 await widget._authService.sendPasswordResetEmail(email);
                 if (!context.mounted) return;
-                session.publishInfo('Email di recupero inviata a $email.');
+                session.publishInfo(L10n.current.authResetSent(email));
               } catch (e) {
                 if (!context.mounted) return;
-                session.publishError(
-                  e,
-                  fallback: 'Invio email di recupero non riuscito.',
-                );
+                session.publishError(e, fallback: L10n.current.authResetFailed);
               }
             },
-            child: const Text('Invia'),
+            child: Text(context.l10n.authSend),
           ),
         ],
       ),
@@ -106,9 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final session = AppSessionScope.of(context);
     if (!session.firebaseReady) {
-      session.publishInfo(
-        'Backend non disponibile: verifica Firebase e riprova.',
-      );
+      session.publishInfo(L10n.current.authBackendUnavailable);
       return;
     }
 
@@ -132,13 +128,13 @@ class _LoginScreenState extends State<LoginScreen> {
       session.refreshCurrentUser();
       await session.refreshOnboardingStatus();
       if (!mounted) return;
-      session.publishInfo('Login effettuato.');
+      session.publishInfo(L10n.current.authLoginDone);
       context.go(
         session.onboardingComplete ? AppRoutes.mappa : AppRoutes.onboarding,
       );
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Login non riuscito.');
+      session.publishError(e, fallback: L10n.current.authLoginFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -210,16 +206,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               Semantics(
                                 header: true,
                                 child: Text(
-                                  'Bentornato',
+                                  context.l10n.authWelcomeBack,
                                   style: Theme.of(
                                     context,
                                   ).textTheme.headlineMedium,
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              const Text(
-                                'Accedi per continuare a fare la differenza',
-                                style: TextStyle(
+                              Text(
+                                context.l10n.authLoginSubtitle,
+                                style: const TextStyle(
                                   fontSize: 15,
                                   height: 21 / 15,
                                   color: AppColors.textSecondary,
@@ -227,11 +223,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 20),
                               AppTextField(
-                                label: 'Email',
+                                label: context.l10n.authEmailLabel,
                                 icon: AppIcons.email,
                                 controller: _emailController,
                                 focusNode: _emailFocus,
-                                hintText: 'nome@esempio.it',
+                                hintText: context.l10n.authEmailHint,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
                                 onFieldSubmitted: (_) =>
@@ -244,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 14),
                               AppTextField(
-                                label: 'Password',
+                                label: context.l10n.authPasswordLabel,
                                 icon: AppIcons.lock,
                                 controller: _passwordController,
                                 focusNode: _passwordFocus,
@@ -255,8 +251,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 validator: FormValidators.password,
                                 suffix: IconButton(
                                   tooltip: _obscurePassword
-                                      ? 'Mostra password'
-                                      : 'Nascondi password',
+                                      ? context.l10n.authShowPassword
+                                      : context.l10n.authHidePassword,
                                   icon: Icon(
                                     _obscurePassword
                                         ? AppIcons.hidden
@@ -274,16 +270,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onPressed: _busy
                                       ? null
                                       : () => _showPasswordReset(context),
-                                  child: const Text('Password dimenticata?'),
+                                  child: Text(context.l10n.authForgotPassword),
                                 ),
                               ),
                               if (!session.firebaseReady) ...[
                                 const SizedBox(height: 4),
-                                const Text(
-                                  'Firebase non disponibile. Controlla la '
-                                  'configurazione.',
+                                Text(
+                                  context.l10n.authFirebaseUnavailable,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     color: AppColors.redText,
                                   ),
@@ -291,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                               const SizedBox(height: 14),
                               AppButton(
-                                label: 'Accedi',
+                                label: context.l10n.authLogIn,
                                 icon: AppIcons.signIn,
                                 loading: _busy,
                                 onPressed: session.firebaseReady
@@ -305,9 +300,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 alignment: WrapAlignment.center,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  const Text(
-                                    'Non hai un account?',
-                                    style: TextStyle(
+                                  Text(
+                                    context.l10n.authNoAccount,
+                                    style: const TextStyle(
                                       fontSize: 15,
                                       color: AppColors.textSecondary,
                                     ),
@@ -324,7 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    child: const Text('Registrati'),
+                                    child: Text(context.l10n.authSignUp),
                                   ),
                                 ],
                               ),
@@ -368,11 +363,11 @@ class _LegalFooter extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        link('Cos\'è Trashpotting', LegalLinks.about),
+        link(context.l10n.authAboutLink, LegalLinks.about),
         const Text('·', style: TextStyle(color: AppColors.textSecondary)),
-        link('Privacy', LegalLinks.privacy),
+        link(context.l10n.authPrivacyLink, LegalLinks.privacy),
         const Text('·', style: TextStyle(color: AppColors.textSecondary)),
-        link('Termini d\'uso', LegalLinks.terms),
+        link(context.l10n.authTermsLink, LegalLinks.terms),
       ],
     );
   }
@@ -462,16 +457,22 @@ class _AuthHero extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Wrap(
+                  Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     alignment: WrapAlignment.center,
                     children: [
-                      _HeroChip(icon: AppIcons.place, label: 'Segnala'),
-                      _HeroChip(icon: AppIcons.clean, label: 'Pulisci'),
+                      _HeroChip(
+                        icon: AppIcons.place,
+                        label: context.l10n.authHeroReport,
+                      ),
+                      _HeroChip(
+                        icon: AppIcons.clean,
+                        label: context.l10n.authHeroClean,
+                      ),
                       _HeroChip(
                         icon: AppIcons.starFilled,
-                        label: 'Fai punti',
+                        label: context.l10n.authHeroPoints,
                         highlighted: true,
                       ),
                     ],

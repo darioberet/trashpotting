@@ -1,5 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/l10n.dart';
+
 class GpsPosition {
   const GpsPosition({
     required this.latitude,
@@ -18,9 +20,7 @@ class LocationService {
   Future<GpsPosition> getCurrentPosition() async {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (!enabled) {
-      throw StateError(
-        'Servizi di localizzazione disattivati sul dispositivo.',
-      );
+      throw StateError(L10n.current.mapErrorLocationServicesOff);
     }
 
     var permission = await Geolocator.checkPermission();
@@ -35,7 +35,7 @@ class LocationService {
 
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      throw StateError('Permesso posizione negato.');
+      throw StateError(L10n.current.mapErrorLocationDenied);
     }
 
     final pos = await Geolocator.getCurrentPosition(

@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/error_mapper.dart';
+import '../l10n/l10n.dart';
 import '../models/app_user_profile.dart';
 import '../repositories/user_profile_repository.dart';
 
@@ -197,12 +198,12 @@ class AppSession extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  void publishError(
-    Object error, {
-    String fallback = 'Operazione non riuscita.',
-  }) {
+  void publishError(Object error, {String? fallback}) {
     _publishMessage(
-      text: mapAppError(error, fallback: fallback),
+      text: mapAppError(
+        error,
+        fallback: fallback ?? L10n.current.profileOperationFailed,
+      ),
       isError: true,
     );
   }

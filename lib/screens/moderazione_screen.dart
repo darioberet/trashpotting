@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/moderation_repository.dart';
 import '../repositories/report_repository.dart';
@@ -42,8 +43,14 @@ class ModerazioneScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const BackHeader(title: 'Moderazione'),
-                const _PillTabs(tabs: ['Segnalati', 'Sparite', 'Bloccati']),
+                BackHeader(title: context.l10n.adminModeration),
+                _PillTabs(
+                  tabs: [
+                    context.l10n.adminTabFlagged,
+                    context.l10n.adminTabGone,
+                    context.l10n.adminTabBlocked,
+                  ],
+                ),
                 Expanded(
                   child: TabBarView(
                     children: [
@@ -74,7 +81,7 @@ class _FlagsTab extends StatelessWidget {
       stream: moderation.watchOpenFlags(),
       builder: (context, snap) {
         if (snap.hasError) {
-          return const _Message('Impossibile caricare le segnalazioni.');
+          return _Message(context.l10n.adminLoadReportsError);
         }
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
@@ -88,10 +95,7 @@ class _FlagsTab extends StatelessWidget {
         final groups = byReport.entries.toList()
           ..sort((a, b) => b.value.length.compareTo(a.value.length));
         if (groups.isEmpty) {
-          return const _Message(
-            'Nessun contenuto da controllare.',
-            icon: AppIcons.shieldOk,
-          );
+          return _Message(context.l10n.adminNoFlags, icon: AppIcons.shieldOk);
         }
         return ListView.separated(
           padding: const EdgeInsets.all(16),
@@ -148,8 +152,8 @@ class _FlaggedReportCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         gone
-                            ? 'Segnalazione già rimossa'
-                            : (report?.title ?? 'Caricamento…'),
+                            ? context.l10n.adminReportAlreadyRemoved
+                            : (report?.title ?? context.l10n.commonLoading),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
@@ -198,17 +202,21 @@ class _FlaggedReportCard extends StatelessWidget {
                         onPressed: () =>
                             context.push('${AppRoutes.reportDetail}/$reportId'),
                         icon: const Icon(AppIcons.openExternal, size: 18),
-                        label: const Text('Apri'),
+                        label: Text(context.l10n.adminOpen),
                       ),
                     OutlinedButton.icon(
                       style: _compactOutlined,
                       onPressed: () => runModerationAction(
                         context,
                         () => moderation.dismissFlags(reportId),
-                        success: 'Segnalazioni archiviate.',
+                        success: context.l10n.adminFlagsArchived,
                       ),
                       icon: const Icon(AppIcons.check, size: 18),
-                      label: Text(gone ? 'Archivia' : 'Ignora'),
+                      label: Text(
+                        gone
+                            ? context.l10n.adminArchive
+                            : context.l10n.adminIgnore,
+                      ),
                     ),
                     if (report != null)
                       FilledButton.icon(
@@ -226,7 +234,7 @@ class _FlaggedReportCard extends StatelessWidget {
                           reportId: reportId,
                         ),
                         icon: const Icon(AppIcons.delete, size: 18),
-                        label: const Text('Rimuovi'),
+                        label: Text(context.l10n.adminRemove),
                       ),
                     if (report?.reporterUid != null)
                       TextButton.icon(
@@ -236,7 +244,7 @@ class _FlaggedReportCard extends StatelessWidget {
                           uid: report!.reporterUid!,
                         ),
                         icon: const Icon(AppIcons.block, size: 18),
-                        label: const Text('Blocca autore'),
+                        label: Text(context.l10n.adminBlockAuthor),
                       ),
                   ],
                 ),
@@ -259,11 +267,14 @@ class _AuthorLine extends StatelessWidget {
     final style = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: context.palette.textSecondary);
-    if (uid == null) return Text('Autore: account eliminato', style: style);
+    final l10n = context.l10n;
+    if (uid == null) {
+      return Text(l10n.adminAuthor(l10n.adminDeletedAccount), style: style);
+    }
     return FutureBuilder(
       future: UserProfileRepository().fetchProfile(uid!),
       builder: (context, snap) =>
-          Text('Autore: ${snap.data?.label ?? '…'}', style: style),
+          Text(l10n.adminAuthor(snap.data?.label ?? '…'), style: style),
     );
   }
 }
@@ -280,15 +291,15 @@ class _GoneTab extends StatelessWidget {
       stream: moderation.watchGoneReports(),
       builder: (context, snap) {
         if (snap.hasError) {
-          return const _Message('Impossibile caricare le segnalazioni.');
+          return _Message(context.l10n.adminLoadReportsError);
         }
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         final reports = snap.data!;
         if (reports.isEmpty) {
-          return const _Message(
-            'Nessuna segnalazione sparita.',
+          return _Message(
+            context.l10n.adminNoGone,
             icon: AppIcons.statusCleaned,
           );
         }
@@ -316,8 +327,7 @@ class _GoneTab extends StatelessWidget {
                     const SizedBox(height: 4),
                     _AuthorLine(uid: r.reporterUid),
                     Text(
-                      '${r.goneVotes} "non c\'è più" · '
-                      '${r.confirmations} conferme',
+                      context.l10n.adminGoneVotes(r.goneVotes, r.confirmations),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: context.palette.textSecondary,
                       ),
@@ -332,17 +342,17 @@ class _GoneTab extends StatelessWidget {
                           onPressed: () =>
                               context.push('${AppRoutes.reportDetail}/${r.id}'),
                           icon: const Icon(AppIcons.openExternal, size: 18),
-                          label: const Text('Apri'),
+                          label: Text(context.l10n.adminOpen),
                         ),
                         FilledButton.icon(
                           style: _compactFilled,
                           onPressed: () => runModerationAction(
                             context,
                             () => moderation.restoreReport(r),
-                            success: 'Segnalazione rimessa sulla mappa.',
+                            success: context.l10n.adminReportRestored,
                           ),
                           icon: const Icon(AppIcons.restore, size: 18),
-                          label: const Text('Ripristina'),
+                          label: Text(context.l10n.adminRestore),
                         ),
                         TextButton.icon(
                           onPressed: () => confirmRemoveReport(
@@ -351,7 +361,7 @@ class _GoneTab extends StatelessWidget {
                             reportId: r.id,
                           ),
                           icon: const Icon(AppIcons.delete, size: 18),
-                          label: const Text('Rimuovi'),
+                          label: Text(context.l10n.adminRemove),
                         ),
                       ],
                     ),
@@ -377,17 +387,14 @@ class _BlockedTab extends StatelessWidget {
       stream: moderation.watchBlockedUsers(),
       builder: (context, snap) {
         if (snap.hasError) {
-          return const _Message('Impossibile caricare gli utenti bloccati.');
+          return _Message(context.l10n.adminLoadBlockedError);
         }
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         final users = snap.data!;
         if (users.isEmpty) {
-          return const _Message(
-            'Nessun utente bloccato.',
-            icon: AppIcons.users,
-          );
+          return _Message(context.l10n.adminNoBlocked, icon: AppIcons.users);
         }
         return ListView.separated(
           padding: const EdgeInsets.all(16),
@@ -399,12 +406,14 @@ class _BlockedTab extends StatelessWidget {
             return Card(
               child: ListTile(
                 leading: const Icon(AppIcons.block),
-                title: Text(u.username ?? 'Utente'),
+                title: Text(u.username ?? context.l10n.profileUser),
                 subtitle: at == null
                     ? null
                     : Text(
-                        'Bloccato il ${at.day.toString().padLeft(2, '0')}/'
-                        '${at.month.toString().padLeft(2, '0')}/${at.year}',
+                        context.l10n.adminBlockedOn(
+                          '${at.day.toString().padLeft(2, '0')}/'
+                          '${at.month.toString().padLeft(2, '0')}/${at.year}',
+                        ),
                       ),
                 trailing: TextButton(
                   onPressed: () => runModerationAction(
@@ -414,9 +423,11 @@ class _BlockedTab extends StatelessWidget {
                       blocked: false,
                       adminUid: AppSessionScope.of(context).currentUserId!,
                     ),
-                    success: '${u.username ?? 'Utente'} sbloccato.',
+                    success: context.l10n.adminUserUnblocked(
+                      u.username ?? context.l10n.profileUser,
+                    ),
                   ),
-                  child: const Text('Sblocca'),
+                  child: Text(context.l10n.adminUnblock),
                 ),
               ),
             );

@@ -81,6 +81,7 @@ class PushService {
         return;
       }
       _uid = uid;
+      _savedLanguage = null;
       // Sul web il token richiede la chiave VAPID e il service worker
       // web/firebase-messaging-sw.js (servito dalla radice del sito).
       final token = await _fcm.getToken(vapidKey: kIsWeb ? _webVapidKey : null);
@@ -163,8 +164,40 @@ class PushService {
     if (!(await ref.get()).exists) {
       await ref.set({
         'nearby': true,
+        'lang': _language,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      _savedLanguage = _language;
+    } else {
+      await _saveLanguage();
+    }
+  }
+
+  /// Lingua dell'app ('it' o 'en'): le Cloud Functions scrivono le notifiche
+  /// in questa lingua (notifyPrefs/settings.lang).
+  String _language = 'it';
+  String? _savedLanguage;
+
+  /// Da chiamare quando cambia la lingua dell'app: la salva se il
+  /// dispositivo è registrato e la lingua è diversa dall'ultima salvata.
+  void setLanguage(String languageCode) {
+    _language = languageCode == 'en' ? 'en' : 'it';
+    unawaited(_saveLanguage());
+  }
+
+  Future<void> _saveLanguage() async {
+    final uid = _uid;
+    final lang = _language;
+    if (uid == null || lang == _savedLanguage) return;
+    _savedLanguage = lang;
+    try {
+      await _prefsRef(uid).set({
+        'lang': lang,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      _savedLanguage = null;
+      debugPrint('Lingua notifiche non salvata: $e');
     }
   }
 

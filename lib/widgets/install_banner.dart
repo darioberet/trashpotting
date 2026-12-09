@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../services/install_prompt.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -99,22 +100,22 @@ class _InstallBannerState extends State<InstallBanner> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Installa Trashpotting',
-                      style: TextStyle(
+                      context.l10n.authInstallTitle,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Aprila dalla schermata Home, come un\'app.',
-                      style: TextStyle(
+                      context.l10n.authInstallBannerBody,
+                      style: const TextStyle(
                         fontSize: 13,
                         height: 18 / 13,
                         color: AppColors.textSecondary,
@@ -125,7 +126,7 @@ class _InstallBannerState extends State<InstallBanner> {
               ),
               const SizedBox(width: 8),
               AppButton(
-                label: 'Installa',
+                label: context.l10n.authInstall,
                 // Verde: il giallo resta solo per "Segnala", subito sopra.
                 variant: AppButtonVariant.green,
                 height: 40,
@@ -134,7 +135,7 @@ class _InstallBannerState extends State<InstallBanner> {
                     installApp(context, mode: mode, prompt: widget.prompt),
               ),
               IconButton(
-                tooltip: 'Non ora',
+                tooltip: context.l10n.authNotNow,
                 onPressed: _dismiss,
                 icon: const Icon(
                   AppIcons.close,
@@ -158,18 +159,15 @@ class _InstallHelpSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = ios
-        ? const [
-            (AppIcons.share, 'Tocca Condividi nella barra del browser.'),
-            (AppIcons.addToHome, 'Scegli "Aggiungi alla schermata Home".'),
-            (AppIcons.check, 'Tocca "Aggiungi": l\'icona compare tra le app.'),
+        ? [
+            (AppIcons.share, context.l10n.authInstallIos1),
+            (AppIcons.addToHome, context.l10n.authInstallIos2),
+            (AppIcons.check, context.l10n.authInstallIos3),
           ]
-        : const [
-            (AppIcons.more, 'Apri il menu del browser (in alto a destra).'),
-            (
-              AppIcons.addToHome,
-              'Scegli "Installa app" o "Aggiungi a schermata Home".',
-            ),
-            (AppIcons.check, 'Conferma: l\'icona compare tra le app.'),
+        : [
+            (AppIcons.more, context.l10n.authInstallAndroid1),
+            (AppIcons.addToHome, context.l10n.authInstallAndroid2),
+            (AppIcons.check, context.l10n.authInstallAndroid3),
           ];
     return SafeArea(
       child: Padding(
@@ -178,18 +176,21 @@ class _InstallHelpSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Installa Trashpotting',
-              style: TextStyle(
+            Text(
+              context.l10n.authInstallTitle,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Tre passi e la trovi sulla schermata Home, come le altre app.',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            Text(
+              context.l10n.authInstallSheetBody,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             for (final (i, (icon, text)) in steps.indexed)
@@ -222,7 +223,7 @@ class _InstallHelpSheet extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             AppButton(
-              label: 'Ho capito',
+              label: context.l10n.authGotIt,
               variant: AppButtonVariant.secondary,
               onPressed: () => Navigator.of(context).pop(),
             ),

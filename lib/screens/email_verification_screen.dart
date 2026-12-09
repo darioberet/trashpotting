@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
 import '../state/app_session.dart';
@@ -64,7 +65,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           session.onboardingComplete ? AppRoutes.mappa : AppRoutes.onboarding,
         );
       } else if (!silent) {
-        AppSessionScope.of(context).publishInfo('Email non ancora verificata.');
+        AppSessionScope.of(
+          context,
+        ).publishInfo(L10n.current.authEmailNotVerifiedYet);
       }
     } finally {
       if (mounted) setState(() => _checking = false);
@@ -79,12 +82,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       if (!mounted) return;
       AppSessionScope.of(
         context,
-      ).publishInfo('Email di verifica inviata di nuovo.');
+      ).publishInfo(L10n.current.authVerificationResent);
     } catch (e) {
       if (!mounted) return;
       AppSessionScope.of(
         context,
-      ).publishError(e, fallback: 'Impossibile inviare l\'email di verifica.');
+      ).publishError(e, fallback: L10n.current.authVerificationSendFailed);
     } finally {
       if (mounted) setState(() => _resending = false);
     }
@@ -119,28 +122,24 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               ),
               badge: (
                 icon: AppIcons.email,
-                label: 'Ultimo passo',
+                label: context.l10n.authLastStep,
                 bg: AppColors.yellowLight,
                 fg: AppColors.yellowText,
               ),
-              title: 'Verifica la tua email',
+              title: context.l10n.authVerifyEmailTitle,
               message: email.isEmpty
-                  ? 'Ti abbiamo inviato un link di verifica. Aprilo per '
-                        'attivare il tuo account.'
-                  : 'Abbiamo inviato un link di verifica a $email. Aprilo '
-                        'per attivare il tuo account.',
-              note: const IllustratedNote(
+                  ? context.l10n.authVerifyEmailBody
+                  : context.l10n.authVerifyEmailBodyTo(email),
+              note: IllustratedNote(
                 icon: AppIcons.info,
-                text:
-                    'Non la trovi? Controlla anche la cartella spam o '
-                    'promozioni.',
+                text: context.l10n.authVerifyEmailSpamHint,
                 bg: AppColors.purpleLight,
                 fg: AppColors.purpleDark,
               ),
               primary: AppButton(
                 label: _checking
-                    ? 'Verifica in corso…'
-                    : 'Ho verificato la mia email',
+                    ? context.l10n.authVerifying
+                    : context.l10n.authIVerified,
                 icon: AppIcons.check,
                 loading: _checking,
                 onPressed: () => _checkVerified(),
@@ -151,14 +150,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.greenDark,
                   ),
-                  child: Text(_resending ? 'Invio in corso…' : 'Reinvia email'),
+                  child: Text(
+                    _resending
+                        ? context.l10n.authSending
+                        : context.l10n.authResendEmail,
+                  ),
                 ),
                 TextButton(
                   onPressed: _signOut,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.textSecondary,
                   ),
-                  child: const Text('Torna al login'),
+                  child: Text(context.l10n.authBackToLogin),
                 ),
               ],
             ),

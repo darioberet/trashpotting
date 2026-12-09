@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/leaderboard_entry.dart';
 import '../repositories/leaderboard_repository.dart';
 import '../state/app_session.dart';
@@ -86,16 +87,16 @@ class _ClassificaScreenState extends State<ClassificaScreen> {
           final me = _viewModel.me;
           final myName = session.username?.trim().isNotEmpty == true
               ? session.username!.trim()
-              : 'Tu';
+              : context.l10n.profileLbYou;
           final showMe = currentUid != null && me != null && !isEmpty;
 
           Widget content;
           if (failed) {
             content = StateMessage(
               icon: AppIcons.offline,
-              title: 'Classifica non disponibile',
-              message: 'Controlla la connessione e riprova.',
-              actionLabel: 'Riprova',
+              title: context.l10n.profileLbUnavailable,
+              message: context.l10n.profileCheckConnection,
+              actionLabel: context.l10n.commonRetry,
               actionIcon: AppIcons.refresh,
               onAction: _reload,
             );
@@ -109,15 +110,15 @@ class _ClassificaScreenState extends State<ClassificaScreen> {
             content = _EmptyMessage(
               icon: isEmpty ? AppIcons.trophy : AppIcons.usersGroup,
               title: isEmpty
-                  ? 'Sii il primo a segnalare!'
+                  ? context.l10n.profileLbBeFirst
                   : entries.length < 3
-                  ? 'C\'è ancora posto sul podio!'
-                  : 'Il podio è al completo!',
+                  ? context.l10n.profileLbPodiumOpen
+                  : context.l10n.profileLbPodiumFull,
               message: isEmpty
-                  ? 'La classifica si aggiorna a ogni segnalazione.'
+                  ? context.l10n.profileLbUpdatesEachReport
                   : entries.length < 3
-                  ? 'Segnala o pulisci una zona per entrare in classifica.'
-                  : 'Non ci sono ancora altri utenti in classifica.',
+                  ? context.l10n.profileLbJoinHint
+                  : context.l10n.profileLbNoOthers,
               bottomPadding: showMe ? 100 : 24,
             );
           } else {
@@ -185,21 +186,21 @@ class _ClassificaScreenState extends State<ClassificaScreen> {
     int myPoints,
     int myRank,
   ) {
-    if (myRank == 1 && myPoints > 0) return 'Sei in testa, continua così!';
+    final l10n = L10n.current;
+    if (myRank == 1 && myPoints > 0) return l10n.profileLbLeading;
     final above = entries.where((e) => e.points > myPoints).toList();
     if (above.isEmpty) {
       return myPoints == 0
-          ? 'Fai la prima segnalazione per entrare in classifica'
-          : 'Continua così!';
+          ? l10n.profileLbFirstReportHint
+          : l10n.profileLbKeepGoing;
     }
     final next = above.last;
     final missing = next.points - myPoints + 1;
-    final effort = missing == 1
-        ? '1 segnalazione'
+    return missing == 1
+        ? l10n.profileLbClimbOneReport(next.name)
         : missing == pointsPerCleanup
-        ? '1 pulizia'
-        : '$missing punti';
-    return '$effort e superi ${next.name}';
+        ? l10n.profileLbClimbOneCleanup(next.name)
+        : l10n.profileLbClimbPoints(missing, next.name);
   }
 }
 
@@ -241,15 +242,18 @@ class _HeroHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const TabHeader(
-                  title: 'Classifica',
+                TabHeader(
+                  title: context.l10n.profileLbTitle,
                   onDark: true,
-                  actions: [NotificationsBell(onDark: true)],
+                  actions: const [NotificationsBell(onDark: true)],
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Chi ha fatto di più per il territorio',
-                  style: TextStyle(fontSize: 14, color: AppColors.mintText),
+                Text(
+                  context.l10n.profileLbSubtitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.mintText,
+                  ),
                 ),
                 if (loading)
                   const Padding(
@@ -322,8 +326,8 @@ class _PodiumSlot extends StatelessWidget {
     final fg = first ? AppColors.onYellow : Colors.white;
     return Semantics(
       label:
-          '${entry.rank}° posto, ${entry.name}, ${entry.points} punti'
-          '${reportCount == null ? '' : ', ${_reportsLabel(reportCount!)}'}',
+          '${context.l10n.profileLbRankSemantics(entry.rank, entry.name, entry.points)}'
+          '${reportCount == null ? '' : ', ${_reportsLabel(context, reportCount!)}'}',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -364,7 +368,7 @@ class _PodiumSlot extends StatelessWidget {
             ),
           ),
           Text(
-            reportCount == null ? '' : _reportsLabel(reportCount!),
+            reportCount == null ? '' : _reportsLabel(context, reportCount!),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -416,7 +420,7 @@ class _PodiumSlot extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'punti',
+                          context.l10n.profileLbPointsUnit,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -426,7 +430,7 @@ class _PodiumSlot extends StatelessWidget {
                         const SizedBox(height: 6),
                         const Spacer(),
                         Text(
-                          '${entry.rank}°',
+                          context.l10n.profileLbRankShort(entry.rank),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
@@ -446,7 +450,8 @@ class _PodiumSlot extends StatelessWidget {
   }
 }
 
-String _reportsLabel(int n) => n == 1 ? '1 segnalazione' : '$n segnalazioni';
+String _reportsLabel(BuildContext context, int n) =>
+    context.l10n.profileLbReports(n);
 
 class _RankRow extends StatelessWidget {
   const _RankRow({
@@ -462,9 +467,11 @@ class _RankRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label:
-          '${entry.rank}° posto, ${isCurrentUser ? 'tu' : entry.name}, '
-          '${entry.points} punti',
+      label: context.l10n.profileLbRankSemantics(
+        entry.rank,
+        isCurrentUser ? context.l10n.profileLbYouLower : entry.name,
+        entry.points,
+      ),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -501,7 +508,9 @@ class _RankRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isCurrentUser ? 'Tu, ${entry.name}' : entry.name,
+                    isCurrentUser
+                        ? context.l10n.profileLbYouName(entry.name)
+                        : entry.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -513,7 +522,7 @@ class _RankRow extends StatelessWidget {
                   ),
                   if (reportCount != null)
                     Text(
-                      _reportsLabel(reportCount!),
+                      _reportsLabel(context, reportCount!),
                       style: const TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
@@ -554,7 +563,7 @@ class _Points extends StatelessWidget {
             ),
           ),
           TextSpan(
-            text: ' pt',
+            text: context.l10n.profileLbPtUnit,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -587,7 +596,7 @@ class _MyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'La tua posizione: $rank°, $points punti. $hint',
+      label: context.l10n.profileLbMyPosition(rank, points, hint),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
@@ -630,7 +639,7 @@ class _MyRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Tu, $name',
+                    context.l10n.profileLbYouName(name),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

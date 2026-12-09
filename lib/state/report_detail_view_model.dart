@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../models/app_user_profile.dart';
 import '../repositories/report_repository.dart';
 import '../repositories/user_profile_repository.dart';
@@ -95,8 +96,8 @@ class ReportDetailViewModel extends ChangeNotifier {
       );
       _myVote = vote;
       return vote == CommunityVote.present
-          ? 'Grazie! Hai confermato la segnalazione (+$pointsPerVote punto).'
-          : 'Grazie per l\'aggiornamento (+$pointsPerVote punto).';
+          ? L10n.current.detailVoteConfirmedMsg(pointsPerVote)
+          : L10n.current.detailVoteUpdatedMsg(pointsPerVote);
     } finally {
       _voting = false;
       _notify();
@@ -105,7 +106,7 @@ class ReportDetailViewModel extends ChangeNotifier {
 
   Future<String?> startCleaning(AppUserProfile actor) => _run(() async {
     await _repository.startCleaning(reportId: reportId, actor: actor);
-    return 'Pulizia presa in carico.';
+    return L10n.current.detailCleanupTakenMsg;
   });
 
   Future<String?> joinEvent(AppUserProfile participant) => _run(() async {
@@ -113,7 +114,7 @@ class ReportDetailViewModel extends ChangeNotifier {
       reportId: reportId,
       participant: participant,
     );
-    return 'Partecipazione confermata.';
+    return L10n.current.detailJoinedMsg;
   });
 
   Future<String?> scheduleEvent(AppUserProfile creator, DateTime scheduledAt) =>
@@ -123,7 +124,7 @@ class ReportDetailViewModel extends ChangeNotifier {
           creator: creator,
           scheduledAt: scheduledAt,
         );
-        return 'Evento creato.';
+        return L10n.current.detailEventCreatedMsg;
       });
 
   /// Carica la foto finale e segna la segnalazione come ripulita. I punti li
@@ -140,7 +141,7 @@ class ReportDetailViewModel extends ChangeNotifier {
           actor: actor,
           cleanupPhotoUrl: photoUrl,
         );
-        return 'Report segnato come ripulito.';
+        return L10n.current.detailMarkedCleanedMsg;
       });
 
   Future<String?> _run(Future<String> Function() action) async {

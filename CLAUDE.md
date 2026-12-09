@@ -1,6 +1,6 @@
 # Trashpotting
 
-App Flutter (Android; versione web in preparazione, vedi `docs/WEB.md`; solo italiano) per segnalare cumuli di
+App Flutter (Android; app web su trashpotting.com, vedi `docs/WEB.md`; italiano e inglese) per segnalare cumuli di
 rifiuti ("trashpot") sulla mappa, organizzarne la pulizia ed eventi di
 gruppo, con punti e classifica. Backend Firebase. Descrizione completa delle
 funzionalità: `docs/FUNZIONALITA.md` (lunga, leggerla solo se serve).
@@ -22,7 +22,7 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
 `firebase deploy --only hosting` rilanciare `node tool/build_web.js`.
 
 ## Comandi
-- `flutter analyze` · `flutter test` (53 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
+- `flutter analyze` · `flutter test` (54 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
 - `dart format <file>` solo sui file toccati, mai su intere cartelle
   (`lib/`, `test/`): riformatta file non toccati.
 - Icone: `dart run flutter_launcher_icons` · Splash:
@@ -42,6 +42,16 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
 - Dettaglio segnalazione: `screens/report_detail_screen.dart` + blocchi in
   `screens/report_detail/` (part files), logica in
   `state/report_detail_view_model.dart`.
+
+## Lingue
+Italiano (riferimento) e inglese, scelta in Impostazioni → Lingua (automatica = lingua
+del telefono: italiano solo se il telefono è in italiano). I testi stanno in
+`tool/l10n/parts/<area>.<it|en>.json`: dopo averli modificati lanciare
+`node tool/l10n/merge.js` e `flutter gen-l10n` (generano `lib/l10n/`, non
+modificare gli .arb a mano). Nei widget `context.l10n.chiave`, fuori dai
+widget `L10n.current.chiave`. Ogni nuovo testo va in entrambe le lingue.
+Notifiche push: testi in `MESSAGES` di `functions/index.js`, lingua da
+`users/{uid}/notifyPrefs/settings.lang` (la salva l'app).
 
 ## Stack
 Flutter 3.41 / Dart 3.11, Material 3, go_router, Phosphor icons

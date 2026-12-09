@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/l10n.dart';
+
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -32,7 +34,7 @@ class AppNotification {
     }
     return AppNotification(
       id: doc.id,
-      title: d['title'] as String? ?? 'Senza titolo',
+      title: d['title'] as String? ?? L10n.current.detailNotifUntitled,
       body: d['body'] as String? ?? '',
       createdAt: at,
       read: d['read'] as bool? ?? false,

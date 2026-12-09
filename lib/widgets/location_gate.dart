@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import 'app_button.dart';
@@ -185,27 +186,25 @@ class _BlockedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final (badge, title, message, action) = switch (status) {
       _LocationStatus.serviceOff => (
-        'Posizione disattivata',
-        'Attiva la posizione',
-        'Ci serve per mostrarti i rifiuti vicino a te e per registrare dove '
-            'si trovano quelli che segnali.',
-        'Apri le impostazioni',
+        l.mapGateOffBadge,
+        l.mapGateOffTitle,
+        l.mapGateOffMessage,
+        l.mapGateOpenSettings,
       ),
       _LocationStatus.denied => (
-        'Permesso mancante',
-        'Consenti la posizione',
-        'Per segnalare rifiuti e vedere quelli vicino a te, Trashpotting ha '
-            'bisogno del permesso di accedere alla tua posizione.',
-        'Consenti accesso',
+        l.mapGateDeniedBadge,
+        l.mapGateDeniedTitle,
+        l.mapGateDeniedMessage,
+        l.mapGateDeniedAction,
       ),
       _ => (
-        'Permesso negato',
-        'Riattiva il permesso',
-        'Nelle impostazioni dell\'app vai su Autorizzazioni → Posizione e '
-            'scegli "Consenti solo mentre usi l\'app".',
-        'Apri le impostazioni',
+        l.mapGateForeverBadge,
+        l.mapGateForeverTitle,
+        l.mapGateForeverMessage,
+        l.mapGateOpenSettings,
       ),
     };
 
@@ -223,11 +222,9 @@ class _BlockedView extends StatelessWidget {
         ),
         title: title,
         message: message,
-        note: const IllustratedNote(
+        note: IllustratedNote(
           icon: AppIcons.lock,
-          text:
-              'La usiamo solo mentre usi l\'app. Gli altri non vedono mai '
-              'dove sei.',
+          text: l.mapGatePrivacyNote,
           bg: AppColors.purpleLight,
           fg: AppColors.purpleDark,
         ),
@@ -245,14 +242,14 @@ class _BlockedView extends StatelessWidget {
           TextButton(
             onPressed: busy ? null : onRetry,
             style: TextButton.styleFrom(foregroundColor: AppColors.greenDark),
-            child: const Text('Riprova'),
+            child: Text(l.commonRetry),
           ),
           TextButton(
             onPressed: busy ? null : onSignOut,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
             ),
-            child: const Text('Esci dall\'account'),
+            child: Text(l.mapGateSignOut),
           ),
         ],
       ),

@@ -3,37 +3,36 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../repositories/report_repository.dart';
 import '../services/cloud_functions_client.dart';
 import '../services/image_processing_service.dart';
 
-String mapAppError(
-  Object error, {
-  String fallback = 'Si e verificato un errore.',
-}) {
+String mapAppError(Object error, {String? fallback}) {
+  final t = L10n.current;
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'user-not-found':
       case 'invalid-credential':
-        return 'Email o password non corretti.';
+        return t.authErrWrongCredentials;
       case 'wrong-password':
-        return 'Password errata.';
+        return t.authErrWrongPassword;
       case 'email-already-in-use':
-        return 'Email già in uso. Prova ad accedere.';
+        return t.authErrEmailInUse;
       case 'invalid-email':
-        return 'Formato email non valido.';
+        return t.authErrInvalidEmail;
       case 'weak-password':
-        return 'Password troppo debole. Usa almeno 6 caratteri.';
+        return t.authErrWeakPassword;
       case 'user-disabled':
-        return 'Account disabilitato. Contatta il supporto.';
+        return t.authErrUserDisabled;
       case 'operation-not-allowed':
-        return 'Accesso non consentito. Verifica la configurazione Firebase Auth.';
+        return t.authErrOperationNotAllowed;
       case 'network-request-failed':
-        return 'Problema di rete. Controlla la connessione e riprova.';
+        return t.authErrNetwork;
       case 'too-many-requests':
-        return 'Troppi tentativi. Attendi qualche minuto e riprova.';
+        return t.authErrTooManyRequests;
       default:
-        return 'Errore di autenticazione. Riprova.';
+        return t.authErrAuthGeneric;
     }
   }
 
@@ -41,28 +40,28 @@ String mapAppError(
     if (error.plugin == 'firebase_storage') {
       switch (error.code) {
         case 'object-not-found':
-          return 'Upload foto non riuscito: Firebase Storage non trova la destinazione. Verifica che il bucket esista e sia attivo nel progetto Firebase.';
+          return t.authErrStorageNotFound;
         case 'unauthenticated':
-          return 'Upload foto non autorizzato: App Check o autenticazione Firebase non sono configurati correttamente.';
+          return t.authErrStorageUnauthenticated;
         case 'unauthorized':
         case 'permission-denied':
-          return 'Permessi insufficienti per caricare la foto. Controlla le regole di Firebase Storage.';
+          return t.authErrStoragePermission;
         case 'retry-limit-exceeded':
-          return 'Upload foto interrotto dalla rete o dal server. Riprova.';
+          return t.authErrStorageRetry;
         default:
-          return 'Errore Firebase Storage. Riprova.';
+          return t.authErrStorageGeneric;
       }
     }
 
     switch (error.code) {
       case 'permission-denied':
-        return 'Permessi insufficienti per completare l operazione.';
+        return t.authErrPermissionDenied;
       case 'unavailable':
-        return 'Servizio temporaneamente non disponibile. Riprova tra poco.';
+        return t.authErrUnavailable;
       case 'failed-precondition':
-        return 'Configurazione incompleta del backend. Controlla indici e regole.';
+        return t.authErrFailedPrecondition;
       default:
-        return 'Errore Firebase. Riprova.';
+        return t.authErrFirebaseGeneric;
     }
   }
 
@@ -81,12 +80,11 @@ String mapAppError(
   }
 
   if (error is TimeoutException) {
-    return '$fallback L\'operazione ha impiegato troppo tempo: controlla '
-        'connessione e GPS e riprova.';
+    return t.authErrTimeout(fallback ?? t.authErrGeneric);
   }
 
   if (kDebugMode) {
     debugPrint('mapAppError: $error');
   }
-  return fallback;
+  return fallback ?? t.authErrGeneric;
 }

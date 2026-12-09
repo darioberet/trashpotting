@@ -31,7 +31,7 @@ class ImpostazioniScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Impostazioni'),
+              BackHeader(title: context.l10n.profileSettings),
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
@@ -77,7 +77,7 @@ class _NotificationsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Notifiche'),
+        SectionLabel(context.l10n.profileSettingsNotifications),
         MenuCard(
           children: [
             StreamBuilder<bool>(
@@ -89,10 +89,8 @@ class _NotificationsSection extends StatelessWidget {
                 return MergeSemantics(
                   child: MenuTile(
                     icon: AppIcons.nearMe,
-                    label: 'Segnalazioni vicino a me',
-                    subtitle:
-                        'Al massimo una al giorno, entro 5 km dall\'ultima '
-                        'posizione in cui hai aperto l\'app.',
+                    label: context.l10n.profileSettingsNearby,
+                    subtitle: context.l10n.profileSettingsNearbySubtitle,
                     bg: AppColors.greenLight,
                     fg: AppColors.greenDark,
                     onTap: snap.hasData ? toggle : null,
@@ -107,13 +105,11 @@ class _NotificationsSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'Ricevi sempre le notifiche quando una tua segnalazione viene '
-            'ripulita e il giorno prima degli eventi a cui partecipi. Puoi '
-            'disattivare tutte le notifiche dalle impostazioni di Android.',
-            style: TextStyle(
+            context.l10n.profileSettingsNotificationsNote,
+            style: const TextStyle(
               fontSize: 13,
               height: 19 / 13,
               color: AppColors.textSecondary,
@@ -128,26 +124,34 @@ class _NotificationsSection extends StatelessWidget {
 class _ThemeSection extends StatelessWidget {
   const _ThemeSection();
 
-  static const _options = [
-    (mode: ThemeMode.light, label: 'Chiaro', icon: AppIcons.themeLight),
-    (mode: ThemeMode.dark, label: 'Scuro', icon: AppIcons.themeDark),
-    (
-      mode: ThemeMode.system,
-      label: 'Automatico (di sistema)',
-      icon: AppIcons.themeAuto,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final controller = ThemeControllerScope.watch(context);
+    final l10n = context.l10n;
+    final options = [
+      (
+        mode: ThemeMode.light,
+        label: l10n.profileThemeLight,
+        icon: AppIcons.themeLight,
+      ),
+      (
+        mode: ThemeMode.dark,
+        label: l10n.profileThemeDark,
+        icon: AppIcons.themeDark,
+      ),
+      (
+        mode: ThemeMode.system,
+        label: l10n.profileThemeSystem,
+        icon: AppIcons.themeAuto,
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Aspetto'),
+        SectionLabel(l10n.profileThemeSection),
         MenuCard(
           children: [
-            for (final option in _options)
+            for (final option in options)
               MenuTile(
                 icon: option.icon,
                 label: option.label,
@@ -259,9 +263,12 @@ class _AccountSectionState extends State<_AccountSection> {
         debugPrint('Rimozione dalla classifica non riuscita: $e');
       }
       await _auth.deleteAccount();
-      session.publishInfo('Account eliminato.');
+      session.publishInfo(L10n.current.profileAccountDeleted);
     } catch (e) {
-      session.publishError(e, fallback: 'Eliminazione account non riuscita.');
+      session.publishError(
+        e,
+        fallback: L10n.current.profileAccountDeleteFailed,
+      );
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -274,13 +281,13 @@ class _AccountSectionState extends State<_AccountSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Account'),
+        SectionLabel(context.l10n.profileAccountSection),
         MenuCard(
           children: [
             MenuTile(
               icon: AppIcons.delete,
-              label: 'Elimina account',
-              subtitle: 'Elimina definitivamente il tuo account',
+              label: context.l10n.profileDeleteAccount,
+              subtitle: context.l10n.profileDeleteAccountSubtitle,
               bg: AppColors.redLight,
               fg: AppColors.redText,
               labelColor: AppColors.redText,
@@ -327,7 +334,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return AlertDialog(
-      title: const Text('Elimina account'),
+      title: Text(context.l10n.profileDeleteAccount),
       // Scorrevole: con la tastiera aperta il dialog si accorcia e il
       // contenuto altrimenti sfora sopra i pulsanti.
       scrollable: true,
@@ -335,12 +342,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Questa azione è irreversibile.\n\nIl tuo account e il tuo posto in '
-            'classifica verranno eliminati. Le tue segnalazioni rimarranno '
-            'sulla mappa in forma anonima.\n\nInserisci la password per '
-            'confermare.',
-          ),
+          Text(context.l10n.profileDeleteAccountBody),
           const SizedBox(height: 16),
           TextField(
             controller: _password,
@@ -349,9 +351,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             autofillHints: const [AutofillHints.password],
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: context.l10n.profilePassword,
               suffixIcon: IconButton(
-                tooltip: _obscure ? 'Mostra password' : 'Nascondi password',
+                tooltip: _obscure
+                    ? context.l10n.profileShowPassword
+                    : context.l10n.profileHidePassword,
                 icon: Icon(_obscure ? AppIcons.hidden : AppIcons.visible),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
@@ -362,7 +366,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(context.l10n.commonCancel),
         ),
         ListenableBuilder(
           listenable: _password,
@@ -373,7 +377,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               minimumSize: const Size(88, 40),
             ),
             onPressed: _password.text.isEmpty ? null : _submit,
-            child: const Text('Elimina'),
+            child: Text(context.l10n.commonDelete),
           ),
         ),
       ],

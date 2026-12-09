@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../core/time_format.dart';
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -34,24 +35,27 @@ class ReportCard extends StatelessWidget {
           TrashpotStatus.sparita => AppIcons.hidden,
         };
 
-  String get _statusText {
-    if (report.pendingApproval) return 'In approvazione';
+  String _statusText(BuildContext context) {
+    final l = context.l10n;
+    if (report.pendingApproval) return l.mapCardPending;
     final event = report.event;
     return switch (report.status) {
-      TrashpotStatus.segnalata || TrashpotStatus.aperta => 'Da pulire',
-      TrashpotStatus.inLavorazione => 'Presa in carico',
-      TrashpotStatus.puliziaInCorso => 'Pulizia in corso',
+      TrashpotStatus.segnalata || TrashpotStatus.aperta => l.mapCardToClean,
+      TrashpotStatus.inLavorazione => l.mapCardTaken,
+      TrashpotStatus.puliziaInCorso => l.mapCardCleaning,
       TrashpotStatus.eventoCreato =>
-        event == null ? 'Evento' : 'Evento ${shortDayLabel(event.scheduledAt)}',
-      TrashpotStatus.pulita || TrashpotStatus.ripulita => 'Pulita',
-      TrashpotStatus.sparita => 'Sparita',
+        event == null
+            ? l.mapCardEvent
+            : l.mapCardEventOn(shortDayLabel(event.scheduledAt)),
+      TrashpotStatus.pulita || TrashpotStatus.ripulita => l.mapCardCleaned,
+      TrashpotStatus.sparita => l.mapCardGone,
     };
   }
 
   String? get _meta {
     final created = report.createdAt;
     final parts = [
-      if (report.typeLabel != null) report.typeLabel!,
+      if (report.typeLabel != null) wasteTypeLabel(report.typeLabel!),
       if (created != null) relativeTimeLabel(created),
     ];
     return parts.isEmpty ? null : parts.join(', ');
@@ -70,9 +74,9 @@ class ReportCard extends StatelessWidget {
       button: true,
       label: [
         report.title,
-        _statusText,
+        _statusText(context),
         ?meta,
-        if (distance != null) 'a $distance',
+        if (distance != null) context.l10n.mapCardDistance(distance!),
       ].join(', '),
       excludeSemantics: true,
       child: Container(
@@ -147,7 +151,7 @@ class ReportCard extends StatelessWidget {
                                   Icon(_statusIcon, size: 14, color: fg),
                                   const SizedBox(width: 5),
                                   Text(
-                                    _statusText,
+                                    _statusText(context),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,

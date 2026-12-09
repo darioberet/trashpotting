@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/time_format.dart';
+import '../l10n/l10n.dart';
 import '../models/app_notification.dart';
 import '../repositories/notification_repository.dart';
 import '../routes.dart';
@@ -32,6 +33,7 @@ class _NotificheScreenState extends State<NotificheScreen> {
 
   Future<void> _open(String uid, AppNotification n) async {
     final session = AppSessionScope.of(context);
+    final failed = context.l10n.detailNotifUpdateFailed;
     final reportId = n.reportId;
     if (reportId != null && reportId.isNotEmpty) {
       context.push('${AppRoutes.reportDetail}/$reportId');
@@ -40,7 +42,7 @@ class _NotificheScreenState extends State<NotificheScreen> {
     try {
       await widget._repository.markRead(uid: uid, notificationId: n.id);
     } catch (e) {
-      session.publishError(e, fallback: 'Impossibile aggiornare la notifica.');
+      session.publishError(e, fallback: failed);
     }
   }
 
@@ -64,25 +66,22 @@ class _NotificheScreenState extends State<NotificheScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Notifiche'),
+              BackHeader(title: context.l10n.detailNotifTitle),
               Expanded(
                 child: uid == null
-                    ? const _Message(
+                    ? _Message(
                         icon: AppIcons.notifications,
-                        title: 'Accedi per vedere le notifiche',
-                        message:
-                            'Qui trovi gli aggiornamenti sulle tue segnalazioni '
-                            'e sugli eventi a cui partecipi.',
+                        title: context.l10n.detailNotifSignInTitle,
+                        message: context.l10n.detailNotifSignInMessage,
                       )
                     : StreamBuilder<List<AppNotification>>(
                         stream: _stream,
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
-                            return const _Message(
+                            return _Message(
                               icon: AppIcons.offline,
-                              title: 'Impossibile caricare le notifiche',
-                              message:
-                                  'Controlla la connessione e riapri la pagina.',
+                              title: context.l10n.detailNotifErrorTitle,
+                              message: context.l10n.detailNotifErrorMessage,
                             );
                           }
                           if (!snapshot.hasData) {
@@ -242,7 +241,7 @@ class _NotificationCard extends StatelessWidget {
                           if (!n.read) ...[
                             const SizedBox(width: 6),
                             Semantics(
-                              label: 'Non letta',
+                              label: context.l10n.detailNotifUnread,
                               child: Container(
                                 margin: const EdgeInsets.only(top: 6),
                                 width: 8,
@@ -289,18 +288,16 @@ class _EmptyMessage extends StatelessWidget {
     return MediaQuery.removePadding(
       context: context,
       removeTop: true,
-      child: const IllustratedMessage(
-        illustration: Center(
+      child: IllustratedMessage(
+        illustration: const Center(
           child: Icon(
             AppIcons.notificationsOff,
             size: 96,
             color: AppColors.greenBrand,
           ),
         ),
-        title: 'Nessuna notifica',
-        message:
-            'Qui arrivano gli aggiornamenti: quando una tua segnalazione viene '
-            'ripulita, il promemoria degli eventi e i nuovi rifiuti vicino a te.',
+        title: context.l10n.detailNotifEmptyTitle,
+        message: context.l10n.detailNotifEmptyMessage,
       ),
     );
   }

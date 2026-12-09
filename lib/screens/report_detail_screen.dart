@@ -13,6 +13,7 @@ import '../core/geo_utils.dart';
 import '../core/map_style.dart';
 import '../core/marker_icons.dart';
 import '../core/time_format.dart';
+import '../l10n/l10n.dart';
 import '../models/app_user_profile.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/leaderboard_repository.dart';
@@ -182,14 +183,18 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       session.publishInfo(message);
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Voto non registrato.');
+      session.publishError(e, fallback: context.l10n.detailVoteFailed);
     }
   }
 
   void _share(TrashpotReport report) {
+    final text = context.l10n.detailShareText(
+      report.status.label,
+      report.title,
+      report.address,
+    );
     Share.share(
-      'Segnalazione Trashpotting — ${report.status.label}\n'
-      '${report.title}\n${report.address}\n'
+      '$text\n'
       'https://www.google.com/maps/search/?api=1&query=${report.lat},${report.lng}',
     );
   }
@@ -205,7 +210,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
     if (profile == null) {
       session.publishError(
         StateError('Utente non autenticato.'),
-        fallback: 'Devi effettuare il login per modificare il report.',
+        fallback: context.l10n.detailLoginRequired,
       );
       return;
     }
@@ -216,7 +221,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       session.publishInfo(message);
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Operazione non riuscita.');
+      session.publishError(e, fallback: context.l10n.detailActionFailed);
     }
   }
 
@@ -251,7 +256,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
     if (!scheduledAt.isAfter(DateTime.now())) {
       AppSessionScope.of(
         context,
-      ).publishInfo('Scegli un orario futuro per l\'evento.');
+      ).publishInfo(context.l10n.detailPickFutureTime);
       return;
     }
 
@@ -261,7 +266,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Future<void> _completeCleaning() async {
     final source = await showImageSourceBottomSheet(
       context,
-      cameraLabel: 'Scatta foto finale',
+      cameraLabel: context.l10n.detailTakeFinalPhoto,
     );
     if (source == null || !mounted) return;
 
@@ -288,17 +293,17 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
         }
 
         if (snapshot.hasError) {
-          return const _DetailMessage(
+          return _DetailMessage(
             icon: AppIcons.offline,
-            message: 'Errore di rete. Controlla la connessione.',
+            message: context.l10n.detailNetworkError,
           );
         }
 
         final report = snapshot.data;
         if (report == null) {
-          return const _DetailMessage(
+          return _DetailMessage(
             icon: AppIcons.delete,
-            message: 'Segnalazione non disponibile o eliminata.',
+            message: context.l10n.detailUnavailable,
           );
         }
 
@@ -307,11 +312,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             currentUser != null && report.reporterUid == currentUser.uid;
         final pending = report.pendingApproval;
         if (pending && !isOwn && !session.isAdmin) {
-          return const _DetailMessage(
+          return _DetailMessage(
             icon: AppIcons.pending,
-            message:
-                'Segnalazione in fase di approvazione.\n'
-                'Sarà visibile a tutti appena verrà controllata.',
+            message: context.l10n.detailPendingHidden,
           );
         }
         if (pending) _maybeLoadPendingPhoto(report.pendingPhotoPath);
@@ -408,7 +411,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                       icon: AppIcons.forWasteType(
                                         report.typeLabel,
                                       ),
-                                      text: report.typeLabel!,
+                                      text: wasteTypeLabel(report.typeLabel!),
                                     ),
                                   ],
                                   if (pending) ...[
@@ -418,14 +421,8 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                       bg: AppColors.purpleLight,
                                       fg: AppColors.purpleDark,
                                       text: session.isAdmin && !isOwn
-                                          ? 'In attesa di approvazione. '
-                                                'Controlla la foto: se è '
-                                                'adatta approvala, altrimenti '
-                                                'rifiutala.'
-                                          : 'In attesa di approvazione: la '
-                                                'vedranno tutti appena un '
-                                                'admin l\'avrà controllata. Il '
-                                                'punto arriva allora.',
+                                          ? context.l10n.detailPendingAdminNote
+                                          : context.l10n.detailPendingOwnerNote,
                                     ),
                                   ],
                                   if (isCleaned &&
@@ -462,14 +459,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                   ],
                                   if (status == TrashpotStatus.sparita) ...[
                                     const SizedBox(height: 20),
-                                    const _NoteCard(
+                                    _NoteCard(
                                       icon: AppIcons.hidden,
                                       bg: AppColors.greyLight,
                                       fg: AppColors.textSecondary,
-                                      text:
-                                          'Più persone sul posto hanno '
-                                          'indicato che questo rifiuto non '
-                                          'c\'è più.',
+                                      text: context.l10n.detailGoneNote,
                                     ),
                                   ],
                                   if (event != null) ...[
@@ -489,11 +483,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                       bg: AppColors.amberLight,
                                       fg: AppColors.amberText,
                                       text: isCleaningOwner
-                                          ? 'Stai pulendo questa zona. '
-                                                'Quando hai finito, scatta '
-                                                'la foto finale.'
-                                          : 'Pulizia in corso da parte di '
-                                                '${report.cleaningOwner!.label}.',
+                                          ? context.l10n.detailCleaningOwnNote
+                                          : context.l10n.detailCleaningByNote(
+                                              report.cleaningOwner!.label,
+                                            ),
                                     ),
                                   ],
                                   if (_mapAvailable) ...[
@@ -546,7 +539,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     children: [
                       HeaderCircleButton(
                         icon: AppIcons.back,
-                        tooltip: 'Indietro',
+                        tooltip: context.l10n.commonBack,
                         onPressed: () => context.canPop()
                             ? context.pop()
                             : context.go(AppRoutes.mappa),
@@ -554,7 +547,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       const Spacer(),
                       HeaderCircleButton(
                         icon: AppIcons.share,
-                        tooltip: 'Condividi',
+                        tooltip: context.l10n.detailShare,
                         onPressed: () => _share(report),
                       ),
                       const SizedBox(width: 8),

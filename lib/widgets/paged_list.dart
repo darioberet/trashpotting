@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../repositories/admin_repository.dart';
 import '../theme/app_icons.dart';
 import 'app_button.dart';
@@ -69,9 +70,9 @@ class _PagedListState<T> extends State<PagedList<T>> {
       if (_error != null) {
         return StateMessage(
           icon: AppIcons.offline,
-          title: 'Elenco non disponibile',
-          message: 'Controlla la connessione e riprova.',
-          actionLabel: 'Riprova',
+          title: context.l10n.profileListUnavailable,
+          message: context.l10n.profileCheckConnection,
+          actionLabel: context.l10n.commonRetry,
           actionIcon: AppIcons.refresh,
           onAction: _loadMore,
         );
@@ -96,7 +97,9 @@ class _PagedListState<T> extends State<PagedList<T>> {
           padding: const EdgeInsets.only(top: 6),
           child: Center(
             child: AppButton(
-              label: _error != null ? 'Riprova' : 'Carica altri',
+              label: _error != null
+                  ? context.l10n.commonRetry
+                  : context.l10n.profileLoadMore,
               icon: _error != null ? AppIcons.refresh : AppIcons.dropdown,
               variant: AppButtonVariant.secondary,
               height: 48,

@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report_details.dart';
 import '../services/report_service.dart';
 import 'notifier_message_mixin.dart';
 
 class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   /// Esito dell'invio: la segnalazione aspetta l'approvazione di un admin.
-  static const submittedMessage =
-      'Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.';
+  static String get submittedMessage => L10n.current.mapSubmitted;
 
   SegnalaViewModel({required ReportService reportService})
     : _reportService = reportService;
@@ -26,7 +26,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
   bool? _parking;
 
   @override
-  String get lastErrorFallback => 'Invio segnalazione non riuscito.';
+  String get lastErrorFallback => L10n.current.mapSubmitFailed;
 
   bool get sending => _sending;
   String? get photoPath => _photoPath;
@@ -112,7 +112,7 @@ class SegnalaViewModel extends ChangeNotifier with NotifierMessageMixin {
     if (_sending) return;
 
     if (!firebaseReady) {
-      setInfo('Backend non disponibile: verifica Firebase e riprova.');
+      setInfo(L10n.current.mapBackendUnavailable);
       notifyListeners();
       return;
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/moderation_repository.dart';
 import '../routes.dart';
@@ -31,6 +32,7 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -41,12 +43,12 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Amministrazione'),
+              BackHeader(title: l10n.adminTitle),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
-                    const SectionLabel('Nuove segnalazioni'),
+                    SectionLabel(l10n.adminNewReports),
                     MenuCard(
                       children: [
                         StreamBuilder<List<TrashpotReport>>(
@@ -55,13 +57,10 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                             final count = snap.data?.length;
                             return MenuTile(
                               icon: AppIcons.pending,
-                              label: 'Da approvare',
-                              subtitle: switch (count) {
-                                null => 'Foto e dettagli da controllare',
-                                0 => 'Nessuna in attesa',
-                                1 => '1 in attesa',
-                                _ => '$count in attesa',
-                              },
+                              label: l10n.adminToApprove,
+                              subtitle: count == null
+                                  ? l10n.adminToApproveSubtitle
+                                  : l10n.adminPendingCount(count),
                               bg: AppColors.purpleLight,
                               fg: AppColors.purpleDark,
                               trailing: (count ?? 0) > 0
@@ -75,21 +74,21 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    const SectionLabel('Elenchi'),
+                    SectionLabel(l10n.adminLists),
                     MenuCard(
                       children: [
                         MenuTile(
                           icon: AppIcons.place,
-                          label: 'Tutti i trashpot',
-                          subtitle: 'Dal più recente, con filtri per stato',
+                          label: l10n.adminAllTrashpots,
+                          subtitle: l10n.adminAllTrashpotsSubtitle,
                           bg: AppColors.greenLight,
                           fg: AppColors.greenDark,
                           onTap: () => context.push(AppRoutes.adminTrashpot),
                         ),
                         MenuTile(
                           icon: AppIcons.users,
-                          label: 'Utenti',
-                          subtitle: 'Email, punti, segnalazioni, blocco',
+                          label: l10n.adminUsers,
+                          subtitle: l10n.adminUsersSubtitle,
                           bg: AppColors.yellowLight,
                           fg: AppColors.yellowText,
                           onTap: () => context.push(AppRoutes.adminUtenti),
@@ -97,13 +96,13 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    const SectionLabel('Moderazione'),
+                    SectionLabel(l10n.adminModeration),
                     MenuCard(
                       children: [
                         MenuTile(
                           icon: AppIcons.shield,
-                          label: 'Contenuti e utenti bloccati',
-                          subtitle: 'Segnalati dagli utenti, spariti, bloccati',
+                          label: l10n.adminModerationTile,
+                          subtitle: l10n.adminModerationTileSubtitle,
                           bg: AppColors.blueLight,
                           fg: AppColors.blueText,
                           onTap: () => context.push(AppRoutes.moderazione),
@@ -155,17 +154,11 @@ class _PushTileState extends State<_PushTile> {
     });
     switch (status) {
       case PushStatus.on:
-        session.publishInfo('Notifiche attive su questo dispositivo.');
+        session.publishInfo(L10n.current.adminPushOn);
       case PushStatus.blocked:
-        session.publishInfo(
-          'Il browser ha bloccato le notifiche: riattivale dalle '
-          'impostazioni del sito.',
-        );
+        session.publishInfo(L10n.current.adminPushBlocked);
       case PushStatus.off || PushStatus.unsupported:
-        session.publishInfo(
-          'Notifiche non disponibili qui. Su iPhone aggiungi prima l\'app '
-          'alla schermata Home.',
-        );
+        session.publishInfo(L10n.current.adminPushUnavailable);
     }
   }
 
@@ -173,15 +166,16 @@ class _PushTileState extends State<_PushTile> {
   Widget build(BuildContext context) {
     final status = _status;
     final on = status == PushStatus.on;
+    final l10n = context.l10n;
     return MenuTile(
       icon: on ? AppIcons.notifications : AppIcons.notificationsOff,
-      label: 'Avvisi su questo dispositivo',
+      label: l10n.adminPushTile,
       subtitle: switch (status) {
-        null => 'Controllo in corso…',
-        PushStatus.on => 'Attivi: ti avvisiamo a ogni nuova segnalazione',
-        PushStatus.blocked => 'Bloccati dal browser: riattivali dal sito',
-        PushStatus.off => 'Tocca per ricevere un avviso a ogni segnalazione',
-        PushStatus.unsupported => 'Non disponibili in questo browser',
+        null => l10n.adminPushChecking,
+        PushStatus.on => l10n.adminPushTileOn,
+        PushStatus.blocked => l10n.adminPushTileBlocked,
+        PushStatus.off => l10n.adminPushTileOff,
+        PushStatus.unsupported => l10n.adminPushTileUnsupported,
       },
       bg: on ? AppColors.greenLight : AppColors.yellowLight,
       fg: on ? AppColors.greenDark : AppColors.yellowText,

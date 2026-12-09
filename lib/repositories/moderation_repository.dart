@@ -2,16 +2,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../services/cloud_functions_client.dart';
 
-/// Motivi proposti quando un utente segnala un contenuto.
-const flagReasons = [
-  'Foto o testo inappropriati',
-  'Spam o segnalazione falsa',
-  'Persone o targhe riconoscibili',
-  'Altri dati personali visibili',
-  'Altro',
+/// Motivi proposti quando un utente segnala un contenuto (nella lingua
+/// dell'app: il testo scelto viene salvato così com'è nel flag).
+List<String> get flagReasons => [
+  L10n.current.adminFlagReasonInappropriate,
+  L10n.current.adminFlagReasonSpam,
+  L10n.current.adminReasonRecognizable,
+  L10n.current.adminFlagReasonPersonalData,
+  L10n.current.adminFlagReasonOther,
 ];
 
 /// Contenuto segnalato da un utente (`flags/{reportId}_{uid}`).

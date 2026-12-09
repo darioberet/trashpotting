@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../routes.dart';
 import '../core/form_validators.dart';
 import '../core/legal.dart';
+import '../l10n/l10n.dart';
 import '../repositories/leaderboard_repository.dart'
     show pointsPerCleanup, pointsPerReport;
 import '../repositories/user_profile_repository.dart';
@@ -70,8 +71,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirm = true;
 
   String? _validateConfirm(String? value) {
-    if ((value ?? '').isEmpty) return 'Conferma password';
-    if (value != _passwordController.text) return 'Le password non coincidono';
+    if ((value ?? '').isEmpty) return L10n.current.authConfirmPassword;
+    if (value != _passwordController.text) {
+      return L10n.current.authPasswordsDontMatch;
+    }
     return null;
   }
 
@@ -80,9 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final session = AppSessionScope.of(context);
     if (!session.firebaseReady) {
-      session.publishInfo(
-        'Backend non disponibile: verifica Firebase e riprova.',
-      );
+      session.publishInfo(L10n.current.authBackendUnavailable);
       return;
     }
 
@@ -118,11 +119,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         await widget._authService.sendEmailVerification();
       }
       if (!mounted) return;
-      session.publishInfo('Registrazione completata. Controlla la tua email.');
+      session.publishInfo(L10n.current.authRegisterDone);
       context.go(AppRoutes.emailVerification);
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Registrazione non riuscita.');
+      session.publishError(e, fallback: L10n.current.authRegisterFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -170,7 +171,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           children: [
                             HeaderCircleButton(
                               icon: AppIcons.back,
-                              tooltip: 'Torna al login',
+                              tooltip: context.l10n.authBackToLogin,
                               onPressed: () {
                                 if (_busy) return;
                                 context.canPop()
@@ -179,9 +180,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             ),
                             const SizedBox(width: 12),
-                            const Text(
-                              'Registrazione',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.authRegisterHeader,
+                              style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textSecondary,
@@ -204,17 +205,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             Semantics(
                               header: true,
                               child: Text(
-                                'Crea il tuo account',
+                                context.l10n.authCreateAccount,
                                 style: Theme.of(
                                   context,
                                 ).textTheme.headlineMedium,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
-                              'Dopo la registrazione dovrai verificare la '
-                              'tua email.',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.authRegisterSubtitle,
+                              style: const TextStyle(
                                 fontSize: 14,
                                 height: 20 / 14,
                                 color: AppColors.textSecondary,
@@ -222,7 +222,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 14),
                             AppTextField(
-                              label: 'Username (opzionale)',
+                              label: context.l10n.authUsernameOptional,
                               icon: AppIcons.username,
                               controller: _usernameController,
                               focusNode: _nameFocus,
@@ -233,11 +233,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 10),
                             AppTextField(
-                              label: 'Email',
+                              label: context.l10n.authEmailLabel,
                               icon: AppIcons.email,
                               controller: _emailController,
                               focusNode: _emailFocus,
-                              hintText: 'nome@esempio.it',
+                              hintText: context.l10n.authEmailHint,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               onFieldSubmitted: (_) =>
@@ -247,7 +247,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 10),
                             AppTextField(
-                              label: 'Password',
+                              label: context.l10n.authPasswordLabel,
                               icon: AppIcons.lock,
                               controller: _passwordController,
                               focusNode: _passwordFocus,
@@ -260,8 +260,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               validator: FormValidators.password,
                               suffix: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'Mostra password'
-                                    : 'Nascondi password',
+                                    ? context.l10n.authShowPassword
+                                    : context.l10n.authHidePassword,
                                 icon: Icon(
                                   _obscurePassword
                                       ? AppIcons.hidden
@@ -281,7 +281,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ],
                             const SizedBox(height: 10),
                             AppTextField(
-                              label: 'Conferma password',
+                              label: context.l10n.authConfirmPassword,
                               icon: AppIcons.lock,
                               controller: _confirmController,
                               focusNode: _confirmFocus,
@@ -291,8 +291,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               validator: _validateConfirm,
                               suffix: IconButton(
                                 tooltip: _obscureConfirm
-                                    ? 'Mostra password'
-                                    : 'Nascondi password',
+                                    ? context.l10n.authShowPassword
+                                    : context.l10n.authHidePassword,
                                 icon: Icon(
                                   _obscureConfirm
                                       ? AppIcons.hidden
@@ -306,11 +306,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             if (!session.firebaseReady) ...[
                               const SizedBox(height: 12),
-                              const Text(
-                                'Firebase non disponibile. Controlla la '
-                                'configurazione.',
+                              Text(
+                                context.l10n.authFirebaseUnavailable,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.redText,
                                 ),
@@ -346,8 +345,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             initialValue: _termsAccepted,
                             validator: (v) => v == true
                                 ? null
-                                : 'Per registrarti devi accettare termini e '
-                                      'privacy',
+                                : context.l10n.authTermsRequired,
                             builder: (field) => _TermsCheckbox(
                               value: field.value ?? false,
                               errorText: field.errorText,
@@ -360,8 +358,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           const SizedBox(height: 8),
                           AppButton(
                             label: _busy
-                                ? 'Registrazione in corso…'
-                                : 'Registrati',
+                                ? context.l10n.authRegistering
+                                : context.l10n.authSignUp,
                             icon: AppIcons.userAdd,
                             height: 58,
                             loading: _busy,
@@ -371,9 +369,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             alignment: WrapAlignment.center,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              const Text(
-                                'Hai già un account?',
-                                style: TextStyle(
+                              Text(
+                                context.l10n.authHaveAccount,
+                                style: const TextStyle(
                                   fontSize: 14,
                                   color: AppColors.textSecondary,
                                 ),
@@ -384,7 +382,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     : () => context.canPop()
                                           ? context.pop()
                                           : context.go(AppRoutes.login),
-                                child: const Text('Torna al login'),
+                                child: Text(context.l10n.authBackToLogin),
                               ),
                             ],
                           ),
@@ -421,7 +419,7 @@ class _PointsBanner extends StatelessWidget {
           const Icon(AppIcons.starFilled, size: 12, color: AppColors.onYellow),
           const SizedBox(width: 3),
           Text(
-            '+$points pt',
+            '+$points ${context.l10n.authPointsShort}',
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -455,9 +453,9 @@ class _PointsBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
-                  const Text(
-                    'Ogni gesto conta',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.authEveryActionCounts,
+                    style: const TextStyle(
                       fontSize: 14,
                       height: 18 / 14,
                       fontWeight: FontWeight.w800,
@@ -471,9 +469,9 @@ class _PointsBanner extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       pill(pointsPerReport),
-                      const Text('segnalazione', style: caption),
+                      Text(context.l10n.authPointsReport, style: caption),
                       pill(pointsPerCleanup),
-                      const Text('pulizia', style: caption),
+                      Text(context.l10n.authPointsCleanup, style: caption),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -519,10 +517,10 @@ class _PasswordStrength extends StatelessWidget {
   Widget build(BuildContext context) {
     final score = _score;
     final (label, color) = switch (score) {
-      1 => ('Password debole', AppColors.redText),
-      2 => ('Password discreta', AppColors.amberText),
-      3 => ('Password buona', AppColors.greenDark),
-      _ => ('Password ottima', AppColors.greenDark),
+      1 => (context.l10n.authPasswordWeak, AppColors.redText),
+      2 => (context.l10n.authPasswordFair, AppColors.amberText),
+      3 => (context.l10n.authPasswordGood, AppColors.greenDark),
+      _ => (context.l10n.authPasswordGreat, AppColors.greenDark),
     };
     final barColor = switch (score) {
       1 => AppColors.redPin,
@@ -635,13 +633,11 @@ class _TermsCheckboxState extends State<_TermsCheckbox> {
                   TextSpan(
                     style: style,
                     children: [
-                      const TextSpan(
-                        text: 'Ho almeno 14 anni, ho letto e accetto i ',
-                      ),
-                      link('Termini d\'uso', _termsTap),
-                      const TextSpan(text: ' e l\''),
-                      link('Informativa privacy', _privacyTap),
-                      const TextSpan(text: '.'),
+                      TextSpan(text: context.l10n.authTermsPrefix),
+                      link(context.l10n.authTermsLink, _termsTap),
+                      TextSpan(text: context.l10n.authTermsAnd),
+                      link(context.l10n.authPrivacyPolicyLink, _privacyTap),
+                      TextSpan(text: context.l10n.authTermsSuffix),
                     ],
                   ),
                 ),

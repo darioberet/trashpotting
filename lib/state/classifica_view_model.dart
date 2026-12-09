@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
+import '../l10n/l10n.dart';
 import '../models/leaderboard_entry.dart';
 import '../repositories/leaderboard_repository.dart';
 import '../repositories/report_repository.dart';
@@ -22,8 +23,7 @@ class ClassificaViewModel extends ChangeNotifier with NotifierMessageMixin {
   ({int points, int rank, int? reports})? _me;
 
   @override
-  String get lastErrorFallback =>
-      'Classifica non disponibile. Riprova più tardi.';
+  String get lastErrorFallback => L10n.current.profileLbUnavailableLater;
 
   List<LeaderboardEntry> get entries => _entries;
   bool get loading => _loading;

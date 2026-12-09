@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/l10n.dart';
+
 /// Profilo pubblico di un utente: `users/{uid}` su Firestore e la copia
 /// incorporata nei documenti `reports` (evento, partecipanti, chi pulisce).
 ///
@@ -17,7 +19,7 @@ class AppUserProfile {
     if (name != null && name.isNotEmpty) {
       return name;
     }
-    return 'Utente';
+    return L10n.current.profileUser;
   }
 
   Map<String, dynamic> toMap() {

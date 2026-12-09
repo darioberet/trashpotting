@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 
+import '../l10n/l10n.dart';
+
 /// Errore restituito da una Cloud Function (es. permesso negato). Il
 /// messaggio è quello scritto in functions/index.js, già in italiano.
 class CloudFunctionException implements Exception {
@@ -59,7 +61,7 @@ class CloudFunctionsClient {
       final error = json['error'] is Map ? json['error'] as Map : const {};
       throw CloudFunctionException(
         error['status'] as String? ?? 'HTTP ${res.statusCode}',
-        error['message'] as String? ?? 'Operazione non riuscita.',
+        error['message'] as String? ?? L10n.current.authErrOperationFailed,
       );
     }
     return json['result'];

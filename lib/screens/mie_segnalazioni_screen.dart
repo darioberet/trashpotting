@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/report_repository.dart';
 import '../routes.dart';
@@ -49,13 +50,15 @@ class _MieSegnalazioniScreenState extends State<MieSegnalazioniScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Le mie segnalazioni'),
+              BackHeader(title: context.l10n.detailMyReportsTitle),
               Expanded(
                 child: uid == null
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'Accedi per vedere le tue segnalazioni.',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          context.l10n.detailMyReportsSignIn,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       )
                     : StreamBuilder<List<TrashpotReport>>(
@@ -72,9 +75,9 @@ class _MieSegnalazioniScreenState extends State<MieSegnalazioniScreen> {
                           if (snapshot.hasError) {
                             return StateMessage(
                               icon: AppIcons.offline,
-                              title: 'Segnalazioni non disponibili',
-                              message: 'Controlla la connessione e riprova.',
-                              actionLabel: 'Riprova',
+                              title: context.l10n.detailMyReportsErrorTitle,
+                              message: context.l10n.detailMyReportsErrorMessage,
+                              actionLabel: context.l10n.commonRetry,
                               actionIcon: AppIcons.refresh,
                               // Senza uid memorizzato la query si riapre.
                               onAction: () => setState(() => _uid = null),
@@ -124,21 +127,19 @@ class _EmptyMessage extends StatelessWidget {
       removeTop: true,
       child: IllustratedMessage(
         illustration: SvgPicture.asset('assets/onboarding/segnala.svg'),
-        title: 'Non hai ancora inviato segnalazioni.',
-        message:
-            'Hai visto dei rifiuti in giro? Una foto e la posizione: '
-            'bastano 10 secondi.',
-        note: const IllustratedNote(
+        title: context.l10n.detailMyReportsEmptyTitle,
+        message: context.l10n.detailMyReportsEmptyMessage,
+        note: IllustratedNote(
           icon: AppIcons.starFilled,
-          boldLead: 'La prima vale 1 punto',
-          text: 'e ti fa entrare in classifica',
+          boldLead: context.l10n.detailMyReportsEmptyNoteLead,
+          text: context.l10n.detailMyReportsEmptyNoteText,
           bg: AppColors.greenLight,
           fg: AppColors.greenDark,
           iconBg: AppColors.yellow,
           iconFg: AppColors.onYellow,
         ),
         primary: AppButton(
-          label: 'Fai la prima segnalazione',
+          label: context.l10n.detailMyReportsEmptyAction,
           icon: AppIcons.addPlace,
           onPressed: () => context.push(AppRoutes.segnala),
         ),

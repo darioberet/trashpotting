@@ -222,7 +222,7 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
                 const Icon(AppIcons.linkBroken, size: 56),
                 const SizedBox(height: 16),
                 Text(
-                  'Pagina non trovata',
+                  context.l10n.authPageNotFound,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -233,7 +233,7 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => context.go(AppRoutes.mappa),
-                  child: const Text('Vai alla mappa'),
+                  child: Text(context.l10n.authGoToMap),
                 ),
               ],
             ),
@@ -348,6 +348,8 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
             builder: (context, child) {
               // Lingua attiva anche per i testi fuori dai widget.
               L10n.current = context.l10n;
+              // ...e per le notifiche inviate dal server.
+              PushService.instance.setLanguage(L10n.languageCode);
               return PhoneFrame(
                 child: MediaQuery(
                   // Titoli compressi e testo corrente pieno (CompactTextScaler), sopra la

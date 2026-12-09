@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../repositories/leaderboard_repository.dart'
     show pointsPerCleanup, pointsPerReport;
 import '../repositories/user_profile_repository.dart';
@@ -39,27 +40,21 @@ class _IntroPage {
   final String body;
 }
 
-const _introPages = [
+List<_IntroPage> _introPages(AppLocalizations l10n) => [
   _IntroPage(
     asset: 'assets/onboarding/segnala.svg',
-    title: 'Hai visto dei rifiuti?\nSegnalali in 10 secondi',
-    body:
-        'Una foto, la posizione e il gioco è fatto: la segnalazione compare '
-        'sulla mappa per tutti.',
+    title: l10n.authIntro1Title,
+    body: l10n.authIntro1Body,
   ),
   _IntroPage(
     asset: 'assets/onboarding/pulisci.svg',
-    title: 'Ripuliamo insieme',
-    body:
-        'Prendi in carico una zona o organizza una pulizia con le persone '
-        'vicino a te.',
+    title: l10n.authIntro2Title,
+    body: l10n.authIntro2Body,
   ),
   _IntroPage(
     asset: 'assets/onboarding/classifica.svg',
-    title: 'Ogni gesto conta\n(e fa punti)',
-    body:
-        '1 punto per ogni segnalazione, 2 per ogni pulizia completata. '
-        'Scala la classifica del tuo territorio!',
+    title: l10n.authIntro3Title,
+    body: l10n.authIntro3Body,
   ),
 ];
 
@@ -200,7 +195,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       context.go(AppRoutes.mappa);
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Impossibile completare il profilo.');
+      session.publishError(e, fallback: L10n.current.authOnboardingSaveError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -241,7 +236,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ignoring: _page == 0,
                             child: HeaderCircleButton(
                               icon: AppIcons.back,
-                              tooltip: 'Indietro',
+                              tooltip: context.l10n.commonBack,
                               onPressed: () => _goTo(_page - 1),
                             ),
                           ),
@@ -259,7 +254,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.greenDark,
                             ),
-                            child: const Text('Salta'),
+                            child: Text(context.l10n.authSkip),
                           ),
                         ),
                       ],
@@ -276,7 +271,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         : const PageScrollPhysics(),
                     onPageChanged: (p) => setState(() => _page = p),
                     children: [
-                      for (final (i, page) in _introPages.indexed)
+                      for (final (i, page) in _introPages(context.l10n).indexed)
                         _IllustratedPage(
                           illustration: SvgPicture.asset(page.asset),
                           title: page.title,
@@ -292,12 +287,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         illustration: const MultiplyImage(
                           asset: 'assets/onboarding/posizione.png',
                         ),
-                        title: 'Ci serve la tua posizione',
-                        body:
-                            'Per mostrarti i rifiuti vicino a te e registrare '
-                            'dove si trovano quelli che segnali. La usiamo '
-                            'solo mentre usi l\'app, e gli altri utenti non '
-                            'vedono dove sei.',
+                        title: context.l10n.authLocationTitle,
+                        body: context.l10n.authLocationBody,
                         dots: const _PageDots(
                           count: _pageCount,
                           current: _locationPage,
@@ -438,13 +429,13 @@ class _CleanupModes extends StatelessWidget {
       children: [
         chip(
           AppIcons.hand,
-          'Me ne occupo io',
+          context.l10n.authModeSelf,
           AppColors.greenLight,
           AppColors.greenDark,
         ),
         chip(
           AppIcons.calendar,
-          'Evento di gruppo',
+          context.l10n.authModeGroupEvent,
           AppColors.purpleLight,
           AppColors.purpleDark,
         ),
@@ -497,9 +488,9 @@ class _PointsTiles extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        tile(pointsPerReport, 'segnalazione', strong: false),
+        tile(pointsPerReport, context.l10n.authPointsReport, strong: false),
         const SizedBox(width: 10),
-        tile(pointsPerCleanup, 'pulizia', strong: true),
+        tile(pointsPerCleanup, context.l10n.authPointsCleanup, strong: true),
       ],
     );
   }
@@ -533,8 +524,8 @@ class _ProfilePage extends StatelessWidget {
             children: [
               Semantics(
                 label: hasPhoto
-                    ? 'Cambia foto profilo'
-                    : 'Aggiungi foto profilo',
+                    ? context.l10n.authChangePhoto
+                    : context.l10n.authAddPhoto,
                 button: true,
                 excludeSemantics: true,
                 child: GestureDetector(
@@ -644,10 +635,10 @@ class _ProfilePage extends StatelessWidget {
               const SizedBox(height: 20),
               Semantics(
                 header: true,
-                child: const Text(
-                  'Come ti chiamiamo?',
+                child: Text(
+                  context.l10n.authProfileTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 28,
                     height: 34 / 28,
                     fontWeight: FontWeight.w800,
@@ -657,12 +648,10 @@ class _ProfilePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Scegli un username e, se vuoi, una foto. È quello che '
-                'vedranno gli altri in classifica. Puoi cambiarli quando '
-                'vuoi.',
+              Text(
+                context.l10n.authProfileBody,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 15,
                   height: 22 / 15,
                   color: AppColors.textSecondary,
@@ -670,10 +659,10 @@ class _ProfilePage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               AppTextField(
-                label: 'Username',
+                label: context.l10n.authUsernameLabel,
                 icon: AppIcons.username,
                 controller: nameController,
-                hintText: 'Es. Carletto',
+                hintText: context.l10n.authUsernameHint,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
               ),
@@ -697,9 +686,9 @@ class _ProfilePage extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Text(
-                          'In classifica',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.authOnLeaderboard,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textDisabled,
@@ -714,7 +703,7 @@ class _ProfilePage extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            name.isEmpty ? 'Utente' : name,
+                            name.isEmpty ? context.l10n.authUserFallback : name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -724,10 +713,10 @@ class _ProfilePage extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const Text.rich(
+                        Text.rich(
                           TextSpan(
                             children: [
-                              TextSpan(
+                              const TextSpan(
                                 text: '0',
                                 style: TextStyle(
                                   fontSize: 20,
@@ -736,8 +725,8 @@ class _ProfilePage extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: ' pt',
-                                style: TextStyle(
+                                text: ' ${context.l10n.authPointsShort}',
+                                style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textDisabled,
@@ -771,7 +760,7 @@ class _PageDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Pagina ${current + 1} di $count',
+      label: context.l10n.authPageOf(current + 1, count),
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -825,13 +814,18 @@ class _BottomActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, icon, onPressed, loading) = switch (page) {
       _locationPage => (
-        'Consenti la posizione',
+        context.l10n.authAllowLocation,
         AppIcons.place,
         onRequestLocation,
         requestingLocation,
       ),
-      _profilePage => ('Inizia', AppIcons.arrowRight, onFinish, busy),
-      _ => ('Avanti', AppIcons.arrowRight, onNext, false),
+      _profilePage => (
+        context.l10n.authStart,
+        AppIcons.arrowRight,
+        onFinish,
+        busy,
+      ),
+      _ => (context.l10n.authNext, AppIcons.arrowRight, onNext, false),
     };
 
     return Column(
@@ -853,7 +847,7 @@ class _BottomActions extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.greenDark,
                   ),
-                  child: const Text('Salta per ora'),
+                  child: Text(context.l10n.authSkipForNow),
                 )
               : null,
         ),

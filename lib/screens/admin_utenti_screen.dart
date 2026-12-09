@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../repositories/admin_repository.dart';
 import '../repositories/moderation_repository.dart';
 import '../state/app_session.dart';
@@ -36,13 +37,13 @@ class AdminUtentiScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Utenti'),
+              BackHeader(title: context.l10n.adminUsers),
               Expanded(
                 child: PagedList<AdminUser>(
                   fetch: (cursor) => _repository.fetchUsers(cursor: cursor),
                   emptyIcon: AppIcons.users,
-                  emptyTitle: 'Nessun utente',
-                  emptyMessage: 'Gli iscritti compaiono qui.',
+                  emptyTitle: context.l10n.adminNoUsers,
+                  emptyMessage: context.l10n.adminNoUsersMessage,
                   itemBuilder: (context, user) =>
                       _UserCard(user: user, moderation: _moderation),
                 ),
@@ -85,7 +86,7 @@ class _UserCardState extends State<_UserCard> {
           blocked: false,
           adminUid: adminUid,
         ),
-        success: '${u.username} sbloccato.',
+        success: context.l10n.adminUserUnblocked(u.username),
       );
       if (ok && mounted) setState(() => _blocked = false);
     } else {
@@ -101,9 +102,11 @@ class _UserCardState extends State<_UserCard> {
   @override
   Widget build(BuildContext context) {
     final u = widget.user;
+    final l10n = context.l10n;
     final lines = [
-      if (u.createdAt != null) 'Iscritto il ${_date(u.createdAt!)}',
-      if (u.lastSignInAt != null) 'ultimo accesso ${_date(u.lastSignInAt!)}',
+      if (u.createdAt != null) l10n.adminUserJoined(_date(u.createdAt!)),
+      if (u.lastSignInAt != null)
+        l10n.adminUserLastSignIn(_date(u.lastSignInAt!)),
     ].join(' · ');
 
     return Container(
@@ -158,32 +161,30 @@ class _UserCardState extends State<_UserCard> {
                   runSpacing: 6,
                   children: [
                     _Tag(
-                      text: '${u.points} pt',
+                      text: l10n.profilePointsShort(u.points),
                       bg: AppColors.yellowLight,
                       fg: AppColors.yellowText,
                     ),
                     _Tag(
-                      text: u.reports == 1
-                          ? '1 segnalazione'
-                          : '${u.reports} segnalazioni',
+                      text: l10n.profileLbReports(u.reports),
                       bg: AppColors.greenLight,
                       fg: AppColors.greenDark,
                     ),
                     if (u.admin)
-                      const _Tag(
-                        text: 'Admin',
+                      _Tag(
+                        text: l10n.profileAdminBadge,
                         bg: AppColors.purpleLight,
                         fg: AppColors.purpleDark,
                       ),
                     if (!u.emailVerified)
-                      const _Tag(
-                        text: 'Email da verificare',
+                      _Tag(
+                        text: l10n.adminEmailToVerify,
                         bg: AppColors.amberLight,
                         fg: AppColors.amberText,
                       ),
                     if (_blocked)
-                      const _Tag(
-                        text: 'Bloccato',
+                      _Tag(
+                        text: l10n.adminBlocked,
                         bg: AppColors.redLight,
                         fg: AppColors.redText,
                       ),
@@ -194,7 +195,7 @@ class _UserCardState extends State<_UserCard> {
           ),
           if (!u.admin)
             IconButton(
-              tooltip: _blocked ? 'Sblocca' : 'Blocca',
+              tooltip: _blocked ? l10n.adminUnblock : l10n.adminBlock,
               onPressed: _toggleBlock,
               icon: Icon(
                 _blocked ? AppIcons.restore : AppIcons.block,

@@ -22,12 +22,12 @@ class _CommunityVoteCard extends StatelessWidget {
     if (myVote != null) {
       hint = null;
     } else if (distanceMeters == null) {
-      hint = 'Attendi la posizione GPS per poter rispondere.';
+      hint = context.l10n.detailVoteWaitGps;
     } else if (!near) {
-      hint =
-          'Avvicinati per rispondere: devi essere entro '
-          '${voteRadiusMeters.round()} m (ora sei a '
-          '${distanceLabel(distanceMeters! / 1000)}).';
+      hint = context.l10n.detailVoteTooFar(
+        voteRadiusMeters.round(),
+        distanceLabel(distanceMeters! / 1000),
+      );
     } else {
       hint = null;
     }
@@ -52,9 +52,9 @@ class _CommunityVoteCard extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: const Text(
-                    'È ancora lì?',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.detailVoteTitle,
+                    style: const TextStyle(
                       fontSize: 17,
                       height: 22 / 17,
                       fontWeight: FontWeight.w800,
@@ -69,8 +69,7 @@ class _CommunityVoteCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Se passi di qui, aiuta la community a tenere la mappa '
-            'aggiornata.',
+            context.l10n.detailVoteSubtitle,
             style: TextStyle(
               fontSize: 14,
               height: 20 / 14,
@@ -104,9 +103,8 @@ class _CommunityVoteCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       myVote == CommunityVote.present
-                          ? 'Grazie! Hai confermato che è ancora lì.'
-                          : 'Grazie! Se lo confermano altre persone, '
-                                'sparisce dalla mappa.',
+                          ? context.l10n.detailVoteThanksPresent
+                          : context.l10n.detailVoteThanksGone,
                       style: const TextStyle(
                         fontSize: 14,
                         height: 20 / 14,
@@ -123,7 +121,7 @@ class _CommunityVoteCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _VoteButton(
-                    label: 'Sì, è ancora lì',
+                    label: context.l10n.detailVotePresent,
                     icon: AppIcons.visible,
                     primary: true,
                     onPressed: busy
@@ -134,7 +132,7 @@ class _CommunityVoteCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _VoteButton(
-                    label: 'Non c\'è più',
+                    label: context.l10n.detailVoteGone,
                     icon: AppIcons.hidden,
                     primary: false,
                     onPressed: busy ? null : () => onVote(CommunityVote.gone),
@@ -287,9 +285,9 @@ class _EventCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Evento di pulizia',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.detailEventTitle,
+                      style: const TextStyle(
                         fontSize: 17,
                         height: 22 / 17,
                         fontWeight: FontWeight.w800,
@@ -298,8 +296,11 @@ class _EventCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${shortDayLabel(at)} alle $time · '
-                      'organizza ${event.creator.label}',
+                      context.l10n.detailEventWhen(
+                        shortDayLabel(at),
+                        time,
+                        event.creator.label,
+                      ),
                       style: TextStyle(
                         fontSize: 13,
                         height: 18 / 13,
@@ -363,12 +364,12 @@ class _EventCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         people.isEmpty
-                            ? 'Ancora nessun partecipante: sii il primo!'
-                            : people.length == 1
-                            ? (joined ? 'Partecipi solo tu' : '1 partecipante')
+                            ? context.l10n.detailNoParticipants
+                            : people.length == 1 && joined
+                            ? context.l10n.detailOnlyYou
                             : joined
-                            ? 'Tu e altri ${people.length - 1}'
-                            : '${people.length} partecipanti',
+                            ? context.l10n.detailYouAndOthers(people.length - 1)
+                            : context.l10n.detailParticipants(people.length),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -378,9 +379,9 @@ class _EventCard extends StatelessWidget {
                     ),
                     if (people.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      const Text(
-                        'Vedi tutti',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.detailSeeAll,
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: AppColors.bluePin,
@@ -429,7 +430,7 @@ void _showParticipants(
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(
-              'Partecipanti (${people.length})',
+              ctx.l10n.detailParticipantsTitle(people.length),
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
           ),
@@ -445,8 +446,8 @@ void _showParticipants(
                 final isCreator = p.uid == creatorUid;
                 return Semantics(
                   label: [
-                    isMe ? 'Tu, ${p.label}' : p.label,
-                    if (isCreator) 'organizza',
+                    isMe ? ctx.l10n.detailYouName(p.label) : p.label,
+                    if (isCreator) ctx.l10n.detailOrganizerSemantics,
                   ].join(', '),
                   excludeSemantics: true,
                   child: Container(
@@ -473,7 +474,7 @@ void _showParticipants(
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            isMe ? 'Tu, ${p.label}' : p.label,
+                            isMe ? ctx.l10n.detailYouName(p.label) : p.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -492,9 +493,9 @@ void _showParticipants(
                               color: AppColors.blueLight,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'Organizza',
-                              style: TextStyle(
+                            child: Text(
+                              ctx.l10n.detailOrganizer,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.blueText,

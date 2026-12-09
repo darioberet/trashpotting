@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../models/report_details.dart';
 import '../models/report_draft.dart';
 import '../repositories/report_repository.dart';
@@ -36,18 +37,18 @@ class ReportService {
       throw ArgumentError.value(
         photoPath,
         'photoPath',
-        'Aggiungi una foto dei rifiuti.',
+        L10n.current.mapErrorPhotoMissing,
       );
     }
     if (latitude == null || longitude == null) {
       throw ArgumentError.value(
         latitude,
         'latitude',
-        'Posizione non disponibile: attiva il GPS e riprova.',
+        L10n.current.mapErrorLocationMissing,
       );
     }
     if (size == null) {
-      throw ArgumentError.value(size, 'size', 'Indica quanti rifiuti ci sono.');
+      throw ArgumentError.value(size, 'size', L10n.current.mapErrorSizeMissing);
     }
     // Prima della foto: se il limite giornaliero è raggiunto, la foto
     // resterebbe caricata ma orfana. Il controllo vincolante è comunque

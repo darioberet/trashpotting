@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_palette.dart';
 
 /// Segnaposto di caricamento che "pulsa" con la forma del contenuto in
@@ -98,7 +99,7 @@ class SkeletonList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Caricamento in corso',
+      label: context.l10n.profileLoadingInProgress,
       child: SkeletonPulse(
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),

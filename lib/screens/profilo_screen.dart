@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../repositories/leaderboard_repository.dart';
 import '../repositories/report_repository.dart';
 import '../routes.dart';
@@ -66,12 +67,12 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
     try {
       await _authService.signOut();
       if (!mounted) return;
-      AppSessionScope.of(context).publishInfo('Logout effettuato.');
+      AppSessionScope.of(context).publishInfo(context.l10n.profileLogoutDone);
     } catch (e) {
       if (!mounted) return;
       AppSessionScope.of(
         context,
-      ).publishError(e, fallback: 'Logout non riuscito.');
+      ).publishError(e, fallback: context.l10n.profileLogoutFailed);
     }
   }
 
@@ -95,10 +96,10 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
       await _authService.updateProfile(photoURL: url);
       session.refreshCurrentUser();
       if (!mounted) return;
-      session.publishInfo('Foto profilo aggiornata.');
+      session.publishInfo(context.l10n.profilePhotoUpdated);
     } catch (e) {
       if (!mounted) return;
-      session.publishError(e, fallback: 'Foto non aggiornata.');
+      session.publishError(e, fallback: context.l10n.profilePhotoNotUpdated);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -107,13 +108,14 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
   @override
   Widget build(BuildContext context) {
     final session = AppSessionScope.watch(context);
+    final l10n = context.l10n;
     final firebaseReady = session.firebaseReady;
     final userId = session.currentUserId;
     final user = session.currentUser;
     final username = session.username?.trim();
     final name = username != null && username.isNotEmpty
         ? username
-        : (userId != null ? 'Utente' : 'Ospite');
+        : (userId != null ? l10n.profileUser : l10n.profileGuest);
     final topInset = MediaQuery.of(context).padding.top;
 
     if (userId != null) _maybeLoadStats(userId);
@@ -147,11 +149,11 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TabHeader(
-                    title: 'Profilo',
+                    title: l10n.profileTitle,
                     actions: [
                       HeaderCircleButton(
                         icon: AppIcons.settings,
-                        tooltip: 'Impostazioni',
+                        tooltip: l10n.profileSettings,
                         onPressed: () => context.push(AppRoutes.impostazioni),
                       ),
                     ],
@@ -202,16 +204,16 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                                 runSpacing: 6,
                                 children: [
                                   if (user?.emailVerified == true)
-                                    const _ProfileBadge(
+                                    _ProfileBadge(
                                       icon: AppIcons.check,
-                                      label: 'Email verificata',
+                                      label: l10n.profileEmailVerified,
                                       bg: AppColors.greenBrand,
                                       fg: Colors.white,
                                     ),
                                   if (session.isAdmin)
-                                    const _ProfileBadge(
+                                    _ProfileBadge(
                                       icon: AppIcons.admin,
-                                      label: 'Admin',
+                                      label: l10n.profileAdminBadge,
                                       bg: AppColors.purple,
                                       fg: Colors.white,
                                     ),
@@ -221,10 +223,8 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                             if (user == null)
                               Text(
                                 firebaseReady
-                                    ? 'Accedi per salvare segnalazioni e '
-                                          'notifiche.'
-                                    : 'Firebase non attivo: vedi strumenti '
-                                          'debug.',
+                                    ? l10n.profileSignInHint
+                                    : l10n.profileFirebaseOff,
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
@@ -271,7 +271,7 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                       if (firebaseReady && userId != null)
                         MenuTile(
                           icon: AppIcons.myReports,
-                          label: 'Le mie segnalazioni',
+                          label: l10n.profileMyReports,
                           bg: AppColors.greenLight,
                           fg: AppColors.greenDark,
                           onTap: () => context.push(AppRoutes.mieSegnalazioni),
@@ -279,7 +279,7 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                       if (firebaseReady && userId != null && session.isAdmin)
                         MenuTile(
                           icon: AppIcons.admin,
-                          label: 'Amministrazione',
+                          label: l10n.profileAdmin,
                           bg: AppColors.purpleLight,
                           fg: AppColors.purpleDark,
                           onTap: () => context.push(AppRoutes.amministrazione),
@@ -290,8 +290,8 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                         builder: (context, mode, _) => mode.canInstall
                             ? MenuTile(
                                 icon: AppIcons.install,
-                                label: 'Installa l\'app',
-                                subtitle: 'Sulla schermata Home del telefono',
+                                label: l10n.profileInstallApp,
+                                subtitle: l10n.profileInstallAppSubtitle,
                                 bg: AppColors.greenLight,
                                 fg: AppColors.greenDark,
                                 onTap: () => installApp(context),
@@ -300,7 +300,7 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                       ),
                       MenuTile(
                         icon: AppIcons.help,
-                        label: 'Aiuto e feedback',
+                        label: l10n.profileHelp,
                         bg: AppColors.purpleLight,
                         fg: AppColors.purpleDark,
                         onTap: () => context.push(AppRoutes.aiutoFeedback),
@@ -308,7 +308,7 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                       if (firebaseReady && userId != null)
                         MenuTile(
                           icon: AppIcons.logout,
-                          label: 'Logout',
+                          label: l10n.profileLogout,
                           bg: AppColors.yellowLight,
                           fg: AppColors.yellowText,
                           onTap: _logout,
@@ -381,7 +381,7 @@ class _ProfileAvatar extends StatelessWidget {
               bottom: 0,
               child: Semantics(
                 button: true,
-                label: 'Cambia foto profilo',
+                label: context.l10n.profileChangePhoto,
                 excludeSemantics: true,
                 child: GestureDetector(
                   onTap: uploading ? null : onChange,
@@ -430,6 +430,7 @@ class _FirstStepsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -462,11 +463,11 @@ class _FirstStepsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(right: 100),
+                Padding(
+                  padding: const EdgeInsets.only(right: 100),
                   child: Text(
-                    'Inizia a fare la differenza',
-                    style: TextStyle(
+                    l10n.profileFirstStepsTitle,
+                    style: const TextStyle(
                       fontSize: 20,
                       height: 26 / 20,
                       fontWeight: FontWeight.w800,
@@ -475,11 +476,15 @@ class _FirstStepsCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 4, bottom: 14, right: 100),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 4,
+                    bottom: 14,
+                    right: 100,
+                  ),
                   child: Text(
-                    'Completa i primi passi e scala la classifica.',
-                    style: TextStyle(
+                    l10n.profileFirstStepsSubtitle,
+                    style: const TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       color: AppColors.mintText,
@@ -488,29 +493,29 @@ class _FirstStepsCard extends StatelessWidget {
                 ),
                 _StepRow(
                   done: emailVerified,
-                  title: 'Verifica la tua email',
+                  title: l10n.profileStepVerifyEmail,
                   subtitle: emailVerified
-                      ? 'Account attivo'
-                      : 'Apri il link che ti abbiamo inviato',
+                      ? l10n.profileStepAccountActive
+                      : l10n.profileStepOpenLink,
                 ),
                 const SizedBox(height: 6),
                 _StepRow(
                   done: stats.reports > 0,
-                  title: 'Fai la prima segnalazione',
-                  subtitle: 'Una foto e la posizione, 10 secondi',
+                  title: l10n.profileStepFirstReport,
+                  subtitle: l10n.profileStepFirstReportSubtitle,
                   points: pointsPerReport,
                 ),
                 const SizedBox(height: 6),
                 _StepRow(
                   done: stats.cleanups > 0,
-                  title: 'Completa la prima pulizia',
-                  subtitle: 'Prendila in carico dalla mappa',
+                  title: l10n.profileStepFirstCleanup,
+                  subtitle: l10n.profileStepFirstCleanupSubtitle,
                   points: pointsPerCleanup,
                 ),
                 if (stats.reports == 0) ...[
                   const SizedBox(height: 14),
                   AppButton(
-                    label: 'Segnala ora',
+                    label: l10n.profileReportNow,
                     icon: AppIcons.addPlace,
                     height: 52,
                     onPressed: onReport,
@@ -541,7 +546,9 @@ class _StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$title: ${done ? 'fatto' : 'da fare'}',
+      label: done
+          ? context.l10n.profileStepDoneSemantics(title)
+          : context.l10n.profileStepTodoSemantics(title),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -601,9 +608,9 @@ class _StepRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             if (done)
-              const Text(
-                'Fatto',
-                style: TextStyle(
+              Text(
+                context.l10n.profileStepDone,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   color: AppColors.greenDark,
@@ -627,7 +634,7 @@ class _StepRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 3),
                     Text(
-                      '+$points pt',
+                      context.l10n.profilePointsBadge(points!),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -692,9 +699,9 @@ class _StatsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Il tuo contributo',
-            style: TextStyle(
+          Text(
+            context.l10n.profileContribution,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
@@ -706,10 +713,13 @@ class _StatsCard extends StatelessWidget {
             children: [
               tile(
                 stats.reports,
-                stats.reports == 1 ? 'segnalazione' : 'segnalazioni',
+                context.l10n.profileStatReports(stats.reports),
               ),
-              tile(stats.cleanups, stats.cleanups == 1 ? 'pulizia' : 'pulizie'),
-              tile(stats.points, 'punti'),
+              tile(
+                stats.cleanups,
+                context.l10n.profileStatCleanups(stats.cleanups),
+              ),
+              tile(stats.points, context.l10n.profileStatPoints),
             ],
           ),
         ],
@@ -730,11 +740,11 @@ class _StatsError extends StatelessWidget {
       children: [
         const Icon(AppIcons.error, size: 16, color: AppColors.redText),
         const SizedBox(width: 6),
-        const Text(
-          'Statistiche non disponibili',
-          style: TextStyle(fontSize: 13, color: AppColors.redText),
+        Text(
+          context.l10n.profileStatsUnavailable,
+          style: const TextStyle(fontSize: 13, color: AppColors.redText),
         ),
-        TextButton(onPressed: onRetry, child: const Text('Riprova')),
+        TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
       ],
     );
   }

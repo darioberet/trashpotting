@@ -22,7 +22,7 @@ class _DetailMessage extends StatelessWidget {
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 20),
               AppButton(
-                label: 'Torna indietro',
+                label: context.l10n.detailGoBack,
                 variant: AppButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -89,7 +89,7 @@ class _CleanedByCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pulita da $name',
+                      context.l10n.detailCleanedBy(name),
                       style: const TextStyle(
                         fontSize: 17,
                         height: 22 / 17,
@@ -101,8 +101,8 @@ class _CleanedByCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       place.isEmpty
-                          ? 'Grazie! Questa zona è di nuovo pulita.'
-                          : 'Grazie! $place è di nuovo pulita.',
+                          ? context.l10n.detailThanksArea
+                          : context.l10n.detailThanksPlace(place),
                       style: TextStyle(
                         fontSize: 13,
                         height: 18 / 13,
@@ -147,7 +147,7 @@ class _PointsBadge extends StatelessWidget {
           const Icon(AppIcons.starFilled, size: 12, color: AppColors.onYellow),
           const SizedBox(width: 3),
           Text(
-            '+$points pt',
+            context.l10n.detailPointsBadge(points),
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -175,14 +175,15 @@ class _StatsRow extends StatelessWidget {
 
   /// Durata in forma "numero + unità": 5 min, 2 ore, 3 giorni.
   static (String, String) _durationParts(Duration d) {
+    final l10n = L10n.current;
     if (d.inMinutes < 60) {
       final m = d.inMinutes.clamp(1, 59);
-      return ('$m', 'min');
+      return ('$m', l10n.detailUnitMinutes);
     }
     if (d.inHours < 24) {
-      return ('${d.inHours}', d.inHours == 1 ? 'ora' : 'ore');
+      return ('${d.inHours}', l10n.detailUnitHours(d.inHours));
     }
-    return ('${d.inDays}', d.inDays == 1 ? 'giorno' : 'giorni');
+    return ('${d.inDays}', l10n.detailUnitDays(d.inDays));
   }
 
   @override
@@ -199,7 +200,7 @@ class _StatsRow extends StatelessWidget {
         _StatTile(
           value: label.substring(0, i),
           unit: label.substring(i + 1),
-          caption: 'da te',
+          caption: context.l10n.detailFromYou,
           bg: AppColors.greenLight,
           fg: AppColors.greenDark,
         ),
@@ -215,10 +216,10 @@ class _StatsRow extends StatelessWidget {
           value: value,
           unit: unit,
           caption: isCleaned
-              ? 'per pulirla'
+              ? context.l10n.detailToCleanIt
               : reporterLabel == null
-              ? 'fa'
-              : 'fa, da $reporterLabel',
+              ? context.l10n.detailAgo
+              : context.l10n.detailAgoBy(reporterLabel!),
           bg: AppColors.yellowLight,
           fg: AppColors.yellowText,
         ),
@@ -227,7 +228,7 @@ class _StatsRow extends StatelessWidget {
     tiles.add(
       _StatTile(
         value: '${report.confirmations}',
-        caption: report.confirmations == 1 ? 'conferma' : 'conferme',
+        caption: context.l10n.detailConfirmations(report.confirmations),
         bg: AppColors.purpleLight,
         fg: AppColors.purpleDark,
       ),
@@ -417,7 +418,9 @@ class _CleanupInfoCard extends StatelessWidget {
       if (parking != null)
         (
           AppIcons.parking,
-          parking ? 'Parcheggio vicino' : 'Niente parcheggio vicino',
+          parking
+              ? context.l10n.detailParkingNearby
+              : context.l10n.detailNoParkingNearby,
         ),
     ];
     return Container(
@@ -429,9 +432,9 @@ class _CleanupInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Per pulirla',
-            style: TextStyle(
+          Text(
+            context.l10n.detailCleanupInfoTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppColors.greenDark,

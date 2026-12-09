@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/time_format.dart';
+import '../l10n/l10n.dart';
 import '../models/trashpot_report.dart';
 import '../repositories/moderation_repository.dart';
 import '../repositories/user_profile_repository.dart';
@@ -49,7 +50,7 @@ class _ApprovazioniScreenState extends State<ApprovazioniScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BackHeader(title: 'Da approvare'),
+              BackHeader(title: context.l10n.adminToApprove),
               Expanded(
                 child: StreamBuilder<List<TrashpotReport>>(
                   stream: _pending,
@@ -57,9 +58,9 @@ class _ApprovazioniScreenState extends State<ApprovazioniScreen> {
                     if (snap.hasError) {
                       return StateMessage(
                         icon: AppIcons.offline,
-                        title: 'Coda non disponibile',
-                        message: 'Controlla la connessione e riprova.',
-                        actionLabel: 'Riprova',
+                        title: context.l10n.adminQueueUnavailable,
+                        message: context.l10n.profileCheckConnection,
+                        actionLabel: context.l10n.commonRetry,
                         actionIcon: AppIcons.refresh,
                         onAction: () => setState(
                           () => _pending = widget._moderation
@@ -72,10 +73,10 @@ class _ApprovazioniScreenState extends State<ApprovazioniScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (reports.isEmpty) {
-                      return const StateMessage(
+                      return StateMessage(
                         icon: AppIcons.shieldOk,
-                        title: 'Niente da approvare',
-                        message: 'Le nuove segnalazioni compaiono qui.',
+                        title: context.l10n.adminNothingToApprove,
+                        message: context.l10n.adminNothingToApproveMessage,
                       );
                     }
                     return ListView.separated(
@@ -133,7 +134,7 @@ class _PendingCardState extends State<_PendingCard> {
 
   Future<String?> _loadAuthor() async {
     final uid = widget.report.reporterUid;
-    if (uid == null) return 'account eliminato';
+    if (uid == null) return L10n.current.adminDeletedAccount;
     try {
       return (await UserProfileRepository().fetchProfile(uid))?.label;
     } catch (_) {
@@ -157,7 +158,7 @@ class _PendingCardState extends State<_PendingCard> {
     final r = widget.report;
     final created = r.createdAt;
     final meta = [
-      if (r.typeLabel != null) r.typeLabel!,
+      if (r.typeLabel != null) wasteTypeLabel(r.typeLabel!),
       if (created != null) relativeTimeLabel(created),
     ].join(' · ');
 
@@ -239,7 +240,7 @@ class _PendingCardState extends State<_PendingCard> {
                   builder: (context, snap) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      'Autore: ${snap.data ?? '…'}',
+                      context.l10n.adminAuthor(snap.data ?? '…'),
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
@@ -251,7 +252,7 @@ class _PendingCardState extends State<_PendingCard> {
                 Row(
                   children: [
                     AppButton(
-                      label: 'Rifiuta',
+                      label: context.l10n.adminReject,
                       icon: AppIcons.reject,
                       variant: AppButtonVariant.secondary,
                       height: 48,
@@ -269,7 +270,7 @@ class _PendingCardState extends State<_PendingCard> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: AppButton(
-                        label: 'Approva',
+                        label: context.l10n.adminApprove,
                         icon: AppIcons.approve,
                         variant: AppButtonVariant.green,
                         height: 48,

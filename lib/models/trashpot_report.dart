@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/l10n.dart';
 import 'app_user_profile.dart';
 import 'report_details.dart';
 
@@ -163,12 +164,13 @@ class TrashpotReport {
       // Senza descrizione il titolo è il tipo di rifiuto.
       title: rawNote?.isNotEmpty == true
           ? rawNote!
-          : (data['typeLabel'] as String? ??
-                data['type'] as String? ??
-                'Rifiuti'),
+          : wasteTypeLabel(
+              data['typeLabel'] as String? ??
+                  data['type'] as String? ??
+                  L10n.current.mapWasteGeneric,
+            ),
       note: rawNote,
-      address:
-          data['address'] as String? ?? 'Posizione rilevata dal dispositivo',
+      address: data['address'] as String? ?? L10n.current.mapAddressFallback,
       status: trashpotStatusFromString(data['status'] as String?),
       lat: latitude,
       lng: longitude,
@@ -236,13 +238,13 @@ extension TrashpotStatusPhase on TrashpotStatus {
 
 String trashpotStatusLabel(TrashpotStatus s) {
   return switch (s) {
-    TrashpotStatus.aperta => 'Aperta',
-    TrashpotStatus.inLavorazione => 'In lavorazione',
-    TrashpotStatus.pulita => 'Pulita',
-    TrashpotStatus.segnalata => 'Segnalata',
-    TrashpotStatus.eventoCreato => 'Evento creato',
-    TrashpotStatus.puliziaInCorso => 'Pulizia in corso',
-    TrashpotStatus.ripulita => 'Ripulita',
-    TrashpotStatus.sparita => 'Sparita',
+    TrashpotStatus.aperta => L10n.current.mapStatusOpen,
+    TrashpotStatus.inLavorazione => L10n.current.mapStatusWorking,
+    TrashpotStatus.pulita => L10n.current.mapStatusClean,
+    TrashpotStatus.segnalata => L10n.current.mapStatusReported,
+    TrashpotStatus.eventoCreato => L10n.current.mapStatusEventCreated,
+    TrashpotStatus.puliziaInCorso => L10n.current.mapStatusCleaning,
+    TrashpotStatus.ripulita => L10n.current.mapStatusCleanedUp,
+    TrashpotStatus.sparita => L10n.current.mapStatusGone,
   };
 }
