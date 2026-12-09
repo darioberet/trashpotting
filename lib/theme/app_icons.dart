@@ -168,6 +168,7 @@ abstract final class AppIcons {
   static const IconData themeLight = PhosphorIconsRegular.sun;
   static const IconData themeDark = PhosphorIconsRegular.moon;
   static const IconData themeAuto = PhosphorIconsRegular.circleHalf;
+  static const IconData language = PhosphorIconsRegular.translate;
   static const IconData tune = PhosphorIconsRegular.faders;
   static const IconData install = PhosphorIconsRegular.downloadSimple;
   static const IconData addToHome = PhosphorIconsRegular.plusSquare;

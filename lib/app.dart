@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'l10n/l10n.dart';
 import 'routes.dart';
 import 'screens/aiuto_feedback_screen.dart';
 import 'screens/debug_firebase_screen.dart';
@@ -28,6 +29,7 @@ import 'services/auth_service.dart';
 import 'services/push_service.dart';
 import 'state/app_session.dart';
 import 'state/theme_controller.dart';
+import 'state/locale_controller.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'theme/compact_text_scaler.dart';
@@ -55,6 +57,7 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
   late final AppSession _session;
   late final GoRouter _router;
   final _themeController = ThemeController();
+  final _localeController = LocaleController();
   int _lastMessageToken = -1;
 
   @override
@@ -67,6 +70,8 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
     _session.addListener(_onSessionChanged);
     _themeController.addListener(_onThemeChanged);
     _themeController.load();
+    _localeController.addListener(_onThemeChanged);
+    _localeController.load();
     _router = GoRouter(
       // Utente già loggato all'avvio: si parte dalla Mappa (il redirect lo
       // porta a verifica email o onboarding se servono).
@@ -303,6 +308,7 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
     _session.removeListener(_onSessionChanged);
     _session.dispose();
     _themeController.removeListener(_onThemeChanged);
+    _localeController.removeListener(_onThemeChanged);
     super.dispose();
   }
 
@@ -312,49 +318,65 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
       session: _session,
       child: ThemeControllerScope(
         controller: _themeController,
-        child: MaterialApp.router(
-          title: 'Trashpotting',
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: _messengerKey,
-          routerConfig: _router,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: kDarkThemeEnabled
-              ? _themeController.mode
-              : ThemeMode.light,
-          // L'app è solo in italiano: calendario, orologio e dialog Material
-          // altrimenti comparirebbero in inglese ("Select date", "Cancel").
-          locale: const Locale('it'),
-          supportedLocales: const [Locale('it')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          // Senza GPS l'app non è utilizzabile: il blocco vale solo dopo
-          // login, verifica email e onboarding (che chiede già il permesso).
-          // Su schermi larghi (web) tutto, dialog compresi, sta in una colonna
-          // larga come un telefono: vedi PhoneFrame.
-          builder: (context, child) => PhoneFrame(
-            child: MediaQuery(
-              // Titoli compressi e testo corrente pieno (CompactTextScaler), sopra la
-              // dimensione scelta nelle impostazioni del telefono.
-              data: MediaQuery.of(context).copyWith(
-                textScaler: CompactTextScaler(MediaQuery.textScalerOf(context)),
-              ),
-              child: ListenableBuilder(
-                listenable: _session,
-                builder: (context, _) => LocationGate(
-                  enabled:
-                      _session.firebaseReady &&
-                      _session.currentUserId != null &&
-                      _session.emailVerified &&
-                      _session.onboardingComplete,
-                  onSignOut: () => AuthService().signOut(),
-                  child: BlockedGate(
-                    blocked: _session.currentUserId != null && _session.blocked,
-                    onSignOut: () => AuthService().signOut(),
-                    child: child ?? const SizedBox.shrink(),
+        child: LocaleControllerScope(
+          controller: _localeController,
+          child: MaterialApp.router(
+            title: 'Trashpotting',
+            debugShowCheckedModeBanner: false,
+            scaffoldMessengerKey: _messengerKey,
+            routerConfig: _router,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: kDarkThemeEnabled
+                ? _themeController.mode
+                : ThemeMode.light,
+            // Italiano o inglese: quella scelta in Impostazioni, altrimenti
+            // quella del telefono (italiano solo se il telefono è in italiano).
+            locale: _localeController.locale,
+            supportedLocales: kAppLocales,
+            localeListResolutionCallback: (locales, _) => resolveAppLocale(
+              locales?.isNotEmpty == true ? locales!.first : null,
+            ),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            // Senza GPS l'app non è utilizzabile: il blocco vale solo dopo
+            // login, verifica email e onboarding (che chiede già il permesso).
+            // Su schermi larghi (web) tutto, dialog compresi, sta in una colonna
+            // larga come un telefono: vedi PhoneFrame.
+            builder: (context, child) {
+              // Lingua attiva anche per i testi fuori dai widget.
+              L10n.current = context.l10n;
+              return PhoneFrame(
+                child: MediaQuery(
+                  // Titoli compressi e testo corrente pieno (CompactTextScaler), sopra la
+                  // dimensione scelta nelle impostazioni del telefono.
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: CompactTextScaler(
+                      MediaQuery.textScalerOf(context),
+                    ),
+                  ),
+                  child: ListenableBuilder(
+                    listenable: _session,
+                    builder: (context, _) => LocationGate(
+                      enabled:
+                          _session.firebaseReady &&
+                          _session.currentUserId != null &&
+                          _session.emailVerified &&
+                          _session.onboardingComplete,
+                      onSignOut: () => AuthService().signOut(),
+                      child: BlockedGate(
+                        blocked:
+                            _session.currentUserId != null && _session.blocked,
+                        onSignOut: () => AuthService().signOut(),
+                        child: child ?? const SizedBox.shrink(),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

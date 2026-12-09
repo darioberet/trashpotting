@@ -6,7 +6,9 @@ import '../repositories/report_repository.dart';
 import '../repositories/user_profile_repository.dart';
 import '../services/auth_service.dart';
 import '../services/push_service.dart';
+import '../l10n/l10n.dart';
 import '../state/app_session.dart';
+import '../state/locale_controller.dart';
 import '../state/theme_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -46,6 +48,8 @@ class ImpostazioniScreen extends StatelessWidget {
                       SizedBox(height: 24),
                       _ThemeSection(),
                     ],
+                    SizedBox(height: 24),
+                    _LanguageSection(),
                     SizedBox(height: 24),
                     _AccountSection(),
                   ],
@@ -156,6 +160,49 @@ class _ThemeSection extends StatelessWidget {
                       : AppIcons.radioOff,
                   size: 20,
                   color: controller.mode == option.mode
+                      ? AppColors.greenBrand
+                      : AppColors.textDisabled,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Lingua dell'app: automatica (quella del telefono), italiano o inglese.
+class _LanguageSection extends StatelessWidget {
+  const _LanguageSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = LocaleControllerScope.watch(context);
+    final l10n = context.l10n;
+    final options = [
+      (locale: null, label: l10n.langAuto),
+      (locale: const Locale('it'), label: l10n.langItalian),
+      (locale: const Locale('en'), label: l10n.langEnglish),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(l10n.settingsLanguage),
+        MenuCard(
+          children: [
+            for (final option in options)
+              MenuTile(
+                icon: AppIcons.language,
+                label: option.label,
+                bg: AppColors.greenLight,
+                fg: AppColors.greenDark,
+                onTap: () => controller.setLocale(option.locale),
+                trailing: Icon(
+                  controller.locale == option.locale
+                      ? AppIcons.radioOn
+                      : AppIcons.radioOff,
+                  size: 20,
+                  color: controller.locale == option.locale
                       ? AppColors.greenBrand
                       : AppColors.textDisabled,
                 ),
