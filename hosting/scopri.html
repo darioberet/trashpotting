@@ -68,6 +68,10 @@
   .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
   .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
   .brand img { width: 38px; height: 38px; border-radius: 11px; }
+  .top-right { display: flex; align-items: center; gap: 14px; }
+  .lang { display: flex; background: rgba(255,255,255,.1); border-radius: 999px; padding: 3px; }
+  .lang button { border: 0; background: none; color: #BFE3D3; font: 800 14px/1 Figtree, system-ui, sans-serif; padding: 8px 12px; min-width: 44px; min-height: 36px; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: #fff; color: var(--forest); }
   .top .btn { min-height: 42px; padding: 8px 18px; font-size: 15px; box-shadow: 0 4px 0 var(--yellow-edge); }
 
   /* Avviso per i browser interni (Instagram, Facebook): l'app lì non si
@@ -160,44 +164,49 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/scopri"><img src="/icons/Icon-192.png" alt="">Trashpotting</a>
-    <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
+    <div class="top-right">
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button type="button" data-lang="it" lang="it">IT</button><button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+      <a class="btn btn-yellow app-link" href="/" data-en="Open the app">Apri l'app</a>
+    </div>
   </div>
 </header>
 
 <div class="inapp" id="inapp" role="note">
-  <div class="wrap">Sei nel browser di Instagram: per usare l'app tocca <strong>⋯</strong> in alto a destra e scegli <strong>"Apri nel browser"</strong>.</div>
+  <div class="wrap" data-en="You&#39;re in Instagram&#39;s browser: to use the app, tap <strong>⋯</strong> at the top right and choose <strong>&quot;Open in browser&quot;</strong>.">Sei nel browser di Instagram: per usare l'app tocca <strong>⋯</strong> in alto a destra e scegli <strong>"Apri nel browser"</strong>.</div>
 </div>
 
 <main>
   <div class="hero">
     <div class="wrap">
       <div>
-        <ul class="chips"><li>Segnala</li><li>Pulisci</li><li class="hl">Fai punti</li></ul>
-        <h1>Hai visto dei rifiuti? <em>Segnalali in 10 secondi.</em></h1>
-        <p class="lead">Una foto e la posizione: il cumulo compare sulla mappa. Poi lo si ripulisce insieme, e ogni gesto fa punti in classifica.</p>
+        <ul class="chips"><li data-en="Report">Segnala</li><li data-en="Clean up">Pulisci</li><li class="hl" data-en="Earn points">Fai punti</li></ul>
+        <h1 data-en="Spotted some trash? <em>Report it in 10 seconds.</em>">Hai visto dei rifiuti? <em>Segnalali in 10 secondi.</em></h1>
+        <p class="lead" data-en="A photo and your location: the pile shows up on the map. Then we clean it up together, and every action earns points on the leaderboard.">Una foto e la posizione: il cumulo compare sulla mappa. Poi lo si ripulisce insieme, e ogni gesto fa punti in classifica.</p>
         <div class="ctas">
-          <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
-          <a class="btn btn-ghost" href="#come-funziona">Come funziona</a>
+          <a class="btn btn-yellow app-link" href="/" data-en="Open the app">Apri l'app</a>
+          <a class="btn btn-ghost" href="#come-funziona" data-en="How it works">Come funziona</a>
         </div>
       </div>
-      <div class="hero-art"><img src="/assets/assets/onboarding/segnala.svg" width="480" height="480" alt="Una persona fotografa dei rifiuti con il telefono"></div>
+      <div class="hero-art"><img src="/assets/assets/onboarding/segnala.svg" width="480" height="480" alt="Una persona fotografa dei rifiuti con il telefono" data-en-alt="A person taking a photo of some trash with their phone"></div>
     </div>
   </div>
 
   <section id="come-funziona">
     <div class="wrap">
-      <p class="eyebrow">Come funziona</p>
-      <h2>Dal cumulo di rifiuti al prato pulito</h2>
-      <p class="sub">Trashpotting mette sulla mappa i rifiuti abbandonati della tua zona, così chi vuole dare una mano sa dove andare.</p>
+      <p class="eyebrow" data-en="How it works">Come funziona</p>
+      <h2 data-en="From trash pile to clean park">Dal cumulo di rifiuti al prato pulito</h2>
+      <p class="sub" data-en="Trashpotting puts the dumped trash in your area on the map, so anyone who wants to help knows where to go.">Trashpotting mette sulla mappa i rifiuti abbandonati della tua zona, così chi vuole dare una mano sa dove andare.</p>
       <ol class="steps">
-        <li><h3>Scatta e segnala</h3><p>Una foto, la posizione dal GPS e quanto ce n'è. Se vuoi aggiungi tipo di rifiuto, luogo e due righe di descrizione.</p></li>
-        <li><h3>La controlliamo</h3><p>Ogni segnalazione viene approvata prima di comparire sulla mappa: niente volti, niente targhe, niente doppioni.</p></li>
-        <li><h3>Qualcuno la ripulisce</h3><p>Chi è vicino la prende in carico e la pulisce da solo, oppure organizza un evento di gruppo con data e ora.</p></li>
-        <li><h3>Prima e dopo</h3><p>Chi pulisce carica la foto finale: la segnalazione diventa "Ripulita" e chi l'aveva segnalata riceve un avviso.</p></li>
+        <li data-en="<h3>Snap and report</h3><p>A photo, your GPS location and how much there is. If you like, add the type of trash, the kind of place and a short description.</p>"><h3>Scatta e segnala</h3><p>Una foto, la posizione dal GPS e quanto ce n'è. Se vuoi aggiungi tipo di rifiuto, luogo e due righe di descrizione.</p></li>
+        <li data-en="<h3>We check it</h3><p>Every report is approved before it appears on the map: no faces, no license plates, no duplicates.</p>"><h3>La controlliamo</h3><p>Ogni segnalazione viene approvata prima di comparire sulla mappa: niente volti, niente targhe, niente doppioni.</p></li>
+        <li data-en="<h3>Someone cleans it up</h3><p>Someone nearby takes it on and cleans it up alone, or organizes a group event with a date and time.</p>"><h3>Qualcuno la ripulisce</h3><p>Chi è vicino la prende in carico e la pulisce da solo, oppure organizza un evento di gruppo con data e ora.</p></li>
+        <li data-en="<h3>Before and after</h3><p>Whoever cleans up uploads an after photo: the report becomes &quot;Cleaned&quot; and the person who reported it gets notified.</p>"><h3>Prima e dopo</h3><p>Chi pulisce carica la foto finale: la segnalazione diventa "Ripulita" e chi l'aveva segnalata riceve un avviso.</p></li>
       </ol>
       <div class="duo">
-        <div class="panel"><img src="/assets/assets/onboarding/pulisci.svg" width="120" height="120" alt=""><div><h3>Ripuliamo insieme</h3><p>Gli eventi di pulizia raccolgono le persone della zona: ti iscrivi, ricevi un promemoria il giorno prima e ti presenti con guanti e sacchi.</p></div></div>
-        <div class="panel"><img src="/assets/assets/onboarding/classifica.svg" width="120" height="120" alt=""><div><h3>La community verifica</h3><p>Passi vicino a una segnalazione? Rispondi a "È ancora lì?": se più persone dicono che non c'è più, sparisce dalla mappa.</p></div></div>
+        <div class="panel"><img src="/assets/assets/onboarding/pulisci.svg" width="120" height="120" alt=""><div data-en="<h3>Let's clean up together</h3><p>Cleanup events bring people from the area together: you sign up, get a reminder the day before and show up with gloves and bags.</p>"><h3>Ripuliamo insieme</h3><p>Gli eventi di pulizia raccolgono le persone della zona: ti iscrivi, ricevi un promemoria il giorno prima e ti presenti con guanti e sacchi.</p></div></div>
+        <div class="panel"><img src="/assets/assets/onboarding/classifica.svg" width="120" height="120" alt=""><div data-en="<h3>The community checks</h3><p>Walking past a report? Answer &quot;Is it still there?&quot;: if enough people say it's gone, it disappears from the map.</p>"><h3>La community verifica</h3><p>Passi vicino a una segnalazione? Rispondi a "È ancora lì?": se più persone dicono che non c'è più, sparisce dalla mappa.</p></div></div>
       </div>
     </div>
   </section>
@@ -205,65 +214,65 @@
   <section class="points">
     <div class="wrap">
       <div>
-        <p class="eyebrow">Classifica</p>
-        <h2>Ogni gesto conta (e fa punti)</h2>
-        <p class="sub" style="margin-bottom:0">I punti li assegna il server, non si possono gonfiare. Scala la classifica del tuo territorio e sfida gli amici.</p>
+        <p class="eyebrow" data-en="Leaderboard">Classifica</p>
+        <h2 data-en="Every action counts (and earns points)">Ogni gesto conta (e fa punti)</h2>
+        <p class="sub" style="margin-bottom:0" data-en="Points are awarded by the server, so nobody can inflate them. Climb your area's leaderboard and challenge your friends.">I punti li assegna il server, non si possono gonfiare. Scala la classifica del tuo territorio e sfida gli amici.</p>
       </div>
       <ul class="score">
-        <li>Segnalazione approvata <b>+1 pt</b></li>
-        <li>Pulizia completata, con la foto finale <b>+2 pt</b></li>
-        <li>Risposta a "È ancora lì?" vicino a te <b>+1 pt</b></li>
+        <li data-en="Approved report <b>+1 pt</b>">Segnalazione approvata <b>+1 pt</b></li>
+        <li data-en="Cleanup completed, with an after photo <b>+2 pts</b>">Pulizia completata, con la foto finale <b>+2 pt</b></li>
+        <li data-en="Answering &quot;Is it still there?&quot; near you <b>+1 pt</b>">Risposta a "È ancora lì?" vicino a te <b>+1 pt</b></li>
       </ul>
     </div>
   </section>
 
   <section id="installa">
     <div class="wrap">
-      <p class="eyebrow">Installa</p>
-      <h2>Mettila sulla schermata Home</h2>
-      <p class="sub">Trashpotting funziona dal browser, senza store. Installata si apre a schermo intero, come le altre app.</p>
+      <p class="eyebrow" data-en="Install">Installa</p>
+      <h2 data-en="Add it to your Home screen">Mettila sulla schermata Home</h2>
+      <p class="sub" data-en="Trashpotting works in your browser, no app store needed. Once installed it opens full screen, just like any other app.">Trashpotting funziona dal browser, senza store. Installata si apre a schermo intero, come le altre app.</p>
       <div class="install">
         <div class="os">
           <h3>Android (Chrome)</h3>
           <ol>
-            <li>Apri <a class="app-link" href="/">trashpotting.com</a> in Chrome.</li>
-            <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
-            <li>Scegli <strong>"Installa app"</strong> o "Aggiungi a schermata Home".</li>
+            <li data-en="Open <a class=&quot;app-link&quot; href=&quot;/&quot;>trashpotting.com</a> in Chrome.">Apri <a class="app-link" href="/">trashpotting.com</a> in Chrome.</li>
+            <li data-en="Tap the <strong>⋮</strong> menu at the top right.">Tocca il menu <strong>⋮</strong> in alto a destra.</li>
+            <li data-en="Choose <strong>&quot;Install app&quot;</strong> or &quot;Add to Home screen&quot;.">Scegli <strong>"Installa app"</strong> o "Aggiungi a schermata Home".</li>
           </ol>
         </div>
         <div class="os">
           <h3>iPhone (Safari)</h3>
           <ol>
-            <li>Apri <a class="app-link" href="/">trashpotting.com</a> in Safari.</li>
-            <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
-            <li>Scegli <strong>"Aggiungi alla schermata Home"</strong>.</li>
+            <li data-en="Open <a class=&quot;app-link&quot; href=&quot;/&quot;>trashpotting.com</a> in Safari.">Apri <a class="app-link" href="/">trashpotting.com</a> in Safari.</li>
+            <li data-en="Tap <strong>Share</strong> in the bottom bar.">Tocca <strong>Condividi</strong> nella barra in basso.</li>
+            <li data-en="Choose <strong>&quot;Add to Home Screen&quot;</strong>.">Scegli <strong>"Aggiungi alla schermata Home"</strong>.</li>
           </ol>
         </div>
       </div>
-      <p class="note">Da computer puoi usarla direttamente nel browser. Per segnalare serve la posizione: il telefono è più comodo.</p>
+      <p class="note" data-en="On a computer you can use it right in your browser. Reporting needs your location, so a phone is handier.">Da computer puoi usarla direttamente nel browser. Per segnalare serve la posizione: il telefono è più comodo.</p>
     </div>
   </section>
 
   <section id="faq" style="padding-top:0">
     <div class="wrap">
-      <p class="eyebrow">Hai dei dubbi?</p>
-      <h2>Domande frequenti</h2>
+      <p class="eyebrow" data-en="Questions?">Hai dei dubbi?</p>
+      <h2 data-en="Frequently asked questions">Domande frequenti</h2>
       <div class="faq">
-        <details><summary>Quanto costa?</summary><p>Niente: Trashpotting è gratuita e senza pubblicità. Serve solo un account con email.</p></details>
-        <details><summary>Perché la mia segnalazione non compare subito sulla mappa?</summary><p>Ogni nuova segnalazione viene controllata prima di essere pubblicata. Finché è in approvazione la vedi tu con la clessidra; quando viene approvata ricevi il punto e chi abita vicino riceve un avviso.</p></details>
-        <details><summary>Chi vede le mie foto?</summary><p>Finché la segnalazione è in approvazione, la foto è privata. Dopo l'approvazione è visibile a chi usa l'app. Inquadra solo i rifiuti: le foto con volti o targhe riconoscibili non vengono approvate.</p></details>
-        <details><summary>Cosa significano gli stati di una segnalazione?</summary><p>"In approvazione": appena inviata. "Da pulire": pubblicata sulla mappa. "In corso": qualcuno se ne sta occupando o c'è un evento in programma. "Ripulita": rimossa, con la foto finale. Se più persone indicano che non c'è più, sparisce dalla mappa.</p></details>
-        <details><summary>Perché serve la posizione?</summary><p>Per mettere la segnalazione nel punto giusto e mostrarti quelle vicino a te. Trovi i dettagli nell'<a href="/privacy">informativa privacy</a>.</p></details>
-        <details><summary>Posso cancellare il mio account?</summary><p>Sì, in qualsiasi momento: Profilo → Impostazioni → Elimina account. Le tue segnalazioni restano sulla mappa in forma anonima. <a href="/eliminazione-account">Tutti i dettagli</a>.</p></details>
+        <details data-en="<summary>How much does it cost?</summary><p>Nothing: Trashpotting is free and ad-free. All you need is an account with an email address.</p>"><summary>Quanto costa?</summary><p>Niente: Trashpotting è gratuita e senza pubblicità. Serve solo un account con email.</p></details>
+        <details data-en="<summary>Why doesn't my report show up on the map right away?</summary><p>Every new report is checked before it's published. While it's awaiting approval only you can see it, with an hourglass; once it's approved you get your point and people nearby get notified.</p>"><summary>Perché la mia segnalazione non compare subito sulla mappa?</summary><p>Ogni nuova segnalazione viene controllata prima di essere pubblicata. Finché è in approvazione la vedi tu con la clessidra; quando viene approvata ricevi il punto e chi abita vicino riceve un avviso.</p></details>
+        <details data-en="<summary>Who can see my photos?</summary><p>While the report is awaiting approval, the photo is private. After approval it's visible to everyone using the app. Only photograph the trash: photos with recognizable faces or license plates won't be approved.</p>"><summary>Chi vede le mie foto?</summary><p>Finché la segnalazione è in approvazione, la foto è privata. Dopo l'approvazione è visibile a chi usa l'app. Inquadra solo i rifiuti: le foto con volti o targhe riconoscibili non vengono approvate.</p></details>
+        <details data-en="<summary>What do the report statuses mean?</summary><p>&quot;Awaiting approval&quot;: just sent. &quot;To clean&quot;: published on the map. &quot;In progress&quot;: someone is taking care of it or an event is planned. &quot;Cleaned&quot;: removed, with an after photo. If enough people say it's gone, it disappears from the map.</p>"><summary>Cosa significano gli stati di una segnalazione?</summary><p>"In approvazione": appena inviata. "Da pulire": pubblicata sulla mappa. "In corso": qualcuno se ne sta occupando o c'è un evento in programma. "Ripulita": rimossa, con la foto finale. Se più persone indicano che non c'è più, sparisce dalla mappa.</p></details>
+        <details data-en="<summary>Why do you need my location?</summary><p>To put the report in the right spot and show you the ones near you. You'll find the details in the <a href=&quot;/privacy&quot;>privacy policy</a> (in Italian).</p>"><summary>Perché serve la posizione?</summary><p>Per mettere la segnalazione nel punto giusto e mostrarti quelle vicino a te. Trovi i dettagli nell'<a href="/privacy">informativa privacy</a>.</p></details>
+        <details data-en="<summary>Can I delete my account?</summary><p>Yes, at any time: Profile → Settings → Delete account. Your reports stay on the map anonymously. <a href=&quot;/eliminazione-account&quot;>Full details</a> (in Italian).</p>"><summary>Posso cancellare il mio account?</summary><p>Sì, in qualsiasi momento: Profilo → Impostazioni → Elimina account. Le tue segnalazioni restano sulla mappa in forma anonima. <a href="/eliminazione-account">Tutti i dettagli</a>.</p></details>
       </div>
     </div>
   </section>
 
   <section class="final">
     <div class="wrap">
-      <h2>Il prossimo cumulo lo trovi tu</h2>
-      <p>Bastano una foto e dieci secondi. Al resto pensiamo insieme.</p>
-      <a class="btn btn-yellow app-link" href="/">Apri l'app</a>
+      <h2 data-en="The next pile is yours to find">Il prossimo cumulo lo trovi tu</h2>
+      <p data-en="All it takes is a photo and ten seconds. We'll handle the rest together.">Bastano una foto e dieci secondi. Al resto pensiamo insieme.</p>
+      <a class="btn btn-yellow app-link" href="/" data-en="Open the app">Apri l'app</a>
     </div>
   </section>
 </main>
@@ -271,13 +280,65 @@
 <footer>
   <div class="wrap">
     <a href="/privacy">Privacy</a>
-    <a href="/termini">Termini d'uso</a>
-    <a href="/eliminazione-account">Eliminazione account</a>
-    <a href="mailto:dario.berettini.eco@gmail.com">Scrivici</a>
+    <a href="/termini" data-en="Terms of use">Termini d'uso</a>
+    <a href="/eliminazione-account" data-en="Account deletion">Eliminazione account</a>
+    <a href="mailto:dario.berettini.eco@gmail.com" data-en="Contact us">Scrivici</a>
   </div>
 </footer>
 
 <script>
+  // Lingua: ?lang=it|en, poi quella scelta l'ultima volta, poi quella del
+  // browser (italiano solo se il browser è in italiano, come nell'app).
+  // L'italiano è nell'HTML, l'inglese negli attributi data-en / data-en-alt.
+  (function () {
+    var META = {
+      it: { title: document.title, desc: document.querySelector('meta[name=description]').content },
+      en: {
+        title: 'Trashpotting · Report trash, clean up together',
+        desc: 'Trashpotting is the free app to report piles of trash on the map, organize cleanups with people nearby and earn points on the leaderboard.'
+      }
+    };
+    var store = {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-en]').forEach(function (el) {
+        if (el.dataset.it === undefined) el.dataset.it = el.innerHTML;
+        el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.it;
+      });
+      document.querySelectorAll('[data-en-alt]').forEach(function (el) {
+        if (el.dataset.itAlt === undefined) el.dataset.itAlt = el.alt;
+        el.alt = lang === 'en' ? el.dataset.enAlt : el.dataset.itAlt;
+      });
+      document.title = META[lang].title;
+      document.querySelector('meta[name=description]').content = META[lang].desc;
+      document.querySelectorAll('.lang button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+      });
+    }
+    var param = new URLSearchParams(location.search).get('lang');
+    var saved = store.get('scopri_lang');
+    var lang = param === 'en' || param === 'it' ? param
+      : saved === 'en' || saved === 'it' ? saved
+      : /^it\b/i.test(navigator.language || '') ? 'it' : 'en';
+    apply(lang);
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.dataset.lang;
+        apply(l);
+        store.set('scopri_lang', l);
+        // Stessa lingua anche nell'app (Impostazioni → Lingua): l'app la
+        // legge da qui (SharedPreferencesAsync sul web, chiave app_locale).
+        store.set('app_locale', JSON.stringify(l));
+        var url = new URL(location.href);
+        url.searchParams.set('lang', l);
+        history.replaceState(null, '', url);
+      });
+    });
+  })();
+
   // Browser interni di Instagram e Facebook: l'app (Flutter) lì non si vede
   // bene, quindi si mostra l'avviso per aprirla nel browser del telefono.
   if (/Instagram|FBAN|FBAV/i.test(navigator.userAgent)) {
