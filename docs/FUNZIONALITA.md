@@ -208,7 +208,7 @@ Gli errori, per esempio foto o tipo mancanti o il GPS non disponibile, sono most
 - **Timeline** dello stato: Segnalata → Aperta → In lavorazione → Pulita.
 - **Contenuti:** descrizione, "foto dopo la pulizia", riquadro dell'evento (se c'è), mini-mappa con il punto.
 - **Azioni in alto:**
-  - **Condividi:** testo con stato, titolo, indirizzo e link a Google Maps.
+  - **Condividi:** due righe di testo (per gli eventi con data e ora) e il link alla pagina pubblica `trashpotting.com/t/<id>` (Cloud Function `sharePage`, `functions/share_page.js`): si vede senza account, in italiano o inglese, con foto, tipo, luogo, stato, data dell'evento e numero di iscritti (mai i nomi), e anteprima con la foto su WhatsApp & co. Il pulsante apre l'app web sul trashpot: senza accesso l'app ricorda il link e ci porta dopo login, registrazione e onboarding.
   - **Menu ⋮:** "Segnala contenuto" e, per gli admin, le azioni di moderazione ([§14](#14-moderazione)).
 - **Azioni in basso:** cambiano con lo stato e con chi guarda (vedi §7). C'è sempre anche "Apri su mappa".
 
