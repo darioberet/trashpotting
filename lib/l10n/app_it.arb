@@ -204,6 +204,17 @@
       }
     }
   },
+  "detailShareEvent": "Vieni a ripulire con me! Pulizia di gruppo {when}\n{address}",
+  "@detailShareEvent": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "detailLoginRequired": "Devi effettuare il login per modificare il report.",
   "detailActionFailed": "Operazione non riuscita.",
   "detailPickFutureTime": "Scegli un orario futuro per l'evento.",

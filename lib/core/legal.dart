@@ -12,6 +12,10 @@ abstract final class LegalLinks {
 
   /// Landing page: cos'è e come funziona (hosting/scopri.html), nella lingua
   /// dell'app.
+  /// Pagina pubblica di un trashpot condiviso (functions/share_page.js):
+  /// si vede anche senza account.
+  static Uri report(String id) => Uri.parse('$_base/t/$id');
+
   static Uri get about => Uri.parse('$_base/scopri?lang=${L10n.languageCode}');
 
   /// Versione di privacy e termini accettata in registrazione: va aumentata

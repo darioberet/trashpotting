@@ -1,6 +1,7 @@
 {
   "detailVoteFailed": "Vote not saved.",
   "detailShareText": "Trashpotting report — {status}\n{title}\n{address}",
+  "detailShareEvent": "Come clean up with me! Group cleanup {when}\n{address}",
   "detailLoginRequired": "Log in to update this report.",
   "detailActionFailed": "Something went wrong.",
   "detailPickFutureTime": "Pick a future time for the event.",
@@ -14,7 +15,6 @@
   "detailCleaningOwnNote": "You're cleaning up this spot. When you're done, take the final photo.",
   "detailCleaningByNote": "Cleanup in progress by {name}.",
   "detailShare": "Share",
-
   "detailGoBack": "Go back",
   "detailCleanedBy": "Cleaned up by {name}",
   "detailThanksArea": "Thank you! This spot is clean again.",
@@ -31,7 +31,6 @@
   "detailParkingNearby": "Parking nearby",
   "detailNoParkingNearby": "No parking nearby",
   "detailCleanupInfoTitle": "To clean it up",
-
   "detailOpenOnMap": "Open on map",
   "detailCreateEvent": "Create event",
   "detailWantToClean": "I'll clean it",
@@ -44,12 +43,10 @@
   "detailRemoveReport": "Remove report",
   "detailBlockAuthor": "Block author",
   "detailMoreOptions": "More options",
-
   "detailPhotoBefore": "Before",
   "detailPhotoAfter": "After",
   "detailPhotoSemantics": "{label} photo",
   "detailImageUnavailable": "Image not available",
-
   "detailTodayAt": "today, {time}",
   "detailYesterdayAt": "yesterday, {time}",
   "detailStepToClean": "To clean",
@@ -58,7 +55,6 @@
   "detailStepInProgress": "In progress",
   "detailStepCleaned": "Cleaned",
   "detailStatusSemantics": "Status: {status}",
-
   "detailVoteWaitGps": "Waiting for your GPS location before you can answer.",
   "detailVoteTooFar": "Get closer to answer: you need to be within {radius} m (you're {distance} away).",
   "detailVoteTitle": "Is it still there?",
@@ -78,7 +74,6 @@
   "detailYouName": "You, {name}",
   "detailOrganizerSemantics": "organizer",
   "detailOrganizer": "Organizer",
-
   "detailVoteConfirmedMsg": "Thanks! You confirmed the report (+{points, plural, =1{1 point} other{{points} points}}).",
   "detailVoteUpdatedMsg": "Thanks for the update (+{points, plural, =1{1 point} other{{points} points}}).",
   "detailCleanupTakenMsg": "You've taken on this cleanup.",
@@ -86,7 +81,6 @@
   "detailEventCreatedMsg": "Event created.",
   "detailMarkedCleanedMsg": "Report marked as cleaned up.",
   "detailQuotaExceeded": "You've reached today's limit of {max} reports. Thanks for your effort: try again tomorrow!",
-
   "detailMyReportsTitle": "My reports",
   "detailMyReportsSignIn": "Log in to see your reports.",
   "detailMyReportsErrorTitle": "Reports not available",
@@ -96,7 +90,6 @@
   "detailMyReportsEmptyNoteLead": "Your first one is worth 1 point",
   "detailMyReportsEmptyNoteText": "and gets you on the leaderboard",
   "detailMyReportsEmptyAction": "Make your first report",
-
   "detailNotifUpdateFailed": "Couldn't update the notification.",
   "detailNotifTitle": "Notifications",
   "detailNotifSignInTitle": "Log in to see your notifications",
@@ -107,7 +100,6 @@
   "detailNotifEmptyTitle": "No notifications",
   "detailNotifEmptyMessage": "Updates show up here: when one of your reports gets cleaned up, event reminders and new trash near you.",
   "detailNotifUntitled": "Untitled",
-
   "detailTimeNow": "now",
   "detailTimeMinutesAgo": "{minutes} min ago",
   "detailTimeHoursAgo": "{hours, plural, =1{1 hour ago} other{{hours} hours ago}}",

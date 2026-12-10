@@ -153,6 +153,7 @@
   "commonNetworkError": "No connection. Check your network and try again.",
   "detailVoteFailed": "Vote not saved.",
   "detailShareText": "Trashpotting report — {status}\n{title}\n{address}",
+  "detailShareEvent": "Come clean up with me! Group cleanup {when}\n{address}",
   "detailLoginRequired": "Log in to update this report.",
   "detailActionFailed": "Something went wrong.",
   "detailPickFutureTime": "Pick a future time for the event.",

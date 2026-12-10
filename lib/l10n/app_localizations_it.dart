@@ -514,6 +514,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String detailShareEvent(String when, String address) {
+    return 'Vieni a ripulire con me! Pulizia di gruppo $when\n$address';
+  }
+
+  @override
   String get detailLoginRequired =>
       'Devi effettuare il login per modificare il report.';
 

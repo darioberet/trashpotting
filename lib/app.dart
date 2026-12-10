@@ -43,10 +43,14 @@ class TrashpottingApp extends StatefulWidget {
     super.key,
     required this.firebaseReady,
     this.firebaseError,
+    this.initialLink,
   });
 
   final bool firebaseReady;
   final Object? firebaseError;
+
+  /// Pagina aperta da un link all'avvio (web), es. `/app/report/<id>`.
+  final String? initialLink;
 
   @override
   State<TrashpottingApp> createState() => _TrashpottingAppState();
@@ -60,6 +64,11 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
   final _localeController = LocaleController();
   int _lastMessageToken = -1;
 
+  /// Link a una segnalazione aperto senza aver fatto l'accesso (es. un
+  /// trashpot condiviso a un amico): ci si arriva alla fine di login o
+  /// registrazione, verifica email e onboarding, invece che sulla Mappa.
+  String? _pendingLocation;
+
   @override
   void initState() {
     super.initState();
@@ -72,11 +81,13 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
     _themeController.load();
     _localeController.addListener(_onThemeChanged);
     _localeController.load();
+    // Link aperto senza accesso: ci si arriva dopo il login.
+    if (_session.currentUserId == null) _pendingLocation = widget.initialLink;
     _router = GoRouter(
       // Utente già loggato all'avvio: si parte dalla Mappa (il redirect lo
       // porta a verifica email o onboarding se servono).
       initialLocation: _session.currentUserId != null
-          ? AppRoutes.mappa
+          ? widget.initialLink ?? AppRoutes.mappa
           : AppRoutes.login,
       refreshListenable: _session,
       // Solo tracking automatico delle schermate per ora, nessun evento
@@ -97,7 +108,12 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
         final emailVerified = _session.emailVerified;
         final onboarded = _session.onboardingComplete;
 
-        if (!isSignedIn && !isPublicRoute) return AppRoutes.login;
+        if (!isSignedIn && !isPublicRoute) {
+          if (location.startsWith('${AppRoutes.reportDetail}/')) {
+            _pendingLocation = state.uri.toString();
+          }
+          return AppRoutes.login;
+        }
         // Durante login e registrazione è la schermata stessa a navigare,
         // dopo aver letto da Firestore il flag di onboarding. Redirigere qui
         // userebbe il valore ottimistico (true) e mostrerebbe per un istante
@@ -115,7 +131,20 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
         }
         // Onboarding già completato: niente replay se torna indietro.
         if (isSignedIn && emailVerified && onboarded && isOnboardingRoute) {
-          return AppRoutes.mappa;
+          final target = _pendingLocation ?? AppRoutes.mappa;
+          _pendingLocation = null;
+          return target;
+        }
+        // Login, registrazione e onboarding finiscono tutti sulla Mappa: se
+        // c'era un link in sospeso si va lì.
+        final pending = _pendingLocation;
+        if (isSignedIn &&
+            emailVerified &&
+            onboarded &&
+            pending != null &&
+            location == AppRoutes.mappa) {
+          _pendingLocation = null;
+          return pending;
         }
         return null;
       },

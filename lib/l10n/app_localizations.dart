@@ -1016,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'Segnalazione Trashpotting — {status}\n{title}\n{address}'**
   String detailShareText(String status, String title, String address);
 
+  /// No description provided for @detailShareEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Vieni a ripulire con me! Pulizia di gruppo {when}\n{address}'**
+  String detailShareEvent(String when, String address);
+
   /// No description provided for @detailLoginRequired.
   ///
   /// In it, this message translates to:

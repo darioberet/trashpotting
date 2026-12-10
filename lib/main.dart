@@ -30,11 +30,19 @@ void main() {
     }
   }
 
-  runApp(const _FirebaseBootstrap());
+  // Web: link a una segnalazione (es. trashpotting.com/#/app/report/…),
+  // letto subito: la schermata di caricamento qui sotto riscrive l'indirizzo
+  // e il router non lo vedrebbe più.
+  final fragment = kIsWeb ? Uri.base.fragment : '';
+  final initialLink = fragment.startsWith('/app/report/') ? fragment : null;
+
+  runApp(_FirebaseBootstrap(initialLink: initialLink));
 }
 
 class _FirebaseBootstrap extends StatefulWidget {
-  const _FirebaseBootstrap();
+  const _FirebaseBootstrap({this.initialLink});
+
+  final String? initialLink;
 
   @override
   State<_FirebaseBootstrap> createState() => _FirebaseBootstrapState();
@@ -144,6 +152,7 @@ class _FirebaseBootstrapState extends State<_FirebaseBootstrap> {
     return TrashpottingApp(
       firebaseReady: _firebaseReady,
       firebaseError: _firebaseError,
+      initialLink: widget.initialLink,
     );
   }
 }

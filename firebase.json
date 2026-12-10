@@ -59,6 +59,10 @@
     ],
     "rewrites": [
       {
+        "source": "/t/**",
+        "function": { "functionId": "sharePage", "region": "europe-west1" }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

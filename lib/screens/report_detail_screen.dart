@@ -10,6 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/geo_utils.dart';
+import '../core/legal.dart';
 import '../core/map_style.dart';
 import '../core/marker_icons.dart';
 import '../core/time_format.dart';
@@ -187,16 +188,24 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
     }
   }
 
+  /// Condivide il link alla pagina pubblica del trashpot (anteprima con la
+  /// foto, si apre anche senza account) con due righe di testo.
   void _share(TrashpotReport report) {
-    final text = context.l10n.detailShareText(
-      report.status.label,
-      report.title,
-      report.address,
-    );
-    Share.share(
-      '$text\n'
-      'https://www.google.com/maps/search/?api=1&query=${report.lat},${report.lng}',
-    );
+    final l10n = context.l10n;
+    final event = report.event;
+    final text = report.status == TrashpotStatus.eventoCreato && event != null
+        ? l10n.detailShareEvent(
+            '${shortDayLabel(event.scheduledAt)}, '
+            '${event.scheduledAt.hour.toString().padLeft(2, '0')}:'
+            '${event.scheduledAt.minute.toString().padLeft(2, '0')}',
+            report.address,
+          )
+        : l10n.detailShareText(
+            report.status.label,
+            report.title,
+            report.address,
+          );
+    Share.share('$text\n${LegalLinks.report(report.id)}');
   }
 
   /// Esegue un'azione del view model con l'utente corrente e mostra il

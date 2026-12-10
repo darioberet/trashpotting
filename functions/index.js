@@ -22,9 +22,10 @@ const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestor
 const { getMessaging } = require('firebase-admin/messaging');
 const { onDocumentUpdated, onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions, logger } = require('firebase-functions/v2');
 const { geohashQueryBounds, distanceBetween } = require('geofire-common');
+const { renderSharePage } = require('./share_page');
 
 initializeApp();
 const db = getFirestore();
@@ -539,4 +540,16 @@ exports.onReportApproved = onDocumentUpdated('reports/{reportId}', async (event)
     });
   }
   await notifyNearby(reportId, after);
+});
+
+// ── Pagina pubblica di un trashpot condiviso ───────────────────────────────
+// trashpotting.com/t/{reportId} (rewrite in firebase.json), vedi share_page.js.
+exports.sharePage = onRequest({ maxInstances: 2 }, async (req, res) => {
+  const reportId = decodeURIComponent(req.path.split('/').filter(Boolean).pop() ?? '');
+  const valid = /^[A-Za-z0-9_-]{1,64}$/.test(reportId);
+  const snap = valid ? await db.doc(`reports/${reportId}`).get() : { exists: false };
+  const { status, html } = renderSharePage(reportId, snap, req);
+  res.set('Cache-Control', status === 200 ? 'private, max-age=300' : 'no-cache');
+  res.set('Vary', 'Accept-Language');
+  res.status(status).type('html').send(html);
 });
