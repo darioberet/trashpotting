@@ -400,8 +400,12 @@ async function publishPendingPhoto(path, uid) {
   const name = path.split('/').pop();
   const dest = bucket.file(`report_photos/${uid}/${name}`);
   const token = randomUUID();
+  // Le opzioni di copy() sono il corpo della richiesta "rewrite" (una
+  // risorsa Object): `metadata` è già quello personalizzato. Annidarlo
+  // un'altra volta perdeva il token e il link restituito non funzionava.
   await bucket.file(path).copy(dest, {
-    metadata: { contentType: 'image/jpeg', metadata: { firebaseStorageDownloadTokens: token } },
+    contentType: 'image/jpeg',
+    metadata: { firebaseStorageDownloadTokens: token },
   });
   await bucket.file(path).delete({ ignoreNotFound: true });
   return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(dest.name)}?alt=media&token=${token}`;
