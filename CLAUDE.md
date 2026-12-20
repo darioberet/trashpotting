@@ -30,7 +30,10 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
   `assets/splash`, SVG originale `assets/icon/launcher_icon.svg`)
 - Functions: `functions/index.js`: notifiche (onReportCreated,
   onReportCleaned, eventReminders), punti (pointsOn*, con `pointsLedger`),
-  approvazione (reviewReport, onReportApproved) e adminUserDetails.
+  approvazione (reviewReport, onReportApproved), adminUserDetails, pagina
+  pubblica dei trashpot (sharePage, `/t/<id>`) e mail di verifica/reset
+  (sendVerificationEmail, sendPasswordResetEmail via Resend, segreto
+  `RESEND_API_KEY`; i modelli mail della console Firebase sono bloccati).
   I punti li assegna solo il server: l'app non scrive mai `points`.
 - Approvazione: ogni nuova segnalazione nasce `approval: 'pending'` con la
   foto in `pending_photos/` (privata, solo `photoPath`, nessun link); la

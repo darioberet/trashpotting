@@ -35,16 +35,24 @@ class CloudFunctionsClient {
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
 
   /// Invia [data] alla funzione [name] e restituisce il suo `result`.
-  Future<Object?> call(String name, Map<String, Object?> data) async {
+  /// Con [requireAuth] false si può chiamare anche senza login (es. reset
+  /// della password); il token si manda comunque se c'è.
+  Future<Object?> call(
+    String name,
+    Map<String, Object?> data, {
+    bool requireAuth = true,
+  }) async {
     final user = _auth.currentUser;
-    if (user == null) throw StateError('Devi effettuare il login.');
-    final token = await user.getIdToken();
+    if (user == null && requireAuth) {
+      throw StateError('Devi effettuare il login.');
+    }
+    final token = await user?.getIdToken();
     final project = Firebase.app().options.projectId;
 
     final res = await _http.post(
       Uri.parse('https://$region-$project.cloudfunctions.net/$name'),
       headers: {
-        'Authorization': 'Bearer $token',
+        if (token != null) 'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
       body: jsonEncode({'data': data}),

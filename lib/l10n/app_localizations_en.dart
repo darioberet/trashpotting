@@ -449,6 +449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authGoToMap => 'Go to the map';
 
   @override
+  String get authErrTooManyEmails =>
+      'We just sent you an email: wait a minute and check your spam folder too.';
+
+  @override
   String get langAuto => 'Automatic (phone language)';
 
   @override

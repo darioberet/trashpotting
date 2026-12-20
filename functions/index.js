@@ -14,7 +14,7 @@
 // Assegna anche i punti in classifica (vedi POINTS): l'app non può più
 // modificarli, quindi non si possono gonfiare scrivendo su Firestore.
 
-const { randomUUID } = require('crypto');
+const { randomUUID, createHash } = require('crypto');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getStorage } = require('firebase-admin/storage');
@@ -26,6 +26,8 @@ const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
 const { setGlobalOptions, logger } = require('firebase-functions/v2');
 const { geohashQueryBounds, distanceBetween } = require('geofire-common');
 const { renderSharePage } = require('./share_page');
+const { buildEmail } = require('./emails');
+const { defineSecret } = require('firebase-functions/params');
 
 initializeApp();
 const db = getFirestore();
@@ -556,4 +558,95 @@ exports.sharePage = onRequest({ maxInstances: 2 }, async (req, res) => {
   res.set('Cache-Control', status === 200 ? 'private, max-age=300' : 'no-cache');
   res.set('Vary', 'Accept-Language');
   res.status(status).type('html').send(html);
+});
+
+// ── Mail di verifica e di reset password, spedite da noi ───────────────────
+// I modelli delle mail nella console Firebase non sono modificabili su questo
+// progetto: il link lo genera Firebase (Admin SDK), la mail la scriviamo noi
+// (emails.js, italiano/inglese) e la spedisce Resend da noreply@trashpotting.com.
+// Il link porta alla nostra pagina trashpotting.com/auth (hosting/auth.html).
+// Chiave: firebase functions:secrets:set RESEND_API_KEY
+const RESEND_API_KEY = defineSecret('RESEND_API_KEY');
+const MAIL_FROM = 'Trashpotting <noreply@trashpotting.com>';
+const MAIL_MIN_INTERVAL_MS = 60 * 1000;
+const MAIL_MAX_PER_DAY = 5;
+
+const mailLang = (value) => (value === 'en' ? 'en' : 'it');
+
+/** Link alla nostra pagina /auth con il codice del link creato da Firebase. */
+function authPageLink(firebaseLink, mode, lang) {
+  const code = new URL(firebaseLink).searchParams.get('oobCode');
+  if (!code) throw new HttpsError('internal', 'Link senza codice.');
+  return `${WEB_APP_URL}auth?mode=${mode}&oobCode=${encodeURIComponent(code)}&lang=${lang}`;
+}
+
+/**
+ * Contro gli abusi: al massimo una mail al minuto e MAIL_MAX_PER_DAY al giorno
+ * per [key] (uid o impronta dell'email). mailThrottle/ è solo del server:
+ * le regole non lo aprono all'app.
+ */
+async function throttleMail(key) {
+  const ref = db.doc(`mailThrottle/${key}`);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const now = Date.now();
+    const day = new Date(now).toISOString().slice(0, 10);
+    const last = snap.get('lastAt')?.toMillis?.() ?? 0;
+    const count = snap.get('day') === day ? (snap.get('count') ?? 0) : 0;
+    if (now - last < MAIL_MIN_INTERVAL_MS || count >= MAIL_MAX_PER_DAY) {
+      throw new HttpsError('resource-exhausted', 'Troppe mail richieste: riprova tra poco.');
+    }
+    tx.set(ref, { lastAt: Timestamp.fromMillis(now), day, count: count + 1 });
+  });
+}
+
+async function sendMail(to, { subject, html, text }) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY.value()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, html, text }),
+  });
+  if (!res.ok) {
+    logger.error('Resend: invio non riuscito', { status: res.status, body: (await res.text()).slice(0, 500) });
+    throw new HttpsError('unavailable', 'Invio della mail non riuscito.');
+  }
+}
+
+// { lang } → manda la mail di verifica all'utente che chiama.
+exports.sendVerificationEmail = onCall({ secrets: [RESEND_API_KEY] }, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Devi effettuare il login.');
+  const user = await getAuth().getUser(uid);
+  if (!user.email) throw new HttpsError('failed-precondition', 'Account senza email.');
+  if (user.emailVerified) return { alreadyVerified: true };
+  await throttleMail(`verify_${uid}`);
+  const lang = mailLang(request.data?.lang);
+  const link = authPageLink(await getAuth().generateEmailVerificationLink(user.email), 'verifyEmail', lang);
+  await sendMail(user.email, buildEmail('verify', lang, { email: user.email, link }));
+  return { sent: true };
+});
+
+// { email, lang } → mail per reimpostare la password. Non serve il login.
+// Risponde allo stesso modo anche se l'email non ha un account, per non
+// rivelare chi è iscritto.
+exports.sendPasswordResetEmail = onCall({ secrets: [RESEND_API_KEY] }, async (request) => {
+  const email = String(request.data?.email ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    throw new HttpsError('invalid-argument', 'Email non valida.');
+  }
+  await throttleMail(`reset_${createHash('sha256').update(email).digest('hex').slice(0, 32)}`);
+  const lang = mailLang(request.data?.lang);
+  let firebaseLink;
+  try {
+    firebaseLink = await getAuth().generatePasswordResetLink(email);
+  } catch (e) {
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/email-not-found') return { sent: true };
+    throw e;
+  }
+  const link = authPageLink(firebaseLink, 'resetPassword', lang);
+  await sendMail(email, buildEmail('reset', lang, { email, link }));
+  return { sent: true };
 });

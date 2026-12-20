@@ -169,5 +169,6 @@
   "authInstallSheetBody": "Tre passi e la trovi sulla schermata Home, come le altre app.",
   "authGotIt": "Ho capito",
   "authPageNotFound": "Pagina non trovata",
-  "authGoToMap": "Vai alla mappa"
+  "authGoToMap": "Vai alla mappa",
+  "authErrTooManyEmails": "Ti abbiamo appena mandato una mail: aspetta un minuto e controlla anche nello spam."
 }

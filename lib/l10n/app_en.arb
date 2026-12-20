@@ -133,6 +133,7 @@
   "authGotIt": "Got it",
   "authPageNotFound": "Page not found",
   "authGoToMap": "Go to the map",
+  "authErrTooManyEmails": "We just sent you an email: wait a minute and check your spam folder too.",
   "langAuto": "Automatic (phone language)",
   "langItalian": "Italiano",
   "langEnglish": "English",

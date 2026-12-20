@@ -896,6 +896,12 @@ abstract class AppLocalizations {
   /// **'Vai alla mappa'**
   String get authGoToMap;
 
+  /// No description provided for @authErrTooManyEmails.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti abbiamo appena mandato una mail: aspetta un minuto e controlla anche nello spam.'**
+  String get authErrTooManyEmails;
+
   /// No description provided for @langAuto.
   ///
   /// In it, this message translates to:

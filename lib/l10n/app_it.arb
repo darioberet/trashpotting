@@ -171,6 +171,7 @@
   "authGotIt": "Ho capito",
   "authPageNotFound": "Pagina non trovata",
   "authGoToMap": "Vai alla mappa",
+  "authErrTooManyEmails": "Ti abbiamo appena mandato una mail: aspetta un minuto e controlla anche nello spam.",
   "langAuto": "Automatica (lingua del telefono)",
   "langItalian": "Italiano",
   "langEnglish": "English",

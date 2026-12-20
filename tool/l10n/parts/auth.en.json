@@ -131,5 +131,6 @@
   "authInstallSheetBody": "Three steps and it's on your Home screen, like your other apps.",
   "authGotIt": "Got it",
   "authPageNotFound": "Page not found",
-  "authGoToMap": "Go to the map"
+  "authGoToMap": "Go to the map",
+  "authErrTooManyEmails": "We just sent you an email: wait a minute and check your spam folder too."
 }
