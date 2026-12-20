@@ -462,6 +462,8 @@ Stima con 100 utenti e 2-4 segnalazioni a settimana ciascuno: **0-1 € al mese*
 
 **Pagine legali:** In `hosting/` (Firebase Hosting, `https://trashpotting.com`, DNS su Cloudflare; resta valido `https://trashpotting-app.web.app`): `privacy`, `termini`, `eliminazione-account`, indice `legale` (la radice `/` è l'app web; nel Login ci sono i link "Cos'è Trashpotting · Privacy · Termini d'uso"). Sono i link da inserire nella scheda di Google Play. Pubblicazione: `firebase deploy --only hosting`. Gli URL usati dall'app sono in `lib/core/legal.dart`; aumentare `LegalLinks.version` quando i testi cambiano in modo rilevante.
 
+**Link delle mail di Firebase Auth** (`hosting/auth.html` → `trashpotting.com/auth`): pagina nostra, in italiano o inglese, per tutti i link delle mail di Firebase (verifica email, reset password con modulo per la nuova password, ripristino e cambio email). Usa l'API REST di Identity Toolkit con la chiave web dell'app. Va impostata in Console Firebase → Authentication → Modelli → Personalizza URL di azione (`https://trashpotting.com/auth`): l'indirizzo vale per tutti i modelli. Mittente delle mail: `noreply@trashpotting.com` (dominio personalizzato, record SPF/DKIM su Cloudflare). Testo della mail di verifica: `docs/email/verifica-email.html`.
+
 ---
 
 ## 19. Limiti noti

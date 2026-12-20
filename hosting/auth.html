@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trashpotting · Account</title>
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" type="image/png" href="/favicon.png">
+<!-- Pagina dei link nelle mail di Firebase Auth (hosting/auth.html →
+     trashpotting.com/auth). Va impostata in Console Firebase →
+     Authentication → Modelli → (un modello) → Personalizza URL di azione:
+     https://trashpotting.com/auth
+     L'indirizzo vale per TUTTE le mail di Firebase, quindi qui si gestiscono
+     tutti i casi: mode=verifyEmail, resetPassword, recoverEmail (e
+     verifyAndChangeEmail). Usa direttamente l'API REST di Identity Toolkit,
+     senza SDK: stessa chiave web dell'app (lib/firebase_options.dart). -->
+<style>
+  @font-face { font-family: Figtree; font-weight: 400; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-Regular.ttf); }
+  @font-face { font-family: Figtree; font-weight: 700; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-Bold.ttf); }
+  @font-face { font-family: Figtree; font-weight: 800; font-display: swap; src: url(/assets/assets/fonts/figtree/Figtree-ExtraBold.ttf); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #FAF7F0; color: #1B2521; font: 16px/1.55 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { background: #0E3B2E; }
+  header .in { max-width: 480px; margin: 0 auto; padding: 14px 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; }
+  main { max-width: 480px; margin: 0 auto; padding: 32px 20px 48px; }
+  .card { background: #fff; border: 1px solid #DCE8E1; border-radius: 28px; padding: 28px 24px; box-shadow: 0 4px 0 #DCE8E1; text-align: center; }
+  .icon { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 22px; display: grid; place-items: center; font-size: 36px; background: #E3F2EA; }
+  .icon.err { background: #FDECEC; }
+  h1 { font-size: 26px; line-height: 1.15; letter-spacing: -.5px; margin: 0 0 10px; font-weight: 800; }
+  p { margin: 0 0 18px; color: #55625C; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 12px 22px; border: 0; border-radius: 16px; font: 800 17px/1.2 Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer; margin-top: 8px; }
+  .btn-yellow { background: #FFC53D; color: #3A2A00; box-shadow: 0 5px 0 #D99A0A; }
+  .btn-yellow:active { transform: translateY(3px); box-shadow: 0 2px 0 #D99A0A; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  form { text-align: left; }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px 4px; }
+  input { width: 100%; min-height: 52px; padding: 12px 16px; margin-bottom: 14px; border: 2px solid #CDEBDB; border-radius: 16px; font: 400 16px Figtree, system-ui, sans-serif; background: #fff; color: #1B2521; }
+  input:focus { outline: none; border-color: #0B7A5C; }
+  .msg { min-height: 22px; color: #B42318; font-weight: 700; font-size: 14px; margin: -4px 0 10px 4px; }
+  .hint { font-size: 14px; margin: 16px 0 0; }
+  .spinner { width: 36px; height: 36px; margin: 8px auto 16px; border: 4px solid #E3F2EA; border-top-color: #0B7A5C; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header><div class="in"><a class="brand" href="/"><img src="/icons/Icon-192.png" alt="">Trashpotting</a></div></header>
+<main><div class="card" id="card" aria-live="polite"><div class="spinner"></div></div></main>
+
+<script>
+(function () {
+  var API_KEY = 'AIzaSyBloMJQg6uTXwzmwX5OwYF_oNu9oW7vB5M';
+  var params = new URLSearchParams(location.search);
+  var mode = params.get('mode');
+  var code = params.get('oobCode');
+  var key = params.get('apiKey') || API_KEY;
+
+  // Lingua: quella scelta nell'app o sulla landing in questo browser,
+  // altrimenti quella del browser (italiano solo se è italiano). Il
+  // parametro lang di Firebase è la lingua del modello, non dell'utente.
+  function storedLang() {
+    try {
+      var app = JSON.parse(localStorage.getItem('app_locale') || 'null');
+      if (app === 'it' || app === 'en') return app;
+      var land = localStorage.getItem('scopri_lang');
+      if (land === 'it' || land === 'en') return land;
+    } catch (e) {}
+    return null;
+  }
+  var lang = storedLang() || (/^it\b/i.test(navigator.language || '') ? 'it' : 'en');
+  document.documentElement.lang = lang;
+
+  var T = {
+    it: {
+      verifiedTitle: 'Email verificata! 🎉',
+      verifiedText: 'Il tuo account è attivo. Se avevi l\'app aperta, torna lì: proseguirà da sola.',
+      openApp: 'Apri Trashpotting',
+      resetTitle: 'Scegli una nuova password',
+      resetFor: 'Per l\'account {email}.',
+      newPassword: 'Nuova password',
+      confirmPassword: 'Ripeti la password',
+      save: 'Salva la password',
+      saving: 'Salvataggio…',
+      tooShort: 'Almeno 6 caratteri.',
+      mismatch: 'Le due password non coincidono.',
+      weak: 'Password troppo debole: usane una più lunga.',
+      resetDoneTitle: 'Password aggiornata',
+      resetDoneText: 'Ora puoi accedere con la nuova password.',
+      login: 'Accedi',
+      recoveredTitle: 'Email ripristinata',
+      recoveredText: 'Il tuo account usa di nuovo l\'indirizzo {email}. Se non hai chiesto tu di cambiarlo, reimposta subito la password dalla schermata di accesso.',
+      changedTitle: 'Email aggiornata',
+      changedText: 'Da ora accedi con il nuovo indirizzo.',
+      expiredTitle: 'Link scaduto o già usato',
+      expiredVerify: 'Forse l\'email è già verificata: prova ad aprire l\'app. Altrimenti, nella schermata di verifica tocca "Reinvia email" per riceverne uno nuovo.',
+      expiredReset: 'Chiedine uno nuovo dall\'app: nella schermata di accesso tocca "Password dimenticata?".',
+      expiredOther: 'Il link non è più valido. Apri l\'app e riprova.',
+      badTitle: 'Link non valido',
+      badText: 'Questo indirizzo non sembra un link di Trashpotting completo. Prova a copiarlo di nuovo dalla mail.',
+      disabled: 'Questo account è stato disattivato.',
+      network: 'Connessione assente. Controlla la rete e ricarica la pagina.',
+      generic: 'Qualcosa è andato storto. Ricarica la pagina e riprova.',
+      pageTitle: 'Trashpotting · Account'
+    },
+    en: {
+      verifiedTitle: 'Email verified! 🎉',
+      verifiedText: 'Your account is active. If you had the app open, go back to it: it will carry on by itself.',
+      openApp: 'Open Trashpotting',
+      resetTitle: 'Choose a new password',
+      resetFor: 'For the account {email}.',
+      newPassword: 'New password',
+      confirmPassword: 'Repeat the password',
+      save: 'Save password',
+      saving: 'Saving…',
+      tooShort: 'At least 6 characters.',
+      mismatch: 'The two passwords don\'t match.',
+      weak: 'Password too weak: use a longer one.',
+      resetDoneTitle: 'Password updated',
+      resetDoneText: 'You can now log in with your new password.',
+      login: 'Log in',
+      recoveredTitle: 'Email restored',
+      recoveredText: 'Your account uses {email} again. If you didn\'t ask to change it, reset your password right away from the login screen.',
+      changedTitle: 'Email updated',
+      changedText: 'From now on, log in with your new address.',
+      expiredTitle: 'Link expired or already used',
+      expiredVerify: 'Your email may already be verified: try opening the app. Otherwise, tap "Resend email" on the verification screen to get a new one.',
+      expiredReset: 'Request a new one from the app: on the login screen tap "Forgot password?".',
+      expiredOther: 'This link is no longer valid. Open the app and try again.',
+      badTitle: 'Invalid link',
+      badText: 'This doesn\'t look like a complete Trashpotting link. Try copying it again from the email.',
+      disabled: 'This account has been disabled.',
+      network: 'No connection. Check your network and reload the page.',
+      generic: 'Something went wrong. Reload the page and try again.',
+      pageTitle: 'Trashpotting · Account'
+    }
+  }[lang];
+
+  var card = document.getElementById('card');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fill(text, email) { return esc(text).replace('{email}', '<strong>' + esc(email) + '</strong>'); }
+
+  function show(icon, title, textHtml, button) {
+    card.innerHTML =
+      '<div class="icon' + (icon === '⚠️' ? ' err' : '') + '" aria-hidden="true">' + icon + '</div>' +
+      '<h1>' + esc(title) + '</h1>' +
+      (textHtml ? '<p>' + textHtml + '</p>' : '') +
+      (button ? '<a class="btn btn-yellow" href="/">' + esc(button) + '</a>' : '');
+  }
+
+  // Chiamata a Identity Toolkit: restituisce il JSON o lancia il codice
+  // d'errore di Firebase (es. INVALID_OOB_CODE, WEAK_PASSWORD : …).
+  function call(method, body) {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error((data.error && data.error.message) || 'HTTP_' + r.status);
+        return data;
+      });
+    }, function () { throw new Error('NETWORK'); });
+  }
+
+  function showError(err, expiredText) {
+    var c = String(err && err.message || '');
+    if (c === 'NETWORK') return show('⚠️', T.generic, esc(T.network), null);
+    if (c.indexOf('USER_DISABLED') === 0) return show('⚠️', T.generic, esc(T.disabled), null);
+    if (c.indexOf('INVALID_OOB_CODE') === 0 || c.indexOf('EXPIRED_OOB_CODE') === 0) {
+      return show('⚠️', T.expiredTitle, esc(expiredText), T.openApp);
+    }
+    show('⚠️', T.generic, esc(T.expiredOther), T.openApp);
+  }
+
+  function verifyEmail() {
+    call('update', { oobCode: code }).then(function () {
+      show('✅', T.verifiedTitle, esc(T.verifiedText), T.openApp);
+    }, function (e) { showError(e, T.expiredVerify); });
+  }
+
+  function resetPassword() {
+    // Senza newPassword controlla solo il codice e restituisce l'email.
+    call('resetPassword', { oobCode: code }).then(function (data) {
+      card.innerHTML =
+        '<div class="icon" aria-hidden="true">🔑</div>' +
+        '<h1>' + esc(T.resetTitle) + '</h1>' +
+        '<p>' + fill(T.resetFor, data.email) + '</p>' +
+        '<form id="f" novalidate>' +
+        '<label for="p1">' + esc(T.newPassword) + '</label>' +
+        '<input id="p1" type="password" autocomplete="new-password" minlength="6" required>' +
+        '<label for="p2">' + esc(T.confirmPassword) + '</label>' +
+        '<input id="p2" type="password" autocomplete="new-password" minlength="6" required>' +
+        '<div class="msg" id="m" role="alert"></div>' +
+        '<button class="btn btn-yellow" id="b" type="submit">' + esc(T.save) + '</button>' +
+        '</form>';
+      var form = document.getElementById('f');
+      var msg = document.getElementById('m');
+      var btn = document.getElementById('b');
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var p1 = document.getElementById('p1').value;
+        var p2 = document.getElementById('p2').value;
+        if (p1.length < 6) { msg.textContent = T.tooShort; return; }
+        if (p1 !== p2) { msg.textContent = T.mismatch; return; }
+        msg.textContent = '';
+        btn.disabled = true;
+        btn.textContent = T.saving;
+        call('resetPassword', { oobCode: code, newPassword: p1 }).then(function () {
+          show('✅', T.resetDoneTitle, esc(T.resetDoneText), T.login);
+        }, function (e) {
+          var c = String(e && e.message || '');
+          if (c.indexOf('WEAK_PASSWORD') === 0) {
+            msg.textContent = T.weak;
+            btn.disabled = false;
+            btn.textContent = T.save;
+          } else {
+            showError(e, T.expiredReset);
+          }
+        });
+      });
+      document.getElementById('p1').focus();
+    }, function (e) { showError(e, T.expiredReset); });
+  }
+
+  function recoverEmail() {
+    call('update', { oobCode: code }).then(function (data) {
+      show('✅', T.recoveredTitle, fill(T.recoveredText, data.email), T.login);
+    }, function (e) { showError(e, T.expiredOther); });
+  }
+
+  function changeEmail() {
+    call('update', { oobCode: code }).then(function () {
+      show('✅', T.changedTitle, esc(T.changedText), T.login);
+    }, function (e) { showError(e, T.expiredOther); });
+  }
+
+  document.title = T.pageTitle;
+  if (!code) return show('⚠️', T.badTitle, esc(T.badText), T.openApp);
+  switch (mode) {
+    case 'verifyEmail': return verifyEmail();
+    case 'resetPassword': return resetPassword();
+    case 'recoverEmail': return recoverEmail();
+    case 'verifyAndChangeEmail': return changeEmail();
+    default: return show('⚠️', T.badTitle, esc(T.badText), T.openApp);
+  }
+})();
+</script>
+</body>
+</html>
