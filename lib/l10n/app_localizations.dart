@@ -3011,13 +3011,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileFaqVerifyQ.
   ///
   /// In it, this message translates to:
-  /// **'Come funziona la verifica di una segnalazione?'**
+  /// **'Perché la mia segnalazione non compare subito sulla mappa?'**
   String get profileFaqVerifyQ;
 
   /// No description provided for @profileFaqVerifyA.
   ///
   /// In it, this message translates to:
-  /// **'Ogni nuova segnalazione compare subito sulla mappa come \"Segnalata\". Chi passa vicino può confermare che il rifiuto è ancora lì (diventa \"Aperta\") o indicare che non c\'è più.'**
+  /// **'Ogni nuova segnalazione viene controllata prima di essere pubblicata. Finché è in approvazione la vedi solo tu, con la clessidra; quando viene approvata ricevi il punto e chi abita vicino riceve un avviso.'**
   String get profileFaqVerifyA;
 
   /// No description provided for @profileFaqStatesQ.
@@ -3029,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileFaqStatesA.
   ///
   /// In it, this message translates to:
-  /// **'\"Segnalata\": appena inviata. \"Aperta\": almeno una persona sul posto ha confermato che il rifiuto c\'è ancora. \"In corso\": qualcuno se ne sta occupando o ha organizzato un evento. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c\'è più, la segnalazione sparisce dalla mappa.'**
+  /// **'\"In approvazione\": appena inviata. \"Da pulire\": pubblicata sulla mappa. \"In corso\": qualcuno se ne sta occupando o c\'è un evento in programma. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c\'è più, sparisce dalla mappa.'**
   String get profileFaqStatesA;
 
   /// No description provided for @profileFaqPointsQ.
@@ -3041,8 +3041,44 @@ abstract class AppLocalizations {
   /// No description provided for @profileFaqPointsA.
   ///
   /// In it, this message translates to:
-  /// **'Segnalazione inviata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.'**
+  /// **'Segnalazione approvata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.'**
   String get profileFaqPointsA;
+
+  /// No description provided for @profileFaqPhotosQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi vede le mie foto?'**
+  String get profileFaqPhotosQ;
+
+  /// No description provided for @profileFaqPhotosA.
+  ///
+  /// In it, this message translates to:
+  /// **'Finché la segnalazione è in approvazione, la foto è privata. Dopo l\'approvazione è visibile a chi usa l\'app. Inquadra solo i rifiuti: le foto con volti o targhe riconoscibili non vengono approvate.'**
+  String get profileFaqPhotosA;
+
+  /// No description provided for @profileFaqLocationQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Perché serve la posizione?'**
+  String get profileFaqLocationQ;
+
+  /// No description provided for @profileFaqLocationA.
+  ///
+  /// In it, this message translates to:
+  /// **'Per mettere la segnalazione nel punto giusto e mostrarti quelle vicino a te. Trovi i dettagli nell\'informativa privacy, qui sotto.'**
+  String get profileFaqLocationA;
+
+  /// No description provided for @profileFaqCostQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto costa?'**
+  String get profileFaqCostQ;
+
+  /// No description provided for @profileFaqCostA.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente: Trashpotting è gratuita e senza pubblicità.'**
+  String get profileFaqCostA;
 
   /// No description provided for @profileFaqDeleteQ.
   ///
@@ -3053,7 +3089,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileFaqDeleteA.
   ///
   /// In it, this message translates to:
-  /// **'Non direttamente dall\'app: eliminando il tuo account, le segnalazioni restano sulla mappa in forma anonima.'**
+  /// **'Non direttamente dall\'app: se c\'è un errore, scrivici. Se elimini il tuo account (Profilo → Impostazioni → Elimina account), le tue segnalazioni restano sulla mappa in forma anonima.'**
   String get profileFaqDeleteA;
 
   /// No description provided for @profileFeedbackSubject.

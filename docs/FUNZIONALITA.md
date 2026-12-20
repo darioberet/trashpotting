@@ -340,7 +340,7 @@ Inviate dalle **Cloud Functions** (`functions/index.js`, regione `europe-west1`)
 
 **Schermata:** `aiuto_feedback_screen.dart`
 
-- **FAQ** espandibili: verifica di una segnalazione, significato degli stati, come si guadagnano punti, eliminazione delle proprie segnalazioni.
+- **FAQ** espandibili (allineate a quelle di `/scopri`): perché la segnalazione non compare subito (approvazione), significato degli stati, come si guadagnano punti, chi vede le foto, perché serve la posizione, quanto costa, eliminazione delle proprie segnalazioni.
 - **Link** all'Informativa privacy e ai Termini d'uso.
 - **"Scrivici":** apre l'app di posta con destinatario `dario.berettini.eco@gmail.com`, oggetto "Feedback Trashpotting" e, in fondo, versione dell'app e ID utente.
 

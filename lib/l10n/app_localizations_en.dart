@@ -1777,32 +1777,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileHidePassword => 'Hide password';
 
   @override
-  String get profileFaqVerifyQ => 'How does report verification work?';
+  String get profileFaqVerifyQ =>
+      'Why doesn\'t my report show up on the map right away?';
 
   @override
   String get profileFaqVerifyA =>
-      'Every new report shows up on the map right away as \"Reported\". People passing nearby can confirm the trash is still there (it becomes \"Open\") or say it\'s gone.';
+      'Every new report is checked before it\'s published. While it\'s awaiting approval only you can see it, with an hourglass; once it\'s approved you get your point and people nearby get notified.';
 
   @override
   String get profileFaqStatesQ => 'What do the report statuses mean?';
 
   @override
   String get profileFaqStatesA =>
-      '\"Reported\": just sent. \"Open\": at least one person on site confirmed the trash is still there. \"In progress\": someone is taking care of it or has organized an event. \"Cleaned up\": removed, with a final photo. If several people say it\'s gone, the report disappears from the map.';
+      '\"Awaiting approval\": just sent. \"To clean\": published on the map. \"In progress\": someone is taking care of it or an event is planned. \"Cleaned up\": removed, with a final photo. If enough people say it\'s gone, it disappears from the map.';
 
   @override
   String get profileFaqPointsQ => 'How do I earn leaderboard points?';
 
   @override
   String get profileFaqPointsA =>
-      'Report sent: 1 point. Cleanup completed (with the final photo): 2 points. Answering \"Still there?\" on a nearby report: 1 point.';
+      'Report approved: 1 point. Cleanup completed (with the final photo): 2 points. Answering \"Is it still there?\" on a nearby report: 1 point.';
+
+  @override
+  String get profileFaqPhotosQ => 'Who can see my photos?';
+
+  @override
+  String get profileFaqPhotosA =>
+      'While the report is awaiting approval, the photo is private. After approval it\'s visible to everyone using the app. Only photograph the trash: photos with recognizable faces or license plates won\'t be approved.';
+
+  @override
+  String get profileFaqLocationQ => 'Why do you need my location?';
+
+  @override
+  String get profileFaqLocationA =>
+      'To put the report in the right spot and show you the ones near you. You\'ll find the details in the privacy policy, below.';
+
+  @override
+  String get profileFaqCostQ => 'How much does it cost?';
+
+  @override
+  String get profileFaqCostA => 'Nothing: Trashpotting is free and ad-free.';
 
   @override
   String get profileFaqDeleteQ => 'Can I delete one of my reports?';
 
   @override
   String get profileFaqDeleteA =>
-      'Not directly from the app: if you delete your account, your reports stay on the map anonymously.';
+      'Not directly from the app: if something is wrong, write to us. If you delete your account (Profile → Settings → Delete account), your reports stay on the map anonymously.';
 
   @override
   String get profileFeedbackSubject => 'Trashpotting feedback';

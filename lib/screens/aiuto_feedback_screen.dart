@@ -20,6 +20,9 @@ class AiutoFeedbackScreen extends StatelessWidget {
     (question: l10n.profileFaqVerifyQ, answer: l10n.profileFaqVerifyA),
     (question: l10n.profileFaqStatesQ, answer: l10n.profileFaqStatesA),
     (question: l10n.profileFaqPointsQ, answer: l10n.profileFaqPointsA),
+    (question: l10n.profileFaqPhotosQ, answer: l10n.profileFaqPhotosA),
+    (question: l10n.profileFaqLocationQ, answer: l10n.profileFaqLocationA),
+    (question: l10n.profileFaqCostQ, answer: l10n.profileFaqCostA),
     (question: l10n.profileFaqDeleteQ, answer: l10n.profileFaqDeleteA),
   ];
 

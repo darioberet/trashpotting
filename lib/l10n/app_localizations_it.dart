@@ -1753,11 +1753,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileFaqVerifyQ =>
-      'Come funziona la verifica di una segnalazione?';
+      'Perché la mia segnalazione non compare subito sulla mappa?';
 
   @override
   String get profileFaqVerifyA =>
-      'Ogni nuova segnalazione compare subito sulla mappa come \"Segnalata\". Chi passa vicino può confermare che il rifiuto è ancora lì (diventa \"Aperta\") o indicare che non c\'è più.';
+      'Ogni nuova segnalazione viene controllata prima di essere pubblicata. Finché è in approvazione la vedi solo tu, con la clessidra; quando viene approvata ricevi il punto e chi abita vicino riceve un avviso.';
 
   @override
   String get profileFaqStatesQ =>
@@ -1765,21 +1765,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileFaqStatesA =>
-      '\"Segnalata\": appena inviata. \"Aperta\": almeno una persona sul posto ha confermato che il rifiuto c\'è ancora. \"In corso\": qualcuno se ne sta occupando o ha organizzato un evento. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c\'è più, la segnalazione sparisce dalla mappa.';
+      '\"In approvazione\": appena inviata. \"Da pulire\": pubblicata sulla mappa. \"In corso\": qualcuno se ne sta occupando o c\'è un evento in programma. \"Ripulita\": rimossa, con la foto finale. Se più persone indicano che non c\'è più, sparisce dalla mappa.';
 
   @override
   String get profileFaqPointsQ => 'Come guadagno punti in classifica?';
 
   @override
   String get profileFaqPointsA =>
-      'Segnalazione inviata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.';
+      'Segnalazione approvata: 1 punto. Pulizia completata (con la foto finale): 2 punti. Rispondere a \"È ancora lì?\" su una segnalazione vicina: 1 punto.';
+
+  @override
+  String get profileFaqPhotosQ => 'Chi vede le mie foto?';
+
+  @override
+  String get profileFaqPhotosA =>
+      'Finché la segnalazione è in approvazione, la foto è privata. Dopo l\'approvazione è visibile a chi usa l\'app. Inquadra solo i rifiuti: le foto con volti o targhe riconoscibili non vengono approvate.';
+
+  @override
+  String get profileFaqLocationQ => 'Perché serve la posizione?';
+
+  @override
+  String get profileFaqLocationA =>
+      'Per mettere la segnalazione nel punto giusto e mostrarti quelle vicino a te. Trovi i dettagli nell\'informativa privacy, qui sotto.';
+
+  @override
+  String get profileFaqCostQ => 'Quanto costa?';
+
+  @override
+  String get profileFaqCostA =>
+      'Niente: Trashpotting è gratuita e senza pubblicità.';
 
   @override
   String get profileFaqDeleteQ => 'Posso eliminare una mia segnalazione?';
 
   @override
   String get profileFaqDeleteA =>
-      'Non direttamente dall\'app: eliminando il tuo account, le segnalazioni restano sulla mappa in forma anonima.';
+      'Non direttamente dall\'app: se c\'è un errore, scrivici. Se elimini il tuo account (Profilo → Impostazioni → Elimina account), le tue segnalazioni restano sulla mappa in forma anonima.';
 
   @override
   String get profileFeedbackSubject => 'Feedback Trashpotting';
