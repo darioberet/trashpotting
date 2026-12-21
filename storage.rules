@@ -9,6 +9,8 @@ rules_version = '2';
 //   cleanup_photos/{reportId}/{uid}/{file}
 // Ognuno carica solo nella propria cartella, solo immagini fino a 5 MB.
 // Gli admin possono eliminare qualsiasi foto (rimozione di contenuti).
+// La claim `admin` la allinea la Cloud Function onUserUpdated al ruolo in
+// users/{uid}.role: una revoca qui vale dal rinnovo del token (max 1 ora).
 service firebase.storage {
   match /b/{bucket}/o {
 

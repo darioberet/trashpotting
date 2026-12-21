@@ -2,6 +2,28 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/app_user_profile.dart';
 
+/// Ruolo in `users/{uid}.role`: lo cambia solo il superadmin (gli admin) o
+/// la console Firebase (il superadmin).
+enum UserRole {
+  user(null),
+  admin('admin'),
+  superadmin('superadmin');
+
+  const UserRole(this.value);
+
+  final String? value;
+
+  bool get isAdmin => this != user;
+
+  static UserRole fromValue(Object? raw) => switch (raw) {
+    'admin' => admin,
+    'superadmin' => superadmin,
+    _ => user,
+  };
+}
+
+typedef AccountState = ({String? username, bool blocked, UserRole role});
+
 class UserProfileRepository {
   UserProfileRepository({FirebaseFirestore? firestore})
     : _firestoreOverride = firestore;
@@ -51,16 +73,29 @@ class UserProfileRepository {
     }, SetOptions(merge: true));
   }
 
-  /// Username e stato di blocco dell'account, aggiornati in tempo reale:
-  /// un blocco deciso da un admin deve arrivare senza riavviare l'app.
-  Stream<({String? username, bool blocked})> watchAccount(String uid) {
+  /// Username, stato di blocco e ruolo dell'account, aggiornati in tempo
+  /// reale: un blocco o una revoca devono arrivare senza riavviare l'app.
+  Stream<AccountState> watchAccount(String uid) {
     return _firestore.collection('users').doc(uid).snapshots().map((doc) {
       final data = doc.data() ?? const <String, dynamic>{};
       final username = data['username'];
       return (
         username: username is String ? username : null,
         blocked: data['blocked'] == true,
+        role: UserRole.fromValue(data['role']),
       );
+    });
+  }
+
+  /// Nomina o revoca un admin (solo il superadmin, vedi firestore.rules).
+  Future<void> setAdmin({
+    required String uid,
+    required bool admin,
+    required String superadminUid,
+  }) {
+    return _firestore.collection('users').doc(uid).update({
+      'role': admin ? UserRole.admin.value : FieldValue.delete(),
+      'roleBy': superadminUid,
     });
   }
 

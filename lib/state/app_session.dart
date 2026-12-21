@@ -55,12 +55,13 @@ class AppSession extends ChangeNotifier {
   // Username dell'utente corrente, letto da `users/{uid}` su Firestore
   // (unica fonte del nome: non si usa User.displayName di Firebase Auth).
   String? _username;
-  // Moderazione: ruolo dalla custom claim `admin` del token, blocco da
-  // `users/{uid}.blocked`. La sicurezza vera è nelle regole Firestore:
-  // qui servono solo a mostrare o nascondere UI.
-  bool _isAdmin = false;
+  // Moderazione: ruolo da `users/{uid}.role`, blocco da
+  // `users/{uid}.blocked`, entrambi in tempo reale. La sicurezza vera è
+  // nelle regole Firestore: qui servono solo a mostrare o nascondere UI.
+  UserRole _role = UserRole.user;
   bool _blocked = false;
-  StreamSubscription<({String? username, bool blocked})>? _accountSub;
+  bool _roleKnown = false;
+  StreamSubscription<AccountState>? _accountSub;
   String? _watchedUid;
 
   bool get firebaseReady => _firebaseReady;
@@ -70,26 +71,27 @@ class AppSession extends ChangeNotifier {
   bool get emailVerified => _currentUser?.emailVerified ?? false;
   bool get onboardingComplete => _onboardingComplete;
   String? get username => _username;
-  bool get isAdmin => _isAdmin;
+  UserRole get role => _role;
+  bool get isAdmin => _role.isAdmin;
+  bool get isSuperadmin => _role == UserRole.superadmin;
   bool get blocked => _blocked;
   AppUiMessage? get message => _message;
 
-  /// Rilegge la claim admin forzando il rinnovo del token: una claim
-  /// aggiunta da tool/set_admin.js altrimenti arriva solo dopo ~1 ora.
-  Future<void> refreshAdminClaim() async {
+  /// Dopo un cambio di ruolo rinnova il token, che porta la claim `admin`
+  /// usata dalle regole di Storage (foto in approvazione). La claim la
+  /// aggiorna una Cloud Function pochi secondi dopo il cambio: senza
+  /// rinnovo arriverebbe solo dopo ~1 ora.
+  Future<void> _refreshTokenAfterRoleChange(bool admin) async {
     final user = (_auth ?? FirebaseAuth.instance).currentUser;
-    var admin = false;
-    if (user != null) {
+    if (user == null) return;
+    for (final wait in const [Duration(seconds: 4), Duration(seconds: 12)]) {
+      await Future<void>.delayed(wait);
       try {
         final token = await user.getIdTokenResult(true);
-        admin = token.claims?['admin'] == true;
+        if ((token.claims?['admin'] == true) == admin) return;
       } catch (_) {
-        admin = _isAdmin; // rete assente: resta il valore noto
+        return; // rete assente: si aggiornerà al prossimo rinnovo
       }
-    }
-    if (admin != _isAdmin) {
-      _isAdmin = admin;
-      notifyListeners();
     }
   }
 
@@ -98,14 +100,24 @@ class AppSession extends ChangeNotifier {
     _watchedUid = uid;
     _accountSub?.cancel();
     _accountSub = null;
+    _roleKnown = false;
     if (uid == null) return;
     _accountSub = _userProfileRepository.watchAccount(uid).listen(
       (account) {
-        if (account.username == _username && account.blocked == _blocked) {
+        if (account.username == _username &&
+            account.blocked == _blocked &&
+            account.role == _role) {
           return;
         }
+        final roleChanged = account.role.isAdmin != _role.isAdmin;
+        final firstRead = !_roleKnown;
+        _roleKnown = true;
         _username = account.username ?? _username;
         _blocked = account.blocked;
+        _role = account.role;
+        if (roleChanged && !firstRead) {
+          unawaited(_refreshTokenAfterRoleChange(_role.isAdmin));
+        }
         notifyListeners();
       },
       // Permessi/rete: non bloccare l'utente per un errore di lettura.
@@ -229,7 +241,6 @@ class AppSession extends ChangeNotifier {
     _currentUserId = _currentUser?.uid;
     if (_currentUserId != null) {
       unawaited(_refreshOnboardingStatus(_currentUserId!));
-      unawaited(refreshAdminClaim());
       _watchAccount(_currentUserId);
     }
     _authSub = auth.authStateChanges().listen((user) {
@@ -238,11 +249,10 @@ class AppSession extends ChangeNotifier {
       if (user == null) {
         _onboardingComplete = true; // reset all'uscita
         _username = null;
-        _isAdmin = false;
+        _role = UserRole.user;
         _blocked = false;
       } else {
         unawaited(_refreshOnboardingStatus(user.uid));
-        unawaited(refreshAdminClaim());
       }
       _watchAccount(user?.uid);
       notifyListeners();

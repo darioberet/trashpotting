@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const approvazioni = '/app/amministrazione/approvazioni';
   static const adminTrashpot = '/app/amministrazione/trashpot';
   static const adminUtenti = '/app/amministrazione/utenti';
+  static const adminRegistro = '/app/amministrazione/registro';
   static const moderazione = '/app/moderazione';
   static const debugFirebase = '/debug/firebase';
 }

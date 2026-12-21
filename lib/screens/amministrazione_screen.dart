@@ -33,6 +33,7 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final session = AppSessionScope.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -88,11 +89,22 @@ class _AmministrazioneScreenState extends State<AmministrazioneScreen> {
                         MenuTile(
                           icon: AppIcons.users,
                           label: l10n.adminUsers,
-                          subtitle: l10n.adminUsersSubtitle,
+                          subtitle: session.isSuperadmin
+                              ? l10n.adminUsersSubtitleSuper
+                              : l10n.adminUsersSubtitleAdmin,
                           bg: AppColors.yellowLight,
                           fg: AppColors.yellowText,
                           onTap: () => context.push(AppRoutes.adminUtenti),
                         ),
+                        if (session.isSuperadmin)
+                          MenuTile(
+                            icon: AppIcons.adminLog,
+                            label: l10n.adminLog,
+                            subtitle: l10n.adminLogSubtitle,
+                            bg: AppColors.purpleLight,
+                            fg: AppColors.purpleDark,
+                            onTap: () => context.push(AppRoutes.adminRegistro),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 20),

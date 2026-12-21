@@ -2159,4 +2159,99 @@ class AppLocalizationsIt extends AppLocalizations {
   String profileButtonBusy(String label) {
     return '$label, in corso';
   }
+
+  @override
+  String get profileSuperadminBadge => 'Superadmin';
+
+  @override
+  String get adminUsersSubtitleAdmin => 'Punti, segnalazioni, blocco';
+
+  @override
+  String get adminUsersSubtitleSuper =>
+      'Email, punti, segnalazioni, blocco, ruoli';
+
+  @override
+  String get adminMakeAdmin => 'Rendi admin';
+
+  @override
+  String get adminRevokeAdmin => 'Revoca admin';
+
+  @override
+  String adminMakeAdminTitle(String name) {
+    return 'Rendere admin $name?';
+  }
+
+  @override
+  String get adminMakeAdminMessage =>
+      'Potrà approvare e rifiutare le segnalazioni, eliminare e ripristinare trashpot e bloccare gli utenti. Non vedrà le email degli utenti e non potrà gestire gli altri admin.';
+
+  @override
+  String adminRevokeAdminTitle(String name) {
+    return 'Revocare il ruolo di admin a $name?';
+  }
+
+  @override
+  String get adminRevokeAdminMessage =>
+      'Perderà subito i poteri di admin. Le azioni già fatte restano nel registro.';
+
+  @override
+  String adminRoleGranted(String name) {
+    return '$name ora è admin.';
+  }
+
+  @override
+  String adminRoleRevoked(String name) {
+    return '$name non è più admin.';
+  }
+
+  @override
+  String get adminSuperadminTag => 'Superadmin';
+
+  @override
+  String get adminLog => 'Registro azioni';
+
+  @override
+  String get adminLogSubtitle => 'Cosa hanno fatto gli admin';
+
+  @override
+  String get adminLogEmpty => 'Nessuna azione';
+
+  @override
+  String get adminLogEmptyMessage =>
+      'Qui compariranno approvazioni, rimozioni, blocchi e nomine degli admin.';
+
+  @override
+  String get adminLogSomeone => 'Un admin';
+
+  @override
+  String get adminLogApprove => 'ha approvato';
+
+  @override
+  String get adminLogReject => 'ha rifiutato';
+
+  @override
+  String get adminLogRemove => 'ha eliminato';
+
+  @override
+  String get adminLogRestore => 'ha ripristinato';
+
+  @override
+  String get adminLogBlock => 'ha bloccato';
+
+  @override
+  String get adminLogUnblock => 'ha sbloccato';
+
+  @override
+  String get adminLogGrantAdmin => 'ha nominato admin';
+
+  @override
+  String get adminLogRevokeAdmin => 'ha revocato il ruolo di admin a';
+
+  @override
+  String get adminLogUnknown => 'ha fatto un\'azione su';
+
+  @override
+  String adminLogReason(String reason) {
+    return 'Motivo: $reason';
+  }
 }

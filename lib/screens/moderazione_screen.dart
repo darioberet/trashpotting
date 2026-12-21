@@ -348,7 +348,12 @@ class _GoneTab extends StatelessWidget {
                           style: _compactFilled,
                           onPressed: () => runModerationAction(
                             context,
-                            () => moderation.restoreReport(r),
+                            () => moderation.restoreReport(
+                              r,
+                              adminUid: AppSessionScope.of(
+                                context,
+                              ).currentUserId!,
+                            ),
                             success: context.l10n.adminReportRestored,
                           ),
                           icon: const Icon(AppIcons.restore, size: 18),

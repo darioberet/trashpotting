@@ -158,6 +158,9 @@ abstract final class AppIcons {
   static const IconData approve = PhosphorIconsBold.check;
   static const IconData reject = PhosphorIconsBold.x;
   static const IconData admin = PhosphorIconsRegular.shieldStar;
+  static const IconData adminGrant = PhosphorIconsRegular.shieldPlus;
+  static const IconData adminRevoke = PhosphorIconsRegular.shieldSlash;
+  static const IconData adminLog = PhosphorIconsRegular.clockCounterClockwise;
   static const IconData refresh = PhosphorIconsRegular.arrowClockwise;
 
   // ── Impostazioni e aiuto ─────────────────────────────────────────────────

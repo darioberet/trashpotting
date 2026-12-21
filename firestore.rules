@@ -5,8 +5,12 @@ rules_version = '2';
 // Principi:
 // - Si legge solo da autenticati; si scrive solo i campi che l'app tocca
 //   davvero, per ogni operazione (vedi lib/repositories/*).
-// - Gli admin sono riconosciuti dalla custom claim `admin: true` sul token
-//   (impostata con tool/set_admin.js).
+// - Ruoli in `users/{uid}.role`: 'admin' (referenti) o 'superadmin' (gestisce
+//   anche gli admin). Letto dal documento a ogni richiesta, così una revoca
+//   vale subito. Il ruolo lo cambia solo il superadmin (mai il proprio né
+//   quello di un altro superadmin, che si imposta dalla console Firebase).
+//   La Cloud Function onUserUpdated allinea la claim `admin` del token,
+//   che serve a Storage.
 // - Un utente bloccato (`users/{uid}.blocked == true`) può ancora leggere
 //   ma non creare né modificare contenuti.
 service cloud.firestore {
@@ -16,8 +20,17 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function myRole() {
+      let profile = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(profile) ? get(profile).data.get('role', null) : null;
+    }
+
     function isAdmin() {
-      return signedIn() && request.auth.token.get('admin', false) == true;
+      return signedIn() && myRole() in ['admin', 'superadmin'];
+    }
+
+    function isSuperadmin() {
+      return signedIn() && myRole() == 'superadmin';
     }
 
     function verified() {
@@ -148,21 +161,35 @@ service cloud.firestore {
               'termsAcceptedAt', 'termsVersion']);
 
       // Il proprietario aggiorna il proprio profilo ma non lo stato di
-      // blocco; l'admin aggiorna solo lo stato di blocco.
+      // blocco né il ruolo; l'admin aggiorna solo lo stato di blocco (non di
+      // altri admin: quelli solo il superadmin); il superadmin nomina e
+      // revoca gli admin. `blockedBy`/`roleBy` = chi ha agito, per il
+      // registro delle azioni (Cloud Function onUserUpdated).
       allow update: if
         (signedIn() && request.auth.uid == uid
-          && !changed().hasAny(['blocked', 'blockedAt', 'blockedBy'])
+          && !changed().hasAny(['blocked', 'blockedAt', 'blockedBy',
+                                'role', 'roleBy'])
           && request.resource.data.keys().hasOnly(
                ['username', 'updatedAt', 'createdAt', 'onboardingComplete',
                 'blocked', 'blockedAt', 'blockedBy', 'reportQuota',
-                'termsAcceptedAt', 'termsVersion'])
+                'termsAcceptedAt', 'termsVersion', 'role', 'roleBy'])
           && (!changed().hasAny(['reportQuota'])
               || validQuota(resource.data.get('reportQuota', null),
                             request.resource.data.reportQuota)))
         || (isAdmin()
-          && changed().hasOnly(['blocked', 'blockedAt', 'blockedBy']));
+          && request.auth.uid != uid
+          && changed().hasOnly(['blocked', 'blockedAt', 'blockedBy'])
+          && request.resource.data.blockedBy == request.auth.uid
+          && (resource.data.get('role', null) == null || isSuperadmin()))
+        || (isSuperadmin()
+          && request.auth.uid != uid
+          && changed().hasOnly(['role', 'roleBy'])
+          && request.resource.data.roleBy == request.auth.uid
+          && resource.data.get('role', null) != 'superadmin'
+          && request.resource.data.get('role', null) in [null, 'admin']);
 
-      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow delete: if (signedIn() && request.auth.uid == uid)
+        || isSuperadmin();
 
       // Token FCM dei dispositivi (id = token): privati, li legge solo la
       // Cloud Function con l'Admin SDK.
@@ -259,9 +286,10 @@ service cloud.firestore {
       // Admin: ripristina una segnalazione "sparita".
       || (isAdmin()
           && resource.data.status == 'sparita'
-          && changed().hasOnly(['status', 'goneVotes'])
+          && changed().hasOnly(['status', 'goneVotes', 'restoredBy'])
           && request.resource.data.status in ['segnalata', 'aperta']
-          && request.resource.data.goneVotes == 0)
+          && request.resource.data.goneVotes == 0
+          && request.resource.data.restoredBy == request.auth.uid)
       // Eliminazione account: l'autore anonimizza le proprie segnalazioni
       // (consentito anche se bloccato).
       || (signedIn()
@@ -291,8 +319,18 @@ service cloud.firestore {
     }
 
     // Archivio delle segnalazioni rimosse dagli admin.
+    // Chi rimuove deve firmarsi (`removedBy`): finisce nel registro azioni.
     match /removedReports/{reportId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.removedBy == request.auth.uid;
+      allow update, delete: if isSuperadmin();
+    }
+
+    // Registro delle azioni degli admin: lo scrive solo il server (Cloud
+    // Functions), lo legge solo il superadmin.
+    match /adminLog/{entryId} {
+      allow read: if isSuperadmin();
     }
 
     // ── Classifica ─────────────────────────────────────────────────────────
@@ -306,7 +344,8 @@ service cloud.firestore {
         && changed().hasOnly(['username'])
         && request.resource.data.username is string;
 
-      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow delete: if (signedIn() && request.auth.uid == uid)
+        || isSuperadmin();
     }
 
     // ── Contenuti segnalati dagli utenti (moderazione) ─────────────────────

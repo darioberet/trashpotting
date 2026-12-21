@@ -3721,6 +3721,168 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{label}, in corso'**
   String profileButtonBusy(String label);
+
+  /// No description provided for @profileSuperadminBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'Superadmin'**
+  String get profileSuperadminBadge;
+
+  /// No description provided for @adminUsersSubtitleAdmin.
+  ///
+  /// In it, this message translates to:
+  /// **'Punti, segnalazioni, blocco'**
+  String get adminUsersSubtitleAdmin;
+
+  /// No description provided for @adminUsersSubtitleSuper.
+  ///
+  /// In it, this message translates to:
+  /// **'Email, punti, segnalazioni, blocco, ruoli'**
+  String get adminUsersSubtitleSuper;
+
+  /// No description provided for @adminMakeAdmin.
+  ///
+  /// In it, this message translates to:
+  /// **'Rendi admin'**
+  String get adminMakeAdmin;
+
+  /// No description provided for @adminRevokeAdmin.
+  ///
+  /// In it, this message translates to:
+  /// **'Revoca admin'**
+  String get adminRevokeAdmin;
+
+  /// No description provided for @adminMakeAdminTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rendere admin {name}?'**
+  String adminMakeAdminTitle(String name);
+
+  /// No description provided for @adminMakeAdminMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Potrà approvare e rifiutare le segnalazioni, eliminare e ripristinare trashpot e bloccare gli utenti. Non vedrà le email degli utenti e non potrà gestire gli altri admin.'**
+  String get adminMakeAdminMessage;
+
+  /// No description provided for @adminRevokeAdminTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Revocare il ruolo di admin a {name}?'**
+  String adminRevokeAdminTitle(String name);
+
+  /// No description provided for @adminRevokeAdminMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Perderà subito i poteri di admin. Le azioni già fatte restano nel registro.'**
+  String get adminRevokeAdminMessage;
+
+  /// No description provided for @adminRoleGranted.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} ora è admin.'**
+  String adminRoleGranted(String name);
+
+  /// No description provided for @adminRoleRevoked.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è più admin.'**
+  String adminRoleRevoked(String name);
+
+  /// No description provided for @adminSuperadminTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Superadmin'**
+  String get adminSuperadminTag;
+
+  /// No description provided for @adminLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Registro azioni'**
+  String get adminLog;
+
+  /// No description provided for @adminLogSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa hanno fatto gli admin'**
+  String get adminLogSubtitle;
+
+  /// No description provided for @adminLogEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna azione'**
+  String get adminLogEmpty;
+
+  /// No description provided for @adminLogEmptyMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui compariranno approvazioni, rimozioni, blocchi e nomine degli admin.'**
+  String get adminLogEmptyMessage;
+
+  /// No description provided for @adminLogSomeone.
+  ///
+  /// In it, this message translates to:
+  /// **'Un admin'**
+  String get adminLogSomeone;
+
+  /// No description provided for @adminLogApprove.
+  ///
+  /// In it, this message translates to:
+  /// **'ha approvato'**
+  String get adminLogApprove;
+
+  /// No description provided for @adminLogReject.
+  ///
+  /// In it, this message translates to:
+  /// **'ha rifiutato'**
+  String get adminLogReject;
+
+  /// No description provided for @adminLogRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'ha eliminato'**
+  String get adminLogRemove;
+
+  /// No description provided for @adminLogRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'ha ripristinato'**
+  String get adminLogRestore;
+
+  /// No description provided for @adminLogBlock.
+  ///
+  /// In it, this message translates to:
+  /// **'ha bloccato'**
+  String get adminLogBlock;
+
+  /// No description provided for @adminLogUnblock.
+  ///
+  /// In it, this message translates to:
+  /// **'ha sbloccato'**
+  String get adminLogUnblock;
+
+  /// No description provided for @adminLogGrantAdmin.
+  ///
+  /// In it, this message translates to:
+  /// **'ha nominato admin'**
+  String get adminLogGrantAdmin;
+
+  /// No description provided for @adminLogRevokeAdmin.
+  ///
+  /// In it, this message translates to:
+  /// **'ha revocato il ruolo di admin a'**
+  String get adminLogRevokeAdmin;
+
+  /// No description provided for @adminLogUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'ha fatto un\'azione su'**
+  String get adminLogUnknown;
+
+  /// No description provided for @adminLogReason.
+  ///
+  /// In it, this message translates to:
+  /// **'Motivo: {reason}'**
+  String adminLogReason(String reason);
 }
 
 class _AppLocalizationsDelegate

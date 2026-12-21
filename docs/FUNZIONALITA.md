@@ -35,7 +35,7 @@ Questo documento descrive ogni funzionalità: cosa fa per l'utente, come funzion
 | Componente | Uso |
 |---|---|
 | **Flutter** (Dart) | app Android; struttura `screens/` (UI), `state/` (stato), `repositories/` (accesso ai dati), `services/` (logica), `core/` (utilità) |
-| **Firebase Authentication** | account con email e password, verifica email, ruolo admin (custom claim) |
+| **Firebase Authentication** | account con email e password, verifica email, claim `admin` per le regole di Storage (il ruolo vero è in Firestore) |
 | **Cloud Firestore** (regione `eur3`) | segnalazioni, profili, classifica, contenuti segnalati |
 | **Firebase Storage** (bucket `us-east1`) | foto delle segnalazioni, delle pulizie e dei profili |
 | **Regole di sicurezza** | `firestore.rules` e `storage.rules`: decidono, sul server, chi può leggere e scrivere cosa |
@@ -354,16 +354,19 @@ Inviate dalle **Cloud Functions** (`functions/index.js`, regione `europe-west1`)
 - **Un solo invio per utente e contenuto:** l'id del documento è `{reportId}_{uid}`, e se si riprova l'app risponde "Hai già segnalato questo contenuto".
 - **Dati:** `flags/{reportId}_{uid}`, con stato `open`.
 
-### 14.2 Admin
-- **Ruolo:** custom claim `admin: true` sul token di Firebase Auth. Non è salvato nel database, quindi l'utente non può modificarlo.
-- **Gestione:** `node tool/set_admin.js add|remove|list <email>`. L'admin attuale è `polivastro123@gmail.com` (Dario).
-- **Quando compare:** i poteri si vedono al successivo avvio dell'app, che rinnova il token.
+### 14.2 Admin e superadmin
+- **Ruoli:** campo `role` in `users/{uid}`: `admin` (referenti) o `superadmin` (Dario, `polivastro123@gmail.com`). L'utente non può cambiare il proprio ruolo.
+- **Superadmin:** si imposta solo dalla console Firebase (Firestore → `users/{uid}` → campo `role` = `superadmin`). Gestisce gli admin: in Amministrazione → Utenti ha i pulsanti **Rendi admin** / **Revoca admin** (con conferma). Non può cambiare il proprio ruolo né quello di un altro superadmin. Vede email e ultimo accesso degli utenti e il **Registro azioni**.
+- **Admin:** approvano e rifiutano, eliminano e ripristinano trashpot, bloccano utenti. Non vedono email né ultimo accesso degli utenti e non possono bloccare altri admin (va prima revocato il ruolo).
+- **Quando vale:** le regole Firestore leggono il ruolo dal documento a ogni richiesta, quindi nomina e revoca valgono subito; anche l'app lo legge in tempo reale. La Cloud Function `onUserUpdated` allinea la claim `admin` del token, usata dalle regole di Storage (foto in approvazione, cancellazione foto): lì una revoca vale dal rinnovo del token, al massimo un'ora.
+- **Registro azioni** (`admin_registro_screen.dart`, solo superadmin): collezione `adminLog`, scritta solo dalle Cloud Functions. Registra approvazioni (`reviewReport`), rifiuti ed eliminazioni (`logReportRemoved` su `removedReports`), ripristini (`logReportRestored`), blocchi, sblocchi, nomine e revoche (`onUserUpdated`). Chi ha agito arriva dai campi firmati `removedBy`, `restoredBy`, `blockedBy`, `roleBy`, che le regole impongono uguali all'utente che scrive.
 
 ### 14.3 Amministrazione (solo admin)
 **Schermata:** `amministrazione_screen.dart`, voce "Amministrazione" nel Profilo. È un menu con:
 - **Da approvare** (`approvazioni_screen.dart`), con il numero in attesa: vedi 14.5;
 - **Tutti i trashpot** (`admin_trashpot_screen.dart`): tutte le segnalazioni dalla più recente, 20 per pagina con "Carica altri", filtri Tutte, In approvazione, Da pulire, In corso, Evento, Pulite, Sparite. Il tocco apre il dettaglio;
-- **Utenti** (`admin_utenti_screen.dart`): iscritti dal più recente, 20 per pagina, con email, data di iscrizione, ultimo accesso, punti, numero di segnalazioni, etichette Admin / Email da verificare / Bloccato e il pulsante Blocca/Sblocca. Email e accessi arrivano dalla Cloud Function `adminUserDetails` (solo admin);
+- **Utenti** (`admin_utenti_screen.dart`): iscritti dal più recente, 20 per pagina, con data di iscrizione, punti, numero di segnalazioni, etichette Admin / Superadmin / Email da verificare / Bloccato e il pulsante Blocca/Sblocca (non sugli admin né su sé stessi). Per il superadmin anche email, ultimo accesso e Rendi admin / Revoca admin. I dati da Firebase Auth arrivano dalla Cloud Function `adminUserDetails` (email e ultimo accesso solo al superadmin);
+- **Registro azioni** (solo superadmin): vedi 14.2;
 - **Contenuti e utenti bloccati**: la schermata Moderazione descritta sotto.
 
 **Schermata Moderazione:** `moderazione_screen.dart`.
@@ -398,12 +401,13 @@ Le regole (`firestore.rules`, `storage.rules`) sono valutate **dai server di Goo
 
 | Collezione | Lettura | Scrittura |
 |---|---|---|
-| `users/{uid}` | utenti loggati | il proprietario modifica solo `username`, `onboardingComplete` e le date, mai `email` né `blocked`. L'admin modifica solo `blocked`, `blockedAt`, `blockedBy` |
+| `users/{uid}` | utenti loggati | il proprietario modifica solo `username`, `onboardingComplete` e le date, mai `blocked` né `role`. L'admin modifica solo `blocked`, `blockedAt`, `blockedBy` (firmato, non su altri admin); il superadmin solo `role`/`roleBy` degli altri |
 | `users/{uid}/notifications` | solo il proprietario | solo il campo `read` |
 | `reports/{id}` | utenti loggati | creazione solo a proprio nome e con stato `segnalata`. Modifiche limitate a 4 operazioni (presa in carico, pulizia completata, evento, partecipazione) più l'anonimizzazione. Eliminazione solo admin |
 | `leaderboard/{uid}` | utenti loggati | solo la propria riga, +0, +1 o +2 punti per volta |
 | `flags/{id}` | admin; l'utente solo la propria | creazione una per contenuto; gestione solo admin |
-| `removedReports/{id}` | solo admin | solo admin |
+| `removedReports/{id}` | solo admin | creazione admin con `removedBy` = sé stesso; modifica solo superadmin |
+| `adminLog/{id}` | solo superadmin | solo server |
 
 **Condizioni comuni:** per contribuire servono **email verificata** e **account non bloccato**. Ogni operazione accetta solo i campi previsti.
 
@@ -449,7 +453,6 @@ Stima con 100 utenti e 2-4 segnalazioni a settimana ciascuno: **0-1 € al mese*
 |---|---|
 | `flutter test` | 21 test unitari e di widget (view model, error mapper, geohash, avvio app, notifiche) |
 | `tool/rules_test/` | test delle regole di sicurezza sull'emulatore (`npm test`) |
-| `tool/set_admin.js` | gestione degli admin (`add`, `remove`, `list`) |
 | `firebase deploy --only firestore:rules,firestore:indexes,storage` | pubblicazione di regole e indici |
 | `android/key.properties` + keystore di upload | firma delle build di release (file esclusi da git) |
 | Branch `develop` | sviluppo; `main` per i rilasci |

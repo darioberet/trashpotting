@@ -11,6 +11,9 @@
 //   4. Segnalazione da approvare  → agli admin
 //   5. Esito dell'approvazione    → all'autore
 //
+// Ruoli (users/{uid}.role: 'admin' | 'superadmin') e registro delle azioni
+// degli admin (adminLog), vedi la sezione "Ruoli e registro".
+//
 // Assegna anche i punti in classifica (vedi POINTS): l'app non può più
 // modificarli, quindi non si possono gonfiare scrivendo su Firestore.
 
@@ -376,20 +379,29 @@ exports.onReportCreated = onDocumentCreated('reports/{reportId}', async (event) 
 });
 
 // ── 4-5. Approvazione delle nuove segnalazioni ─────────────────────────────
-// Admin = custom claim `admin: true` (tool/set_admin.js). Pochi utenti:
-// basta scorrerli; l'elenco resta in memoria per 10 minuti.
+// Admin = users/{uid}.role 'admin' o 'superadmin'. Elenco in memoria per
+// 5 minuti.
+const ADMIN_ROLES = ['admin', 'superadmin'];
 let adminCache = { at: 0, uids: [] };
 async function adminUids() {
-  if (Date.now() - adminCache.at < 10 * 60 * 1000) return adminCache.uids;
-  const uids = [];
-  let pageToken;
-  do {
-    const page = await getAuth().listUsers(1000, pageToken);
-    for (const u of page.users) if (u.customClaims?.admin === true) uids.push(u.uid);
-    pageToken = page.pageToken;
-  } while (pageToken);
+  if (Date.now() - adminCache.at < 5 * 60 * 1000) return adminCache.uids;
+  const snap = await db.collection('users').where('role', 'in', ADMIN_ROLES).get();
+  const uids = snap.docs.map((d) => d.id);
   adminCache = { at: Date.now(), uids };
   return uids;
+}
+
+async function roleOf(uid) {
+  if (!uid) return null;
+  const role = (await db.doc(`users/${uid}`).get()).get('role');
+  return ADMIN_ROLES.includes(role) ? role : null;
+}
+
+/** Ruolo di chi chiama; errore se non è admin. */
+async function requireAdmin(request) {
+  const role = await roleOf(request.auth?.uid);
+  if (!role) throw new HttpsError('permission-denied', 'Solo gli admin.');
+  return role;
 }
 
 /**
@@ -415,9 +427,7 @@ async function publishPendingPhoto(path, uid) {
 
 // Chiamata dal pannello admin: { reportId, approve: bool, reason?: string }.
 exports.reviewReport = onCall(async (request) => {
-  if (request.auth?.token?.admin !== true) {
-    throw new HttpsError('permission-denied', 'Solo gli admin possono approvare.');
-  }
+  await requireAdmin(request);
   const { reportId, approve, reason } = request.data ?? {};
   if (typeof reportId !== 'string' || typeof approve !== 'boolean') {
     throw new HttpsError('invalid-argument', 'reportId e approve sono obbligatori.');
@@ -474,6 +484,14 @@ exports.reviewReport = onCall(async (request) => {
       await ref.update({ reviewLock: FieldValue.delete() }).catch(() => {});
       throw e;
     }
+    // Il rifiuto finisce nel registro tramite removedReports.
+    await logAdminAction({
+      action: 'approve',
+      actorUid: request.auth.uid,
+      targetType: 'report',
+      targetId: reportId,
+      targetLabel: report.address,
+    });
     return { approved: true };
   }
 
@@ -493,14 +511,14 @@ exports.reviewReport = onCall(async (request) => {
 // ── Pannello admin: dati privati degli utenti ──────────────────────────────
 // L'elenco (pagine da users/, più recenti prima) lo legge l'app; email,
 // verifica e ultimo accesso stanno in Firebase Auth e li vede solo il server.
+// Email e ultimo accesso arrivano solo al superadmin: gli admin sono
+// referenti esterni e non devono vedere dati personali.
 // Qui anche punti e numero di segnalazioni: il conteggio di Firestore nel
 // browser (count()) non funziona con dart2js.
-// { uids: string[] (max 50) } → { users: [{ uid, email, emailVerified,
-// lastSignInAt, admin, points, reports }] }
+// { uids: string[] (max 50) } → { users: [{ uid, email?, emailVerified,
+// lastSignInAt?, points, reports }] }
 exports.adminUserDetails = onCall(async (request) => {
-  if (request.auth?.token?.admin !== true) {
-    throw new HttpsError('permission-denied', 'Solo gli admin.');
-  }
+  const privateData = (await requireAdmin(request)) === 'superadmin';
   const uids = request.data?.uids;
   if (!Array.isArray(uids) || uids.length > 50 || !uids.every((u) => typeof u === 'string')) {
     throw new HttpsError('invalid-argument', 'uids: elenco di massimo 50 id.');
@@ -519,12 +537,13 @@ exports.adminUserDetails = onCall(async (request) => {
   return {
     users: res.users.map((u) => ({
       uid: u.uid,
-      email: u.email ?? null,
       emailVerified: u.emailVerified,
-      lastSignInAt: u.metadata.lastSignInTime
-        ? new Date(u.metadata.lastSignInTime).toISOString()
-        : null,
-      admin: u.customClaims?.admin === true,
+      ...(privateData && {
+        email: u.email ?? null,
+        lastSignInAt: u.metadata.lastSignInTime
+          ? new Date(u.metadata.lastSignInTime).toISOString()
+          : null,
+      }),
       ...stats.get(u.uid),
     })),
   };
@@ -546,6 +565,100 @@ exports.onReportApproved = onDocumentUpdated('reports/{reportId}', async (event)
     });
   }
   await notifyNearby(reportId, after);
+});
+
+// ── Ruoli e registro delle azioni degli admin ─────────────────────────────
+// adminLog/{id}: { action, actorUid, actorName, targetType ('report' |
+// 'user'), targetId, targetLabel, reason, at }. Lo scrive solo il server, lo
+// legge solo il superadmin (Amministrazione → Registro azioni). Chi ha agito
+// arriva dai campi firmati che le regole Firestore impongono: removedBy,
+// restoredBy, blockedBy, roleBy (approvazioni: reviewReport).
+async function logAdminAction({ action, actorUid, targetType, targetId, targetLabel, reason }) {
+  try {
+    await db.collection('adminLog').add({
+      action,
+      actorUid: actorUid ?? null,
+      actorName: await usernameOf(actorUid),
+      targetType,
+      targetId,
+      targetLabel: typeof targetLabel === 'string' ? targetLabel.slice(0, 120) : null,
+      reason: typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 300) : null,
+      at: FieldValue.serverTimestamp(),
+    });
+  } catch (e) {
+    // Il registro non deve mai far fallire l'azione.
+    logger.error('adminLog non scritto', { action, targetId, error: e.message });
+  }
+}
+
+// Rimozione (moderazione) o rifiuto (reviewReport) di una segnalazione.
+exports.logReportRemoved = onDocumentCreated('removedReports/{reportId}', (event) => {
+  const data = event.data.data();
+  return logAdminAction({
+    action: data.rejected === true ? 'reject' : 'remove',
+    actorUid: data.removedBy,
+    targetType: 'report',
+    targetId: event.params.reportId,
+    targetLabel: data.address,
+    reason: data.reason ?? data.removalReason,
+  });
+});
+
+// Segnalazione "sparita" rimessa sulla mappa da un admin.
+exports.logReportRestored = onDocumentUpdated('reports/{reportId}', (event) => {
+  const before = event.data.before.data();
+  const after = event.data.after.data();
+  if (before.status !== 'sparita' || after.status === 'sparita' || !after.restoredBy) return null;
+  return logAdminAction({
+    action: 'restore',
+    actorUid: after.restoredBy,
+    targetType: 'report',
+    targetId: event.params.reportId,
+    targetLabel: after.address,
+  });
+});
+
+// Blocco/sblocco e cambi di ruolo. Allinea anche la claim `admin` del token,
+// che usano le regole di Storage (foto in approvazione, rimozione foto): lì
+// una revoca arriva al rinnovo del token (al massimo un'ora).
+exports.onUserUpdated = onDocumentUpdated('users/{uid}', async (event) => {
+  const before = event.data.before.data();
+  const after = event.data.after.data();
+  const uid = event.params.uid;
+  const label = after.username ?? before.username;
+
+  if ((before.blocked === true) !== (after.blocked === true)) {
+    await logAdminAction({
+      action: after.blocked === true ? 'block' : 'unblock',
+      actorUid: after.blockedBy,
+      targetType: 'user',
+      targetId: uid,
+      targetLabel: label,
+    });
+  }
+
+  const wasAdmin = ADMIN_ROLES.includes(before.role);
+  const isAdmin = ADMIN_ROLES.includes(after.role);
+  if (before.role === after.role) return;
+  adminCache.at = 0;
+  try {
+    const user = await getAuth().getUser(uid);
+    const claims = { ...(user.customClaims ?? {}) };
+    if (isAdmin) claims.admin = true;
+    else delete claims.admin;
+    await getAuth().setCustomUserClaims(uid, claims);
+  } catch (e) {
+    logger.error('claim admin non aggiornata', { uid, error: e.message });
+  }
+  if (wasAdmin !== isAdmin && after.roleBy) {
+    await logAdminAction({
+      action: isAdmin ? 'grantAdmin' : 'revokeAdmin',
+      actorUid: after.roleBy,
+      targetType: 'user',
+      targetId: uid,
+      targetLabel: label,
+    });
+  }
 });
 
 // ── Pagina pubblica di un trashpot condiviso ───────────────────────────────

@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../models/report_filter.dart';
 import '../models/trashpot_report.dart';
 import '../services/cloud_functions_client.dart';
+import 'user_profile_repository.dart';
 
 /// Righe per pagina negli elenchi del pannello admin.
 const adminPageSize = 20;
@@ -41,7 +42,8 @@ class AdminPage<T> {
 }
 
 /// Utente nell'elenco admin: profilo pubblico più i dati di Firebase Auth
-/// (email, verifica, ultimo accesso) letti dalla Cloud Function.
+/// (verifica; email e ultimo accesso solo per il superadmin) letti dalla
+/// Cloud Function.
 class AdminUser {
   const AdminUser({
     required this.uid,
@@ -51,7 +53,7 @@ class AdminUser {
     this.createdAt,
     this.lastSignInAt,
     this.blocked = false,
-    this.admin = false,
+    this.role = UserRole.user,
     this.points = 0,
     this.reports = 0,
   });
@@ -63,7 +65,9 @@ class AdminUser {
   final DateTime? createdAt;
   final DateTime? lastSignInAt;
   final bool blocked;
-  final bool admin;
+  final UserRole role;
+
+  bool get admin => role.isAdmin;
   final int points;
   final int reports;
 }
@@ -77,6 +81,53 @@ abstract class AdminRepository {
 
   /// Utenti dal più recente iscritto, [adminPageSize] alla volta.
   Future<AdminPage<AdminUser>> fetchUsers({Object? cursor});
+
+  /// Registro delle azioni degli admin, dalla più recente (solo superadmin).
+  Future<AdminPage<AdminLogEntry>> fetchLog({Object? cursor});
+}
+
+/// Azioni registrate in `adminLog` (le scrive la Cloud Function).
+enum AdminAction {
+  approve,
+  reject,
+  remove,
+  restore,
+  block,
+  unblock,
+  grantAdmin,
+  revokeAdmin,
+  unknown;
+
+  static AdminAction fromValue(Object? raw) =>
+      values.firstWhere((a) => a.name == raw, orElse: () => unknown);
+}
+
+class AdminLogEntry {
+  const AdminLogEntry({
+    required this.id,
+    required this.action,
+    required this.targetType,
+    required this.targetId,
+    this.actorUid,
+    this.actorName,
+    this.targetLabel,
+    this.reason,
+    this.at,
+  });
+
+  final String id;
+  final AdminAction action;
+  final String? actorUid;
+  final String? actorName;
+
+  /// 'report' o 'user'.
+  final String targetType;
+  final String targetId;
+  final String? targetLabel;
+  final String? reason;
+  final DateTime? at;
+
+  bool get isReport => targetType == 'report';
 }
 
 class FirestoreAdminRepository implements AdminRepository {
@@ -163,7 +214,7 @@ class FirestoreAdminRepository implements AdminRepository {
           email: auth?['email'] as String?,
           emailVerified: auth?['emailVerified'] == true,
           lastSignInAt: _parseDate(auth?['lastSignInAt']),
-          admin: auth?['admin'] == true,
+          role: UserRole.fromValue(data['role']),
           createdAt: created is Timestamp ? created.toDate() : null,
           blocked: data['blocked'] == true,
           points: (auth?['points'] as num?)?.toInt() ?? 0,
@@ -187,6 +238,34 @@ class FirestoreAdminRepository implements AdminRepository {
       for (final u in list.whereType<Map>())
         u['uid'] as String: Map<String, dynamic>.from(u),
     };
+  }
+
+  @override
+  Future<AdminPage<AdminLogEntry>> fetchLog({Object? cursor}) async {
+    Query<Map<String, dynamic>> query = _firestore
+        .collection('adminLog')
+        .orderBy('at', descending: true)
+        .limit(adminPageSize);
+    if (cursor is DocumentSnapshot) query = query.startAfterDocument(cursor);
+    final snap = await query.get();
+    final items = [
+      for (final doc in snap.docs)
+        AdminLogEntry(
+          id: doc.id,
+          action: AdminAction.fromValue(doc.data()['action']),
+          actorUid: doc.data()['actorUid'] as String?,
+          actorName: doc.data()['actorName'] as String?,
+          targetType: doc.data()['targetType'] as String? ?? 'report',
+          targetId: doc.data()['targetId'] as String? ?? '',
+          targetLabel: doc.data()['targetLabel'] as String?,
+          reason: doc.data()['reason'] as String?,
+          at: (doc.data()['at'] as Timestamp?)?.toDate(),
+        ),
+    ];
+    return AdminPage(
+      items: items,
+      cursor: snap.docs.length == adminPageSize ? snap.docs.last : null,
+    );
   }
 
   // La Cloud Function manda le date in formato ISO.

@@ -22,7 +22,7 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
 `firebase deploy --only hosting` rilanciare `node tool/build_web.js`.
 
 ## Comandi
-- `flutter analyze` · `flutter test` (54 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
+- `flutter analyze` · `flutter test` (56 test, devono passare) · web: `node tool/build_web.js` (→ `build/site`)
 - `dart format <file>` solo sui file toccati, mai su intere cartelle
   (`lib/`, `test/`): riformatta file non toccati.
 - Icone: `dart run flutter_launcher_icons` · Splash:
@@ -30,11 +30,16 @@ Hosting già online (app web su `trashpotting.com/` + pagine legali da `hosting/
   `assets/splash`, SVG originale `assets/icon/launcher_icon.svg`)
 - Functions: `functions/index.js`: notifiche (onReportCreated,
   onReportCleaned, eventReminders), punti (pointsOn*, con `pointsLedger`),
-  approvazione (reviewReport, onReportApproved), adminUserDetails, pagina
+  approvazione (reviewReport, onReportApproved), adminUserDetails, ruoli e
+  registro azioni (onUserUpdated, logReportRemoved, logReportRestored), pagina
   pubblica dei trashpot (sharePage, `/t/<id>`) e mail di verifica/reset
   (sendVerificationEmail, sendPasswordResetEmail via Resend, segreto
   `RESEND_API_KEY`; i modelli mail della console Firebase sono bloccati).
   I punti li assegna solo il server: l'app non scrive mai `points`.
+- Ruoli: `users/{uid}.role` = `admin` | `superadmin` (solo superadmin nomina e
+  revoca gli admin; il superadmin si imposta dalla console Firebase).
+  Registro delle azioni admin in `adminLog` (solo server, lo legge il
+  superadmin). Vedi FUNZIONALITA §14.2.
 - Approvazione: ogni nuova segnalazione nasce `approval: 'pending'` con la
   foto in `pending_photos/` (privata, solo `photoPath`, nessun link); la
   approva/rifiuta solo l'admin (Profilo → Amministrazione). Punto e avvisi

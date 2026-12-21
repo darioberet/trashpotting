@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../repositories/admin_repository.dart';
 import '../repositories/moderation_repository.dart';
+import '../repositories/user_profile_repository.dart';
 import '../state/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -12,18 +13,22 @@ import '../widgets/paged_list.dart';
 import '../widgets/tab_header.dart';
 import '../widgets/user_avatar.dart';
 
-/// Admin: utenti dal più recente iscritto, 20 alla volta, con email, punti,
-/// segnalazioni e blocco/sblocco.
+/// Admin: utenti dal più recente iscritto, 20 alla volta, con punti,
+/// segnalazioni e blocco/sblocco. Il superadmin vede anche email e ultimo
+/// accesso e può nominare o revocare gli admin.
 class AdminUtentiScreen extends StatelessWidget {
   AdminUtentiScreen({
     super.key,
     AdminRepository? repository,
     ModerationRepository? moderationRepository,
+    UserProfileRepository? profileRepository,
   }) : _repository = repository ?? FirestoreAdminRepository(),
-       _moderation = moderationRepository ?? ModerationRepository();
+       _moderation = moderationRepository ?? ModerationRepository(),
+       _profiles = profileRepository ?? UserProfileRepository();
 
   final AdminRepository _repository;
   final ModerationRepository _moderation;
+  final UserProfileRepository _profiles;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +49,11 @@ class AdminUtentiScreen extends StatelessWidget {
                   emptyIcon: AppIcons.users,
                   emptyTitle: context.l10n.adminNoUsers,
                   emptyMessage: context.l10n.adminNoUsersMessage,
-                  itemBuilder: (context, user) =>
-                      _UserCard(user: user, moderation: _moderation),
+                  itemBuilder: (context, user) => _UserCard(
+                    user: user,
+                    moderation: _moderation,
+                    profiles: _profiles,
+                  ),
                 ),
               ),
             ],
@@ -57,18 +65,25 @@ class AdminUtentiScreen extends StatelessWidget {
 }
 
 class _UserCard extends StatefulWidget {
-  const _UserCard({required this.user, required this.moderation});
+  const _UserCard({
+    required this.user,
+    required this.moderation,
+    required this.profiles,
+  });
 
   final AdminUser user;
   final ModerationRepository moderation;
+  final UserProfileRepository profiles;
 
   @override
   State<_UserCard> createState() => _UserCardState();
 }
 
 class _UserCardState extends State<_UserCard> {
-  // Aggiornato qui dopo blocco/sblocco: l'elenco non si ricarica.
+  // Aggiornati qui dopo blocco/sblocco e cambi di ruolo: l'elenco non si
+  // ricarica.
   late bool _blocked = widget.user.blocked;
+  late UserRole _role = widget.user.role;
 
   static String _date(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/'
@@ -99,10 +114,63 @@ class _UserCardState extends State<_UserCard> {
     }
   }
 
+  Future<void> _toggleAdmin() async {
+    final u = widget.user;
+    final l10n = context.l10n;
+    final superUid = AppSessionScope.of(context).currentUserId;
+    if (superUid == null) return;
+    final grant = !_role.isAdmin;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          grant
+              ? l10n.adminMakeAdminTitle(u.username)
+              : l10n.adminRevokeAdminTitle(u.username),
+        ),
+        content: Text(
+          grant ? l10n.adminMakeAdminMessage : l10n.adminRevokeAdminMessage,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(ctx.l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(grant ? l10n.adminMakeAdmin : l10n.adminRevokeAdmin),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final done = await runModerationAction(
+      context,
+      () => widget.profiles.setAdmin(
+        uid: u.uid,
+        admin: grant,
+        superadminUid: superUid,
+      ),
+      success: grant
+          ? l10n.adminRoleGranted(u.username)
+          : l10n.adminRoleRevoked(u.username),
+    );
+    if (done && mounted) {
+      setState(() => _role = grant ? UserRole.admin : UserRole.user);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final u = widget.user;
     final l10n = context.l10n;
+    final session = AppSessionScope.of(context);
+    final isSelf = u.uid == session.currentUserId;
+    // Il superadmin gestisce i ruoli (non il proprio né di altri superadmin).
+    final canChangeRole =
+        session.isSuperadmin && !isSelf && _role != UserRole.superadmin;
+    // Gli admin si bloccano solo dopo aver revocato il ruolo.
+    final canBlock = !isSelf && !_role.isAdmin;
     final lines = [
       if (u.createdAt != null) l10n.adminUserJoined(_date(u.createdAt!)),
       if (u.lastSignInAt != null)
@@ -170,9 +238,11 @@ class _UserCardState extends State<_UserCard> {
                       bg: AppColors.greenLight,
                       fg: AppColors.greenDark,
                     ),
-                    if (u.admin)
+                    if (_role.isAdmin)
                       _Tag(
-                        text: l10n.profileAdminBadge,
+                        text: _role == UserRole.superadmin
+                            ? l10n.adminSuperadminTag
+                            : l10n.profileAdminBadge,
                         bg: AppColors.purpleLight,
                         fg: AppColors.purpleDark,
                       ),
@@ -193,7 +263,19 @@ class _UserCardState extends State<_UserCard> {
               ],
             ),
           ),
-          if (!u.admin)
+          if (canChangeRole)
+            IconButton(
+              tooltip: _role.isAdmin
+                  ? l10n.adminRevokeAdmin
+                  : l10n.adminMakeAdmin,
+              onPressed: _toggleAdmin,
+              icon: Icon(
+                _role.isAdmin ? AppIcons.adminRevoke : AppIcons.adminGrant,
+                size: 20,
+                color: AppColors.purpleDark,
+              ),
+            ),
+          if (canBlock)
             IconButton(
               tooltip: _blocked ? l10n.adminUnblock : l10n.adminBlock,
               onPressed: _toggleBlock,

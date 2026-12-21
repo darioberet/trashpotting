@@ -387,5 +387,67 @@
         "type": "String"
       }
     }
+  },
+  "profileSuperadminBadge": "Superadmin",
+  "adminUsersSubtitleAdmin": "Punti, segnalazioni, blocco",
+  "adminUsersSubtitleSuper": "Email, punti, segnalazioni, blocco, ruoli",
+  "adminMakeAdmin": "Rendi admin",
+  "adminRevokeAdmin": "Revoca admin",
+  "adminMakeAdminTitle": "Rendere admin {name}?",
+  "@adminMakeAdminTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminMakeAdminMessage": "Potrà approvare e rifiutare le segnalazioni, eliminare e ripristinare trashpot e bloccare gli utenti. Non vedrà le email degli utenti e non potrà gestire gli altri admin.",
+  "adminRevokeAdminTitle": "Revocare il ruolo di admin a {name}?",
+  "@adminRevokeAdminTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRevokeAdminMessage": "Perderà subito i poteri di admin. Le azioni già fatte restano nel registro.",
+  "adminRoleGranted": "{name} ora è admin.",
+  "@adminRoleGranted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRoleRevoked": "{name} non è più admin.",
+  "@adminRoleRevoked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSuperadminTag": "Superadmin",
+  "adminLog": "Registro azioni",
+  "adminLogSubtitle": "Cosa hanno fatto gli admin",
+  "adminLogEmpty": "Nessuna azione",
+  "adminLogEmptyMessage": "Qui compariranno approvazioni, rimozioni, blocchi e nomine degli admin.",
+  "adminLogSomeone": "Un admin",
+  "adminLogApprove": "ha approvato",
+  "adminLogReject": "ha rifiutato",
+  "adminLogRemove": "ha eliminato",
+  "adminLogRestore": "ha ripristinato",
+  "adminLogBlock": "ha bloccato",
+  "adminLogUnblock": "ha sbloccato",
+  "adminLogGrantAdmin": "ha nominato admin",
+  "adminLogRevokeAdmin": "ha revocato il ruolo di admin a",
+  "adminLogUnknown": "ha fatto un'azione su",
+  "adminLogReason": "Motivo: {reason}",
+  "@adminLogReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

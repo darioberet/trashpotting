@@ -213,7 +213,9 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
                                   if (session.isAdmin)
                                     _ProfileBadge(
                                       icon: AppIcons.admin,
-                                      label: l10n.profileAdminBadge,
+                                      label: session.isSuperadmin
+                                          ? l10n.profileSuperadminBadge
+                                          : l10n.profileAdminBadge,
                                       bg: AppColors.purple,
                                       fg: Colors.white,
                                     ),

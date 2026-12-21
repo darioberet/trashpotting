@@ -232,10 +232,15 @@ class ModerationRepository {
 
   /// Rimette sulla mappa una segnalazione "sparita" per errore. I voti già
   /// espressi restano: chi aveva votato non può votare di nuovo.
-  Future<void> restoreReport(TrashpotReport report) {
+  /// [adminUid] firma l'azione per il registro (obbligatorio per le regole).
+  Future<void> restoreReport(
+    TrashpotReport report, {
+    required String adminUid,
+  }) {
     return _firestore.collection('reports').doc(report.id).update({
       'status': report.confirmations > 0 ? 'aperta' : 'segnalata',
       'goneVotes': 0,
+      'restoredBy': adminUid,
     });
   }
 
@@ -247,7 +252,8 @@ class ModerationRepository {
     return _firestore.collection('users').doc(uid).update({
       'blocked': blocked,
       'blockedAt': blocked ? FieldValue.serverTimestamp() : null,
-      'blockedBy': blocked ? adminUid : null,
+      // Anche sbloccando: le regole lo esigono, serve al registro azioni.
+      'blockedBy': adminUid,
     });
   }
 

@@ -4,6 +4,7 @@ import 'package:trashpotting_v3/models/trashpot_report.dart';
 import 'package:trashpotting_v3/repositories/admin_repository.dart';
 import 'package:trashpotting_v3/repositories/moderation_repository.dart';
 import 'package:trashpotting_v3/repositories/user_profile_repository.dart';
+import 'package:trashpotting_v3/screens/admin_registro_screen.dart';
 import 'package:trashpotting_v3/screens/admin_trashpot_screen.dart';
 import 'package:trashpotting_v3/screens/admin_utenti_screen.dart';
 import 'package:trashpotting_v3/state/app_session.dart';
@@ -40,6 +41,31 @@ class _FakeAdminRepository implements AdminRepository {
           points: 7,
           reports: 3,
           blocked: true,
+        ),
+      ],
+      cursor: null,
+    );
+  }
+
+  @override
+  Future<AdminPage<AdminLogEntry>> fetchLog({Object? cursor}) async {
+    return const AdminPage(
+      items: [
+        AdminLogEntry(
+          id: 'l1',
+          action: AdminAction.approve,
+          actorName: 'Marco',
+          targetType: 'report',
+          targetId: 'r1',
+          targetLabel: 'Via Roma 1',
+        ),
+        AdminLogEntry(
+          id: 'l2',
+          action: AdminAction.reject,
+          targetType: 'report',
+          targetId: 'r2',
+          targetLabel: 'Via Verdi 2',
+          reason: 'Foto con una targa',
         ),
       ],
       cursor: null,
@@ -120,5 +146,30 @@ void main() {
     expect(find.text('3 segnalazioni'), findsOneWidget);
     expect(find.text('Bloccato'), findsOneWidget);
     expect(find.byTooltip('Sblocca'), findsOneWidget);
+    // Solo il superadmin nomina gli admin.
+    expect(find.byTooltip('Rendi admin'), findsNothing);
+  });
+
+  testWidgets('registro: chi ha fatto cosa, con il motivo', (tester) async {
+    await tester.pumpWidget(
+      _host(AdminRegistroScreen(repository: _FakeAdminRepository())),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Marco ha approvato Via Roma 1'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Un admin ha rifiutato Via Verdi 2'),
+      findsOneWidget,
+    );
+    expect(find.text('Motivo: Foto con una targa'), findsOneWidget);
+  });
+
+  test('registro: azione sconosciuta non rompe l\'elenco', () {
+    expect(AdminAction.fromValue('grantAdmin'), AdminAction.grantAdmin);
+    expect(AdminAction.fromValue('boh'), AdminAction.unknown);
+    expect(UserRole.fromValue('superadmin').isAdmin, isTrue);
+    expect(UserRole.fromValue(null), UserRole.user);
   });
 }

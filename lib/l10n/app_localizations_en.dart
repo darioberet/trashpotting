@@ -2175,4 +2175,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileButtonBusy(String label) {
     return '$label, in progress';
   }
+
+  @override
+  String get profileSuperadminBadge => 'Superadmin';
+
+  @override
+  String get adminUsersSubtitleAdmin => 'Points, reports, blocking';
+
+  @override
+  String get adminUsersSubtitleSuper =>
+      'Email, points, reports, blocking, roles';
+
+  @override
+  String get adminMakeAdmin => 'Make admin';
+
+  @override
+  String get adminRevokeAdmin => 'Revoke admin';
+
+  @override
+  String adminMakeAdminTitle(String name) {
+    return 'Make $name an admin?';
+  }
+
+  @override
+  String get adminMakeAdminMessage =>
+      'They\'ll be able to approve and reject reports, delete and restore trashpots and block users. They won\'t see users\' emails and can\'t manage other admins.';
+
+  @override
+  String adminRevokeAdminTitle(String name) {
+    return 'Revoke $name\'s admin role?';
+  }
+
+  @override
+  String get adminRevokeAdminMessage =>
+      'They\'ll lose admin powers right away. Actions already taken stay in the log.';
+
+  @override
+  String adminRoleGranted(String name) {
+    return '$name is now an admin.';
+  }
+
+  @override
+  String adminRoleRevoked(String name) {
+    return '$name is no longer an admin.';
+  }
+
+  @override
+  String get adminSuperadminTag => 'Superadmin';
+
+  @override
+  String get adminLog => 'Action log';
+
+  @override
+  String get adminLogSubtitle => 'What the admins did';
+
+  @override
+  String get adminLogEmpty => 'No actions yet';
+
+  @override
+  String get adminLogEmptyMessage =>
+      'Admin approvals, removals, blocks and appointments will show up here.';
+
+  @override
+  String get adminLogSomeone => 'An admin';
+
+  @override
+  String get adminLogApprove => 'approved';
+
+  @override
+  String get adminLogReject => 'rejected';
+
+  @override
+  String get adminLogRemove => 'deleted';
+
+  @override
+  String get adminLogRestore => 'restored';
+
+  @override
+  String get adminLogBlock => 'blocked';
+
+  @override
+  String get adminLogUnblock => 'unblocked';
+
+  @override
+  String get adminLogGrantAdmin => 'made admin';
+
+  @override
+  String get adminLogRevokeAdmin => 'revoked admin role from';
+
+  @override
+  String get adminLogUnknown => 'acted on';
+
+  @override
+  String adminLogReason(String reason) {
+    return 'Reason: $reason';
+  }
 }

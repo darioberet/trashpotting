@@ -17,6 +17,7 @@ import 'screens/main_shell.dart';
 import 'screens/mie_segnalazioni_screen.dart';
 import 'screens/segnala_screen.dart';
 import 'screens/admin_trashpot_screen.dart';
+import 'screens/admin_registro_screen.dart';
 import 'screens/admin_utenti_screen.dart';
 import 'screens/amministrazione_screen.dart';
 import 'screens/approvazioni_screen.dart';
@@ -231,6 +232,12 @@ class _TrashpottingAppState extends State<TrashpottingApp> {
           redirect: (context, state) =>
               _session.isAdmin ? null : AppRoutes.profilo,
           builder: (context, state) => AdminUtentiScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.adminRegistro,
+          redirect: (context, state) =>
+              _session.isSuperadmin ? null : AppRoutes.profilo,
+          builder: (context, state) => AdminRegistroScreen(),
         ),
         GoRoute(
           path: AppRoutes.moderazione,

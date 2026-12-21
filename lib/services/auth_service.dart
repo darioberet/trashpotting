@@ -104,15 +104,6 @@ class AuthService {
     if (user.emailVerified) await user.getIdToken(true);
   }
 
-  /// Custom claim `admin` (impostata con tool/set_admin.js). Rinnova il
-  /// token per vedere subito una claim appena aggiunta o rimossa.
-  Future<bool> currentUserIsAdmin({bool forceRefresh = false}) async {
-    final user = _auth.currentUser;
-    if (user == null) return false;
-    final result = await user.getIdTokenResult(forceRefresh);
-    return result.claims?['admin'] == true;
-  }
-
   bool get currentUserEmailVerified =>
       _auth.currentUser?.emailVerified ?? false;
 
