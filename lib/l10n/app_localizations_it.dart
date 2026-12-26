@@ -1452,6 +1452,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mapGateSignOut => 'Esci dall\'account';
 
   @override
+  String get mapSubmittedBadge => 'In attesa di approvazione';
+
+  @override
+  String get mapSubmittedTitle => 'Segnalazione inviata!';
+
+  @override
+  String get mapSubmittedBody =>
+      'La controlliamo al più presto. Quando viene approvata compare sulla mappa per tutti e chi abita vicino riceve un avviso. Nel frattempo la vedi solo tu, con la clessidra.';
+
+  @override
+  String get mapSubmittedNoteLead => 'Grazie!';
+
+  @override
+  String mapSubmittedNoteText(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points punti',
+      one: '1 punto',
+    );
+    return 'All\'approvazione ricevi $_temp0 in classifica.';
+  }
+
+  @override
+  String get mapBackToMap => 'Torna alla mappa';
+
+  @override
+  String get mapReportAnother => 'Segnala un altro trashpot';
+
+  @override
   String get profileLogoutDone => 'Logout effettuato.';
 
   @override

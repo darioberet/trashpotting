@@ -4,18 +4,27 @@
   "mapNavProfile": "Profilo",
   "mapNavReport": "Segnala",
   "mapNavReportSemantics": "Segnala un trashpot, più 1 punto",
-
   "mapHeaderBadge": "{label}, ci sono novità",
-  "@mapHeaderBadge": {"placeholders": {"label": {"type": "String"}}},
+  "@mapHeaderBadge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "mapHeaderNotifications": "Notifiche",
   "mapHeaderPoints": "I tuoi punti: {points}",
-  "@mapHeaderPoints": {"placeholders": {"points": {"type": "int"}}},
-
+  "@mapHeaderPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "mapGroupToClean": "Da pulire",
   "mapGroupInProgress": "In corso",
   "mapGroupEvent": "Evento",
   "mapGroupCleaned": "Pulite",
-
   "mapStatusOpen": "Aperta",
   "mapStatusWorking": "In lavorazione",
   "mapStatusClean": "Pulita",
@@ -24,55 +33,101 @@
   "mapStatusCleaning": "Pulizia in corso",
   "mapStatusCleanedUp": "Ripulita",
   "mapStatusGone": "Sparita",
-
   "mapSizeSmall": "Un sacchetto",
   "mapSizeSmallPeople": "1 persona",
   "mapSizeMedium": "Qualche sacco",
   "mapSizeMediumPeople": "2–3 persone",
   "mapSizeLarge": "Molti sacchi",
   "mapSizeLargePeople": "+3 persone",
-
   "mapPlaceBeach": "Spiaggia",
   "mapPlacePark": "Parco",
   "mapPlaceRoadside": "Bordo strada",
   "mapPlaceParking": "Parcheggio",
   "mapPlaceRiver": "Lungo fiume",
-
   "mapWasteAbandoned": "Rifiuti abbandonati",
   "mapWasteDump": "Discarica abusiva",
   "mapWasteHazardous": "Rifiuti pericolosi",
   "mapWasteGeneric": "Rifiuti",
   "mapAddressFallback": "Posizione rilevata dal dispositivo",
-
   "mapCardPending": "In approvazione",
   "mapCardToClean": "Da pulire",
   "mapCardTaken": "Presa in carico",
   "mapCardCleaning": "Pulizia in corso",
   "mapCardEvent": "Evento",
   "mapCardEventOn": "Evento {day}",
-  "@mapCardEventOn": {"placeholders": {"day": {"type": "String"}}},
+  "@mapCardEventOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "mapCardCleaned": "Pulita",
   "mapCardGone": "Sparita",
   "mapCardDistance": "a {distance}",
-  "@mapCardDistance": {"placeholders": {"distance": {"type": "String"}}},
-
+  "@mapCardDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "mapGpsUnavailableError": "GPS non disponibile: {error}",
-  "@mapGpsUnavailableError": {"placeholders": {"error": {"type": "String"}}},
+  "@mapGpsUnavailableError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "mapNoMapsTitle": "Google Maps è disponibile su Android, iOS e web.",
   "mapNoMapsMessage": "Esegui l'app su emulatore/dispositivo o Chrome per vedere la mappa.",
   "mapReportsUnavailable": "Segnalazioni non disponibili",
   "mapCheckConnection": "Controlla la connessione e riprova.",
   "mapReportCount": "{count, plural, =1{1 segnalazione} other{{count} segnalazioni}}",
-  "@mapReportCount": {"placeholders": {"count": {"type": "int"}}},
+  "@mapReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapSubtitleRecent": "{countLabel} recenti · posizione non disponibile",
-  "@mapSubtitleRecent": {"placeholders": {"countLabel": {"type": "String"}}},
+  "@mapSubtitleRecent": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      }
+    }
+  },
   "mapSubtitleWithin": "{countLabel} entro {km} km",
-  "@mapSubtitleWithin": {"placeholders": {"countLabel": {"type": "String"}, "km": {"type": "int"}}},
+  "@mapSubtitleWithin": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "mapEmptyFiltered": "Nessuna segnalazione con questi filtri.",
   "mapEmptyRadius": "Nessuna segnalazione entro {km} km.\nProva ad allargare il raggio.",
-  "@mapEmptyRadius": {"placeholders": {"km": {"type": "int"}}},
+  "@mapEmptyRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "mapEmptyRadiusFiltered": "Nessuna segnalazione entro {km} km con questi filtri.\nProva ad allargare il raggio o a scegliere altri stati.",
-  "@mapEmptyRadiusFiltered": {"placeholders": {"km": {"type": "int"}}},
+  "@mapEmptyRadiusFiltered": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "mapSatelliteView": "Vista satellite",
   "mapMapView": "Vista mappa",
   "mapCenterOnMe": "Centra sulla mia posizione",
@@ -82,27 +137,77 @@
   "mapSeeAll": "Vedi tutte",
   "mapEmptyTitle": "Niente da queste parti",
   "mapNudgeTitle": "{count, plural, =1{1 punto da pulire qui vicino.} other{{count} punti da pulire qui vicino.}}",
-  "@mapNudgeTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@mapNudgeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapNudgeSemantics": "Ogni pulizia vale {points} punti, in tutto {total}.",
-  "@mapNudgeSemantics": {"placeholders": {"points": {"type": "int"}, "total": {"type": "int"}}},
+  "@mapNudgeSemantics": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mapNudgeWorth": "Ogni pulizia vale {points} punti.",
-  "@mapNudgeWorth": {"placeholders": {"points": {"type": "int"}}},
+  "@mapNudgeWorth": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "mapFilterAllStatuses": "Tutti gli stati",
   "mapFilterStatusCount": "{count} stati",
-  "@mapFilterStatusCount": {"placeholders": {"count": {"type": "int"}}},
+  "@mapFilterStatusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapRadiusTooltip": "Raggio di ricerca",
   "mapRadiusWithin": "Entro {km} km",
-  "@mapRadiusWithin": {"placeholders": {"km": {"type": "int"}}},
+  "@mapRadiusWithin": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "mapRadiusKm": "{km} km",
-  "@mapRadiusKm": {"placeholders": {"km": {"type": "int"}}},
+  "@mapRadiusKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "mapRadius": "Raggio",
   "mapFilterShowAll": "Mostra tutti",
   "mapFilterSemantics": "Filtra per stato: {label}",
-  "@mapFilterSemantics": {"placeholders": {"label": {"type": "String"}}},
-
+  "@mapFilterSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "mapReportTitle": "Segnala",
   "mapReadyCount": "{ready} di 3 pronti",
-  "@mapReadyCount": {"placeholders": {"ready": {"type": "int"}}},
+  "@mapReadyCount": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      }
+    }
+  },
   "mapStepPhoto": "Foto",
   "mapStepPosition": "Posizione",
   "mapStepSize": "Quantità",
@@ -117,12 +222,30 @@
   "mapExtrasTitle": "Info aggiuntive",
   "mapExtrasEmpty": "Tipo, luogo, parcheggio, descrizione",
   "mapExtrasFilled": "{count, plural, =1{1 compilata su 4} other{{count} compilate su 4}}",
-  "@mapExtrasFilled": {"placeholders": {"count": {"type": "int"}}},
+  "@mapExtrasFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapDuplicateTitle": "Forse è già stato segnalato",
   "mapDuplicateBody": "A {meters} m da qui c'è già una segnalazione ancora da pulire:",
-  "@mapDuplicateBody": {"placeholders": {"meters": {"type": "int"}}},
+  "@mapDuplicateBody": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "mapDuplicateOthers": "(e altre {count} vicine)",
-  "@mapDuplicateOthers": {"placeholders": {"count": {"type": "int"}}},
+  "@mapDuplicateOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapDuplicateHint": "Se è lo stesso rifiuto, aprila invece di crearne una nuova.",
   "mapDuplicateSendAnyway": "È un altro, invia",
   "mapDuplicateOpen": "Apri quella",
@@ -140,21 +263,44 @@
   "mapGpsWait": "Attendi qualche secondo",
   "mapGpsTapToRetry": "Tocca il mirino per riprovare",
   "mapGpsAccuracy": "GPS, precisione {meters} m",
-  "@mapGpsAccuracy": {"placeholders": {"meters": {"type": "int"}}},
+  "@mapGpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "mapGpsRefresh": "Aggiorna posizione",
   "mapNearbyAlready": "C'è già una segnalazione a {meters} m.",
-  "@mapNearbyAlready": {"placeholders": {"meters": {"type": "int"}}},
+  "@mapNearbyAlready": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "mapNearbyPending": "È in attesa di approvazione: se sono gli stessi rifiuti, non serve inviarne un'altra.",
   "mapNearbyConfirm": "Se sono gli stessi rifiuti, confermala: vale comunque {points} punto.",
-  "@mapNearbyConfirm": {"placeholders": {"points": {"type": "int"}}},
+  "@mapNearbyConfirm": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "mapViewReport": "Vedi segnalazione",
   "mapSending": "Invio in corso…",
   "mapSendReport": "Invia segnalazione",
   "mapPointsBadge": "+{points} pt",
-  "@mapPointsBadge": {"placeholders": {"points": {"type": "int"}}},
+  "@mapPointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "mapTakePhoto": "Scatta foto",
   "mapChooseFromGallery": "Scegli dalla galleria",
-
   "mapSubmitted": "Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.",
   "mapSubmitFailed": "Invio segnalazione non riuscito.",
   "mapBackendUnavailable": "Backend non disponibile: verifica Firebase e riprova.",
@@ -164,7 +310,6 @@
   "mapErrorInvalidPhoto": "Foto non valida o danneggiata. Scegline un'altra.",
   "mapErrorLocationServicesOff": "Servizi di localizzazione disattivati sul dispositivo.",
   "mapErrorLocationDenied": "Permesso posizione negato.",
-
   "mapGateOffBadge": "Posizione disattivata",
   "mapGateOffTitle": "Attiva la posizione",
   "mapGateOffMessage": "Ci serve per mostrarti i rifiuti vicino a te e per registrare dove si trovano quelli che segnali.",
@@ -177,5 +322,19 @@
   "mapGateForeverTitle": "Riattiva il permesso",
   "mapGateForeverMessage": "Nelle impostazioni dell'app vai su Autorizzazioni → Posizione e scegli \"Consenti solo mentre usi l'app\".",
   "mapGatePrivacyNote": "La usiamo solo mentre usi l'app. Gli altri non vedono mai dove sei.",
-  "mapGateSignOut": "Esci dall'account"
+  "mapGateSignOut": "Esci dall'account",
+  "mapSubmittedBadge": "In attesa di approvazione",
+  "mapSubmittedTitle": "Segnalazione inviata!",
+  "mapSubmittedBody": "La controlliamo al più presto. Quando viene approvata compare sulla mappa per tutti e chi abita vicino riceve un avviso. Nel frattempo la vedi solo tu, con la clessidra.",
+  "mapSubmittedNoteLead": "Grazie!",
+  "mapSubmittedNoteText": "All'approvazione ricevi {points, plural, =1{1 punto} other{{points} punti}} in classifica.",
+  "mapBackToMap": "Torna alla mappa",
+  "mapReportAnother": "Segnala un altro trashpot",
+  "@mapSubmittedNoteText": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  }
 }

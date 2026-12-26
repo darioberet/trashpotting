@@ -2522,6 +2522,48 @@ abstract class AppLocalizations {
   /// **'Esci dall\'account'**
   String get mapGateSignOut;
 
+  /// No description provided for @mapSubmittedBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'In attesa di approvazione'**
+  String get mapSubmittedBadge;
+
+  /// No description provided for @mapSubmittedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnalazione inviata!'**
+  String get mapSubmittedTitle;
+
+  /// No description provided for @mapSubmittedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'La controlliamo al più presto. Quando viene approvata compare sulla mappa per tutti e chi abita vicino riceve un avviso. Nel frattempo la vedi solo tu, con la clessidra.'**
+  String get mapSubmittedBody;
+
+  /// No description provided for @mapSubmittedNoteLead.
+  ///
+  /// In it, this message translates to:
+  /// **'Grazie!'**
+  String get mapSubmittedNoteLead;
+
+  /// No description provided for @mapSubmittedNoteText.
+  ///
+  /// In it, this message translates to:
+  /// **'All\'approvazione ricevi {points, plural, =1{1 punto} other{{points} punti}} in classifica.'**
+  String mapSubmittedNoteText(int points);
+
+  /// No description provided for @mapBackToMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla mappa'**
+  String get mapBackToMap;
+
+  /// No description provided for @mapReportAnother.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnala un altro trashpot'**
+  String get mapReportAnother;
+
   /// No description provided for @profileLogoutDone.
   ///
   /// In it, this message translates to:

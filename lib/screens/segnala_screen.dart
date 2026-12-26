@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart' as geo;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +21,7 @@ import '../services/image_processing_service.dart';
 import '../state/app_session.dart';
 import '../state/segnala_view_model.dart';
 import '../theme/app_colors.dart';
+import '../widgets/illustration.dart';
 import '../widgets/local_photo.dart';
 import '../widgets/app_button.dart';
 import '../widgets/image_source_bottom_sheet.dart';
@@ -29,9 +31,17 @@ import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 
 /// Segnala a tutto schermo, aperta dal pulsante giallo della Mappa (e dagli
-/// inviti "Fai la prima segnalazione"). Dopo l'invio torna indietro.
-class SegnalaPage extends StatelessWidget {
+/// inviti "Fai la prima segnalazione"). Dopo l'invio mostra il riepilogo
+/// ([SegnalaInviata]): la segnalazione è in attesa di approvazione.
+class SegnalaPage extends StatefulWidget {
   const SegnalaPage({super.key});
+
+  @override
+  State<SegnalaPage> createState() => _SegnalaPageState();
+}
+
+class _SegnalaPageState extends State<SegnalaPage> {
+  bool _submitted = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +50,66 @@ class SegnalaPage extends StatelessWidget {
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-        body: SegnalaScreen(
-          onSubmitted: () {
-            if (context.canPop()) context.pop();
-          },
+        body: _submitted
+            ? SegnalaInviata(
+                onAnother: () => setState(() => _submitted = false),
+              )
+            : SegnalaScreen(
+                onSubmitted: () => setState(() => _submitted = true),
+              ),
+      ),
+    );
+  }
+}
+
+/// Riepilogo dopo l'invio: la segnalazione aspetta l'approvazione, poi
+/// compare sulla mappa e arriva il punto.
+class SegnalaInviata extends StatelessWidget {
+  const SegnalaInviata({super.key, required this.onAnother});
+
+  /// "Segnala un altro trashpot": torna al modulo vuoto.
+  final VoidCallback onAnother;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: IllustratedMessage(
+          illustration: SvgPicture.asset('assets/onboarding/segnala.svg'),
+          badge: (
+            icon: AppIcons.pending,
+            label: l10n.mapSubmittedBadge,
+            bg: AppColors.yellowLight,
+            fg: AppColors.yellowText,
+          ),
+          title: l10n.mapSubmittedTitle,
+          message: l10n.mapSubmittedBody,
+          note: IllustratedNote(
+            icon: AppIcons.starFilled,
+            boldLead: l10n.mapSubmittedNoteLead,
+            text: l10n.mapSubmittedNoteText(pointsPerReport),
+            bg: AppColors.greenLight,
+            fg: AppColors.greenDark,
+            iconBg: AppColors.yellow,
+            iconFg: AppColors.onYellow,
+          ),
+          primary: AppButton(
+            label: l10n.mapBackToMap,
+            icon: AppIcons.map,
+            onPressed: () => context.go(AppRoutes.mappa),
+          ),
+          secondary: [
+            TextButton(
+              onPressed: () => context.go(AppRoutes.mieSegnalazioni),
+              child: Text(l10n.profileMyReports),
+            ),
+            TextButton(
+              onPressed: onAnother,
+              child: Text(l10n.mapReportAnother),
+            ),
+          ],
         ),
       ),
     );
@@ -211,8 +277,13 @@ class _SegnalaScreenState extends State<SegnalaScreen> {
 
     if (_viewModel.infoToken > _seenInfoToken && _viewModel.lastInfo != null) {
       _seenInfoToken = _viewModel.infoToken;
-      session.publishInfo(_viewModel.lastInfo!);
-      if (_viewModel.lastInfo == SegnalaViewModel.submittedMessage) {
+      final submitted =
+          _viewModel.lastInfo == SegnalaViewModel.submittedMessage;
+      // Con il riepilogo a tutta pagina lo snackbar sarebbe un doppione.
+      if (!submitted || widget.onSubmitted == null) {
+        session.publishInfo(_viewModel.lastInfo!);
+      }
+      if (submitted) {
         unawaited(HapticFeedback.mediumImpact());
         _note.clear();
         _showExtras = false;

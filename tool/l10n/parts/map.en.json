@@ -4,16 +4,13 @@
   "mapNavProfile": "Profile",
   "mapNavReport": "Report",
   "mapNavReportSemantics": "Report a trashpot, plus 1 point",
-
   "mapHeaderBadge": "{label}, there's something new",
   "mapHeaderNotifications": "Notifications",
   "mapHeaderPoints": "Your points: {points}",
-
   "mapGroupToClean": "To clean",
   "mapGroupInProgress": "In progress",
   "mapGroupEvent": "Event",
   "mapGroupCleaned": "Cleaned",
-
   "mapStatusOpen": "Open",
   "mapStatusWorking": "Being handled",
   "mapStatusClean": "Clean",
@@ -22,26 +19,22 @@
   "mapStatusCleaning": "Cleanup in progress",
   "mapStatusCleanedUp": "Cleaned up",
   "mapStatusGone": "Gone",
-
   "mapSizeSmall": "One bag",
   "mapSizeSmallPeople": "1 person",
   "mapSizeMedium": "A few bags",
   "mapSizeMediumPeople": "2–3 people",
   "mapSizeLarge": "Lots of bags",
   "mapSizeLargePeople": "3+ people",
-
   "mapPlaceBeach": "Beach",
   "mapPlacePark": "Park",
   "mapPlaceRoadside": "Roadside",
   "mapPlaceParking": "Parking lot",
   "mapPlaceRiver": "Riverside",
-
   "mapWasteAbandoned": "Dumped trash",
   "mapWasteDump": "Illegal dump",
   "mapWasteHazardous": "Hazardous waste",
   "mapWasteGeneric": "Trash",
   "mapAddressFallback": "Location detected by the device",
-
   "mapCardPending": "Awaiting approval",
   "mapCardToClean": "To clean",
   "mapCardTaken": "Taken on",
@@ -51,7 +44,6 @@
   "mapCardCleaned": "Clean",
   "mapCardGone": "Gone",
   "mapCardDistance": "{distance} away",
-
   "mapGpsUnavailableError": "GPS unavailable: {error}",
   "mapNoMapsTitle": "Google Maps is available on Android, iOS and the web.",
   "mapNoMapsMessage": "Run the app on an emulator/device or in Chrome to see the map.",
@@ -82,7 +74,6 @@
   "mapRadius": "Radius",
   "mapFilterShowAll": "Show all",
   "mapFilterSemantics": "Filter by status: {label}",
-
   "mapReportTitle": "Report",
   "mapReadyCount": "{ready} of 3 ready",
   "mapStepPhoto": "Photo",
@@ -129,7 +120,6 @@
   "mapPointsBadge": "+{points} pts",
   "mapTakePhoto": "Take a photo",
   "mapChooseFromGallery": "Choose from gallery",
-
   "mapSubmitted": "Report sent! Everyone will see it after a quick check.",
   "mapSubmitFailed": "Couldn't send the report.",
   "mapBackendUnavailable": "Backend unavailable: check Firebase and try again.",
@@ -139,7 +129,6 @@
   "mapErrorInvalidPhoto": "Invalid or damaged photo. Pick another one.",
   "mapErrorLocationServicesOff": "Location services are turned off on the device.",
   "mapErrorLocationDenied": "Location permission denied.",
-
   "mapGateOffBadge": "Location off",
   "mapGateOffTitle": "Turn on location",
   "mapGateOffMessage": "We need it to show you trash near you and to record where the trash you report is.",
@@ -152,5 +141,12 @@
   "mapGateForeverTitle": "Turn the permission back on",
   "mapGateForeverMessage": "In the app settings, go to Permissions → Location and choose \"Allow only while using the app\".",
   "mapGatePrivacyNote": "We only use it while you're using the app. Others never see where you are.",
-  "mapGateSignOut": "Sign out"
+  "mapGateSignOut": "Sign out",
+  "mapSubmittedBadge": "Awaiting approval",
+  "mapSubmittedTitle": "Report sent!",
+  "mapSubmittedBody": "We'll check it as soon as possible. Once it's approved it shows up on the map for everyone and people nearby get notified. Until then only you can see it, with an hourglass.",
+  "mapSubmittedNoteLead": "Thank you!",
+  "mapSubmittedNoteText": "Once it's approved you get {points, plural, =1{1 point} other{{points} points}} on the leaderboard.",
+  "mapBackToMap": "Back to the map",
+  "mapReportAnother": "Report another trashpot"
 }

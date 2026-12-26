@@ -1479,6 +1479,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapGateSignOut => 'Sign out';
 
   @override
+  String get mapSubmittedBadge => 'Awaiting approval';
+
+  @override
+  String get mapSubmittedTitle => 'Report sent!';
+
+  @override
+  String get mapSubmittedBody =>
+      'We\'ll check it as soon as possible. Once it\'s approved it shows up on the map for everyone and people nearby get notified. Until then only you can see it, with an hourglass.';
+
+  @override
+  String get mapSubmittedNoteLead => 'Thank you!';
+
+  @override
+  String mapSubmittedNoteText(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return 'Once it\'s approved you get $_temp0 on the leaderboard.';
+  }
+
+  @override
+  String get mapBackToMap => 'Back to the map';
+
+  @override
+  String get mapReportAnother => 'Report another trashpot';
+
+  @override
   String get profileLogoutDone => 'You\'re logged out.';
 
   @override

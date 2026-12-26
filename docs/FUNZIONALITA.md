@@ -193,7 +193,8 @@ C'è sempre anche "Esci dall'account". Il blocco sparisce da solo appena GPS e p
    - la segnalazione va su `reports` con stato `segnalata`, `approval: 'pending'`, il percorso della foto (`photoPath`, senza link pubblico), coordinate, geohash e indirizzo;
    - il messaggio è "Segnalazione inviata! Sarà visibile a tutti dopo un breve controllo.";
    - gli admin ricevono la notifica "Nuova segnalazione da approvare".
-8. **Approvazione (vedi 14.5):** finché un admin non la approva, sulla mappa la segnalazione ha un pin grigio con la clessidra e l'etichetta "In approvazione". Gli altri utenti, aprendola, vedono solo "Segnalazione in fase di approvazione"; l'autore e gli admin vedono il dettaglio con la foto. Nessuno la può prendere in carico né votare. Il **punto** all'autore e l'avviso "nuova segnalazione vicino a te" partono all'approvazione.
+8. **Riepilogo:** dopo l'invio, al posto del modulo compare la pagina "Segnalazione inviata!" (`SegnalaInviata` in `segnala_screen.dart`) con l'etichetta "In attesa di approvazione", cosa succede dopo e il punto all'approvazione. Pulsanti: **Torna alla mappa**, **Le mie segnalazioni**, **Segnala un altro trashpot** (modulo vuoto).
+9. **Approvazione (vedi 14.5):** finché un admin non la approva, sulla mappa la segnalazione ha un pin grigio con la clessidra e l'etichetta "In approvazione". Gli altri utenti, aprendola, vedono solo "Segnalazione in fase di approvazione"; l'autore e gli admin vedono il dettaglio con la foto. Nessuno la può prendere in carico né votare. Il **punto** all'autore e l'avviso "nuova segnalazione vicino a te" partono all'approvazione.
 
 Gli errori, per esempio foto o tipo mancanti o il GPS non disponibile, sono mostrati con messaggi comprensibili.
 

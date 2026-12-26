@@ -836,6 +836,20 @@
   "mapGateForeverMessage": "Nelle impostazioni dell'app vai su Autorizzazioni → Posizione e scegli \"Consenti solo mentre usi l'app\".",
   "mapGatePrivacyNote": "La usiamo solo mentre usi l'app. Gli altri non vedono mai dove sei.",
   "mapGateSignOut": "Esci dall'account",
+  "mapSubmittedBadge": "In attesa di approvazione",
+  "mapSubmittedTitle": "Segnalazione inviata!",
+  "mapSubmittedBody": "La controlliamo al più presto. Quando viene approvata compare sulla mappa per tutti e chi abita vicino riceve un avviso. Nel frattempo la vedi solo tu, con la clessidra.",
+  "mapSubmittedNoteLead": "Grazie!",
+  "mapSubmittedNoteText": "All'approvazione ricevi {points, plural, =1{1 punto} other{{points} punti}} in classifica.",
+  "mapBackToMap": "Torna alla mappa",
+  "mapReportAnother": "Segnala un altro trashpot",
+  "@mapSubmittedNoteText": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "profileLogoutDone": "Logout effettuato.",
   "profileLogoutFailed": "Logout non riuscito.",
   "profilePhotoUpdated": "Foto profilo aggiornata.",
